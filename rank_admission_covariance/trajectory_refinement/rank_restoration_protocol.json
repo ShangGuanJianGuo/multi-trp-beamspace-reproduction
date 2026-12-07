@@ -1,0 +1,20 @@
+{
+  "question": "Can moving a peer's streams to other time-frequency cells and repairing the altered precoder reach better protected weak-user rates than equal-iteration beam updates at fixed rank?",
+  "population": "The same 32 mechanism windows, with the completed frequency study as the initial emitted waveform. Use the same 4-RB subbands, two 3-slot payload blocks, fixed weak labels, original four comparisons, eight-layer DMRS and original role, PSD and packet caps.",
+  "rank_relocation": "A MILP selects one primitive per time-frequency cell. A peer can remove or add one layer relative to the current mask, including 1 to 0 or 0 to 1. Keep each peer's window-total number of layers exactly fixed. Include between two and six changed cells. Include temporary slack in the estimated or measured QoS constraints. The locked-rank arm uses the same cell and UE choices with coherent power redistribution and no changes to stream support.",
+  "repair": "Optimize both arms with the same damped WMMSE budget. Penalize peer and network QoS deficits during initial feasibility restoration, then use hard QoS constraints and the weakest-hypothesis objective once the seed reaches zero deficit. Include the unmodified emitted anchor in the final comparison. Accept only power- and codec-feasible, QoS-protected proposals under the appropriate information path. Count unrepaired or rejected seeds separately.",
+  "causality": "All online branches use the original delivered CSI and historical channel hypotheses. Actual score and truth-assisted branch data are isolated after decisions. Separately measure the causal choices and form a per-window hindsight union of their measured results with the original feasible anchor. No change to the four-reference endpoint or to the independent-confirmation stage.",
+  "settings": {
+    "min_edits": 2,
+    "max_edits": 6,
+    "seed_slack_cost": 0.35,
+    "max_seed_peer_slack": 0.9,
+    "max_seed_mean_slack": 0.35,
+    "peer_penalty": 3.0,
+    "mean_penalty": 6.0,
+    "repair_weak_weight": 0.22,
+    "iterations": 8,
+    "soft_dual_steps": 42
+  },
+  "gate": {"relative": 0.20, "absolute_tail": 0.30, "mean_ci_floor": -0.02}
+}

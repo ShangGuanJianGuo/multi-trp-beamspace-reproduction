@@ -1,0 +1,10 @@
+{
+  "question": "Does splitting the frequency region of a harmful stream reduction from its service-repair region open a materially larger protected gain?",
+  "population": "Reuse all 32 mechanism windows and the emitted joint Rank–beam starting packets. The old windows are used for method development. Reserved confirmation remains untouched.",
+  "observations": "Same arrived two-time-scale reports, closed history, roles, current CSI/CPI, two payload blocks and noisy DMRS. Reuse exactly the two coarse-band channel reconstructions, with no new frequency measurements. Fine subbands cover four adjacent RBs.",
+  "candidates": "Compare coarse fixed rank, fine fixed rank, and fine interference-directed rank/beam changes. Every arm includes its repeated/unchanged incumbent and matched WMMSE previews. For each other UE, identify the half-subband with greater predicted leakage into the weak UE's receive directions. Drop one layer there, including rank 1 to rank 0, and optionally open the weak UE's neighboring rank. Initialize joint beams with the freed station-local energy and preview compensatory service on the other half. Add a matched number of joint WMMSE polishing steps. The original waveform is eligible as a fallback.",
+  "accounting": "All expanded candidates use each role-eligible complex antenna weight serialized as two FP16 components, including the coarse fixed-rank control. Keep the old FP32 starting waveform independently. Count rank, role and atom-index headers, exact coefficient source bits, equal per-RB PSD and existing mean station limits. The MILP enforces the previous absolute packet cap. No assumption of extra RF feedback or increased transmit power.",
+  "diagnostics": "Construct all causal choices before reading actual labels. Then score the real packets and distinguish the same causal bank truth choice from separate exact-channel proposals and the protected union with the prior Rank–beam packets.",
+  "profiles": {"fixed_scales": [0.5, 1.0], "weak_weight": 5.0, "peer_weight": 5.0, "polish_steps": 6},
+  "gate": {"relative": 0.20, "absolute_tail": 0.30, "mean_ci_floor": -0.02}
+}

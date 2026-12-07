@@ -1,0 +1,16 @@
+{
+  "scope": "Diagnose whether same-power directed beam corrections add protected headroom over the completed fixed-beam power study and existing WMMSE candidates. Use only the same 32 development-validation cases.",
+  "information": "Use two causally reconstructed channel hypotheses based on the original arrived report and existing history. Generate observable candidate and reference rates before reading the actual channel or realized reference rates. An exact-field design arm is kept strictly offline.",
+  "anchor": "Use the same matched-history sparse QOS two-dispatch precoder, time blocks, rank labels and startup as the directed power experiment.",
+  "actions": {
+    "step_fractions": [0.35, 0.90],
+    "repeated_weak_steps": 3,
+    "donor": "Turn one non-target donor stream toward increasing the estimated weak UE rate. Project its direction onto the tangent of each station's current stream energy and the first-order desired donor rate constraints in both hypotheses.",
+    "weak": "Reorient the weak UE's own two layers together in the measured transmit span. Keep each station's total power in the pair. Include the two one-step sizes and the repeated smaller step.",
+    "joint": "Combine a selected donor correction with the repeated weak-pair correction. The same action index is chosen for both payload blocks on a subband.",
+    "floor_adaptation": "As separate causal arms, transfer the existing frozen directed-power ridge and FedAvg anchor margin heads. The inputs are the common pre-action sparse anchor only. The neural edge/action head is outside this transfer."
+  },
+  "resources": "Keep all role masks, measured basis widths, observed packets, per-site power and stream counts. Charge the same coefficient transport as directed power and measure with the same noisy DMRS receiver.",
+  "evaluation": "Use the same four references, full and high-risk panels and 8000 paired layout-stratified bootstrap draws. Audit each selected packet. Compare physical and assisted choices, same-bank actual selection, exact-field design, and the previous physically scored protected union. Report new union wins and the existing full large-gain thresholds. No independent confirmation data.",
+  "gate": {"relative": 0.20, "absolute_tail": 0.30, "mean_ci_floor": -0.02}
+}

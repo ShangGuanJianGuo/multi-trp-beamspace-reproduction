@@ -1,0 +1,19 @@
+{
+  "upstream_commit": "adb5e39ede81f8d67000730112c7a881105764dd",
+  "grid": {
+    "users": 4, "trps": 4, "rx": 2, "tx": 32, "rbs": 48, "subcarrier_spacing_hz": 30000,
+    "subbands": 6, "symbols_per_slot": 14, "slot_ms": 0.5, "slots_per_csi_interval": 8,
+    "history_snapshots": 4, "max_service_links_per_user": 2
+  },
+  "geometry": {"carrier_ghz": 3.5, "spacing_m": 180.0, "speed_mps": [0.5, 3.0], "tx_dbm": 17.0},
+  "observations": {"csi_scale": 0.1, "archive_pilot_repetitions_per_port": 1,
+    "archive_bits_per_real": 6, "dmrs_repetitions_per_layer": 2},
+  "execution": {"precoder_iterations": 24, "bootstrap_draws": 8000},
+  "seeds": {
+    "train": {"uniform": [951000, 951064], "central": [951100, 951164]},
+    "validation": {"uniform": [952000, 952016], "central": [952100, 952116]},
+    "integration": {"uniform": [953000, 953008], "central": [953100, 953108]},
+    "test": {"uniform": [954000, 954128], "central": [954200, 954328]}
+  },
+  "recovery": {"seed": 930045, "epochs": 7, "batch_size": 12, "learning_rate": 0.0001, "patience": 4}
+}

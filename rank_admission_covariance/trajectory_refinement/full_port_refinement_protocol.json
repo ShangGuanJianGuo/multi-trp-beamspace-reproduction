@@ -1,0 +1,12 @@
+{
+  "question": "Does enabling full antenna-port weights with role-sparse serialization enlarge the protected weak-user gain at the original measurement and forward-transport budgets?",
+  "population": "The same 32 development validation windows, four physical references, fixed weak identities and full/high-risk panels. No reserved confirmation data.",
+  "measurement": "The original report available at boundary two and four/eight closed snapshots. Use the measured subspace along the available projected forecasts and the causal historical completion elsewhere. Full-port transmit freedom does not supply additional CSI.",
+  "controls": "Both transmit supports use the same seed within a comparison, roles, selected ranks, two three-slot payload blocks, two startup slots, per-TRP caps, and role-sparse complex64 codec. Use the previous expanded historical subspace versus all 32 physical antenna coordinates per TRP. The expanded subspace and all causal proposals are frozen before actual suffix rates are read.",
+  "causal": "Start both supports from the same native subband choice with modeled protection reserve (0.20, 0.02), falling back to the nominal modeled floors if needed. Reuse the common modeled anchor rates and two forecast hypotheses. A missing native seed falls back to the same-history sparse control.",
+  "truth_diagnostic": "Choose a common native seed using physically scored subbands and actual whole-window floors. Use the actual data-time channels only in this diagnostic. Optimize both supports with the same WMMSE steps and accept a trial only if the serialized noisy-receiver score raises the weak rate without violating any actual protection floor. As a separate comparison, continue both supports from the same emitted subspace endpoint for the same number of allowed steps. Keep the prior offline protected union when testing for added opportunities.",
+  "solver": "Reuse the same quadratic bound, proximal ridge, line search and dual tolerance as the two-block WMMSE. Exploit the separate coefficient and power blocks in the dual. Use at most twelve accepted refinement steps in a run.",
+  "accounting": "Charge the role mask, rank labels, slot indices and every permitted stream's complex FP32 weight on every physical port. Keep per-band and interval power checks, fixed eight-layer DMRS overhead, and original noisy receiver. Record auxiliary dimensions not observed by the report separately.",
+  "gate": {"relative": 0.20, "absolute_tail": 0.30, "mean_ci_floor": -0.02},
+  "max_steps": 12
+}

@@ -1,0 +1,23 @@
+{
+  "question": "Can designing the Rank and beams for the same noisy pilot receiver produce useful joint QoS and weak-user gains?",
+  "population": "Use the fixed 32 mechanism windows with all four original reference waveforms and a closed holdout for later confirmation. Keep the 4-RB subbands, two 3-slot payload atoms, role support, PSD, station-window power, 8-layer DMRS and original source-bit caps.",
+  "observations": "Forecast the four references and all candidates on the same two completed channels derived from arrived sparse CSI and closed history. Wide references in the predictor use virtual observations only. Insert synthetic complex DMRS estimation noise with the modeled variance before forming receiver weights. Use common noise draws across every action and reference. Actual payload channels and receiver noise are released only after causal schedules have been frozen.",
+  "ablation": "Compare the previous method and two receiver-aware arms with equal bank size, preview count and joint iteration limits. Both arms can rebalance the two columns. The joint arm can additionally move between Rank 1 and Rank 2, including at the weak UE, and reopen an inactive neighbor. The same MILP enforces per-band and station power, feasible rank support, serialized bit cap and estimated service of peers and the network. Use both predeclared reserves to measure the rate and protection tradeoff. If a refined candidate is worse by the modeled protection-first criterion, send the unchanged starting wave.",
+  "algorithm": "Use receiver weights and MSE auxiliaries from the noisy virtual pilots, with sample-wise scalar alignment, to build a concave WMMSE surrogate. Re-evaluate virtual noisy-receiver rates along the line search. Restore violations before optimizing weak tail. Estimate each comparison on its own startup and two-dispatch schedule. In the exact-channel diagnosis, use actual receiver noise only to validate the saved optimization iterates against the original QoS floor and select a protected endpoint.",
+  "settings": {
+    "virtual_noise_seed": 842189,
+    "noise_draws": 3,
+    "iterations": 5,
+    "soft_dual_steps": 35,
+    "peer_penalty": 3.0,
+    "mean_penalty": 7.0,
+    "repair_weak_weight": 0.20,
+    "peer_reserve": 0.17,
+    "mean_reserve": 0.08,
+    "extra_peer_reserve": 0.40,
+    "extra_mean_reserve": 0.18,
+    "exact_peer_reserve": 0.05,
+    "exact_mean_reserve": 0.02
+  },
+  "reading": "Use actual serialized receiver outcomes to report paired weak low-tail and network means, with the original four-reference peer and network guard. A mechanism result of interest retains a material absolute low-tail gain (0.30 bit/s/Hz/UE is the old practical target) while substantially reducing joint misses. Keep exact and same-bank oracle results separate from causal results. A development result cannot establish independent confirmation."
+}

@@ -1,0 +1,12 @@
+{
+  "question": "Can different per-subband duty cycles over two physical WMMSE waveforms raise protected weak-tail gain under the existing fronthaul budget?",
+  "population": "The 32 field-forecast development validation windows, fixed weak labels, four references and frozen high-risk threshold. The dedicated confirmation cohorts stay unopened.",
+  "observations": "Use the original sparse measurement, two startup slots, four/eight closed history snapshots and their two projected forecast hypotheses. Freeze the expanded history-based transmit basis and all causal candidates before reading actual suffix CSI or reference rates.",
+  "waveforms": "Keep the startup and two sparse matched-history beams, final native nominal and guarded WMMSE trajectories, and the two expanded-basis block trajectories from each available branch. The nominal and guarded branch construction uses modeled peer/mean margins (0,0) and (0.20,0.02). The expanded basis size leaves room for all slot indices.",
+  "schedules": "Select from exactly the same candidate bank either one waveform per subband for all six payload slots, one per subband in each fixed three-slot block, or up to two per subband with a constrained MILP selection of slot indices. Charge the same packet schema in all comparisons. The third arm includes the fixed three-slot solution as an incumbent.",
+  "safety": "Match the previous per-slot station total and per-band power limits, role masks, original eight-layer DMRS reservation, two startup slots and noisy receiver. Protect all peers at 90% of each peer's strongest reference and each modeled whole-window mean at its strongest reference minus 0.02. The optional frozen ridge and FedAvg safety-margin heads only adjust forecasts. Do not fit on these validation windows.",
+  "offline": "Evaluate each time rule with truth selection in the same causal bank. Separately add the strong exact-field two-block WMMSE witness to a truth-only bank before selecting both the fixed three-slot and arbitrary-slot schemes. Retain the previous protected union when evaluating new physical opportunities.",
+  "accounting": "Serialize one common basis, two FP32 complex coefficient atoms per subband, the atom ranks, station widths and one atom index per slot per subband. Pad and charge a second atom even for one-atom schedules. Budget at most the previous actual emitted-frame bit count.",
+  "gate": {"relative": 0.20, "absolute_tail": 0.30, "mean_ci_floor": -0.02},
+  "solver_nodes": 4096
+}
