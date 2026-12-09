@@ -1,0 +1,41 @@
+{
+  "legacy_windows_recalculated": [
+    96,
+    96
+  ],
+  "legacy_rate_error": 0,
+  "frozen_sources": 124,
+  "new_signature": "a9417edc1de25b04ae11daacdc244afda096f87460a0b782e19d891762584a73",
+  "scales": [
+    {
+      "scale": [
+        4,
+        4
+      ],
+      "receiver_max_error": 0.0,
+      "nonserving_link_removal_max_rate_change": 0.11467469289465307,
+      "full_basis_wave_error": 1.0427116758324694e-16,
+      "independent_ia_indices_match": true
+    },
+    {
+      "scale": [
+        8,
+        8
+      ],
+      "receiver_max_error": 3.122502256758253e-16,
+      "nonserving_link_removal_max_rate_change": 0.17481192628112602,
+      "full_basis_wave_error": 8.391472671209643e-17,
+      "independent_ia_indices_match": true
+    },
+    {
+      "scale": [
+        8,
+        12
+      ],
+      "receiver_max_error": 3.0531133177191805e-16,
+      "nonserving_link_removal_max_rate_change": 0.1178726062830551,
+      "full_basis_wave_error": 6.071532165918825e-17,
+      "independent_ia_indices_match": true
+    }
+  ]
+}

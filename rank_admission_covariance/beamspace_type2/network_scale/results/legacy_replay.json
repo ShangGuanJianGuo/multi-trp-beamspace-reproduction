@@ -1,0 +1,12 @@
+{
+  "seed": 261201000,
+  "group": "regular_central",
+  "max_abs_rate_errors": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 0.0,
+    "D": 0.0,
+    "E": 0.0
+  },
+  "source": "85db72d786bcd8ee36f4a7c1ad6f1a51f2c41f26c17df1ea16ca26506afa8b40"
+}
