@@ -1,79 +1,96 @@
-# Multi-TRP 波束域预编码与个性化联邦决策复现
+# Distributed Multi-TRP Physics Sparse MoE + Online Personalized FL (`pFed-PhysMoE`)
 
-本复现包对应 4 站 4 用户、8 站 8 用户、8 站 12 用户的规模试验。每站 32 个发射端口，每用户两条空间流，由两站服务。各方法共享发送前可获得的 CSI 和历史预测，每站保留八个二维 DFT 方向，联合求解低维复数预编码系数。把实际二进制系数报文恢复成波形，再按全网带噪接收端计算有效频谱效率及用户保护。六候选菜单用于比较物理规则、MLP 和个性化联邦 MoE。干扰感知选束 E 与 Efull 参加同载荷物理对照。
+Reproducible IEEE WCL experimental codebase, frozen pre-registered configuration, core experimental logs, and publication figures for **causal distributed Multi-TRP interference coordination** using a two-stage coarse-to-fine sparse physical Mixture-of-Experts (`SparsePhysMoE`) with online per-peer personalized federated learning (`pFed-PhysMoE`).
 
-## 运行
-
-准备 Git 和 Python 3.11。在仓库根目录执行。
-
-```console
-python -m venv .venv
-```
-
-Windows PowerShell 使用 `..venvScriptspython.exe`。Linux/macOS 使用 `.venv/bin/python`。以下命令中的 `python` 指该虚拟环境的解释器。
-
-```console
-python -m pip install -r requirements.txt
-python run.py --pilot
-python run.py --workers 2 --learning-workers 2
-```
-
-首次运行会检出公开的 [Two-Timescale Role-Aware CSI 源码](https://github.com/ShangGuanJianGuo/two-timescale-role-aware-csi/tree/adb5e39ede81f8d67000730112c7a881105764dd) 到本地 `reference/`，固定在上述提交。已有该提交的干净检出时，可以设置环境变量 `MULTITRP_REFERENCE` 指向该目录。模型从随机初始化训练，物理数据按协议种子生成。PyTorch 可使用官方 CPU 构建。
-
-试跑执行三种规模的 1 窗物理试验与独立数值校验。完整命令运行各规模 96 个正式窗口、四折联邦学习、训练窗口数敏感性、码本宽度和 Rank 补充实验，最后生成报告及配对区间。计算密集，完整运行通常需数小时。逐窗输出可续用。线程数取决于机器内存。不同 BLAS、SciPy/HiGHS 与 CPU 的浮点和求解行为可能导致个别决策变化。
-
-## 文件与输出
-
-| 文件或目录 | 用途 |
-|---|---|
-| [run.py](run.py) | 固定上游版本并编排完整复现 |
-| [协议](rank_admission_covariance/beamspace_type2/network_scale/protocol.md) | 网络、预算、种子与主比较定义 |
-| [系统流程与五专家](rank_admission_covariance/beamspace_type2/network_scale/系统流程与五专家.md) | CSI 到实际接收的流程、五专家输入输出 |
-| network_scale/study.py、frontend.py、scale_geometry.py | 生成场景、候选、发包并评分 |
-| network_scale/learning_setup.py、evaluate.py | 训练设置、四折评估与统计 |
-| network_scale/width.py、rank.py | 宽度、码本和 Rank 诊断 |
-| network_scale/verify.py、report.py | 独立数值校验与结果汇总 |
-| beamspace_type2 下的核心模块和其余 phase_*、trajectory_refinement 模块 | 候选、CSI、物理求解器和接收器的源码依赖 |
-
-结果保存在 `rank_admission_covariance/beamspace_type2/network_scale/` 下的 `results/`、`windows/`、`figures/` 及 [规模复验报告.md](rank_admission_covariance/beamspace_type2/network_scale/规模复验报告.md)。波形报文位数与 CSI 反馈位数分开核算。正式协议包含三个已知部署上的新窗口，学习模型逐规模训练。
+> **Note:** Trained `.pt` weight checkpoints and regenerable `dev_causal_train*.npz` caches are intentionally excluded from this repository (see `.gitignore`); all scripts reproduce every experiment, figure, and statistical verification from scratch.
 
 ---
 
-## 最新扩展：两级条件计算深度个性化联邦 MoE（`Cascade-Deep-pFedMoE`，固定 `8×12` 规模）
+## Architecture Overview (`SparsePhysMoE` + `pFed-PhysMoE`)
 
-最新代码、96 窗真实带噪 DMRS 数据集、零泄露 4 折交叉验证与 8,000 次分层配对 Bootstrap 核验结果、以及 MATLAB 出版级图表均位于 [`rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/`](rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/)（仓库不包含任何 `.pt/.pth/.npz` 模型权重或二进制缓存）。
+- **Causal Physical Layer (`phy_world_v9.py`, `power.py`, `spatial.py`, `exchange.py`)**:
+  - 16 TRPs (`4×4` 640 m torus, `M=12`, `K=4` UEs/TRP from a 112-UE 3GPP UMi NLOS RSRP pool), exact multi-lag signed-$J_0$ Jakes trajectories, physical oscillator closure ($f_b - f_a, \psi_b - \psi_a$), exact 13-symbol FFT OFDM evaluation including bystander coherent cross-terms (`< 1e-12`), bit-exact 24-bit CB / 48-bit CJT frames (`24/24` and `48/48` single-bit flip sensitivity), and `< 20 μs` local coupled Z-matrix LP protection (`protect()`).
+  - Toggleable realistic persistent multi-vendor/multi-slice operational heterogeneity (`hetero_latent=True` vs homogeneous control `hetero_latent=False`) strictly hidden from sender `View`.
+- **Two-Stage Coarse-to-Fine Sparse MoE (`models_v9.py`)** (`7,354` total parameters):
+  - **Stage A (`RegimeGate`, `936 MACs`)**: Routes each TRP-slot conditioned on strictly local causal features, explicit budget prices $(\lambda_{\text{ctrl}}, \lambda_{\text{data}})$, and local peer reliability summaries; **early-exits on `Local`** (`52.1%` of slots, zero expert evaluations).
+  - **Stage B (Top-1 Sparse Expert Dispatch)**: Executes only one dedicated physical specialist — `SingleCBExpert` (24b CB), strictly permutation-equivariant DeepSets `DualCBExpert` (48b Dual-CB), or `CJTExpert` (48b + 2808b CJT) — cutting active MACs by **`82.7%`** (`3,880` vs `22,488`) and P50 single-thread embedded CPU latency by **`2.18×`** (`29.6 μs` vs `64.5 μs`) vs parameter-matched `DenseSetMLP` (`7,582` params).
+- **Online Personalized FL (`federated_v9.py`, `confirm_v9_final.py`)**:
+  - **Shared (Federated)**: Universal physical experts + `RegimeGate` trained via **Expert-Count-Weighted (ECW) 8-bit quantized FedAvg** (`4.22 MB` total UL+DL across 16 TRPs, `13.28 KB/TRP/round`).
+  - **Local Private**: Per-TRP `OnlinePeerAdapterV2` maintains conjugate Beta/Bayesian posteriors `(p_arr, p_acc^CB, p_acc^JT, kappa_coh)` updated strictly online from explicitly-billed 2-bit reverse execution receipts and 8-bit local target UE SE proxies.
 
-### 核心方法
-* **固定规模内闭环**：严格在固定 `8×12` 场景（8 站 12 用户、24 并发流、3 类异构小区部署 × 32 窗 = 96 窗）内运行，不跨 AP/UE 规模路由。
-* **Stage-1 自检早退路由**：先运行 1 次主锚点 `ia_std_55_67`（原最强固定臂 `Fixed E-full`），违约自检 4 折 OOF AUC 达 `0.900`；约 **44%** 安全平稳窗口直接 `1.0×` 早退，仅对高危窗触发救场分支或对富余窗触发提速分支，平均求解次数从 `6.0×` 降至 **`1.85×`（省 69% 物理层 WMMSE 算力）**。
-* **Stage-2 深层物理视角跨候选 MoE**：跨候选 4 头自注意力 + 4 个深层残差 FiLM-SwiGLU 物理专家（E0 裕量与保护、E1 子空间与干扰、E2 信道老化与漂移、E3 同窗竞争排序）+ 物理耦合残差输出头 + 窗口级机会成本缩放期望 $J$ 决策损失。
-* **超轻量个性化联邦**：仅 **17,290** 总参数（17,279 共享 + **11 个本地客户端个性化旋钮**，每轮联邦通信 **69.1 KB**，比 2.17× 参数量的 `FedPer-ResMLP` 省 **54%** 通信），RTX 4060 Ti 单窗神经推理仅 **`4.99 ms`**。
+---
 
-### 快速复现（无需重跑物理层求解）
+## Frozen 16-Layout Non-IID Confirmation Highlights (`500000..500015`, 163,840 UE-Slots)
 
-仓库已包含 `dataset_8x12/`（96 窗预求解与因果特征 JSON），可直接复现 4 折训练、统计核验与 MATLAB 出图：
+All reverse 2-bit execution receipts are **explicitly billed** inside `TotCtrl`. Paired tests use 20,000 layout bootstrap resamples, exact $2^{16}=65,536$ two-sided sign-flip permutation tests, and Holm-Bonferroni correction (see [`FINAL_AUDIT_REPORT.md`](FINAL_AUDIT_REPORT.md) and [`results/confirmation_results.json`](results/confirmation_results.json)):
 
-```console
-python rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/run_cascade_experiment.py
-python rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/finalize_cascade_audit.py
+| Comparison (`pFed-PhysMoE OP-1`, `12.298%` Outage, `12.37b` incl. 2b receipts, `ok=73.9%`) | Paired Outage Gain | 95% Bootstrap CI | Layout Wins | Holm-Adj. $p$ |
+|---|---:|---|---:|---:|
+| vs `Local_Opt` (0-bit baseline, `13.662%`) | `+1.3649 pp` | `[+1.2406, +1.4968]` | `16/16` | `0.00027` |
+| vs `Local_Only_MoE` (0 FL, `12.610%`, `15.89b + 180.8b data`) | `+0.3128 pp` | `[+0.2154, +0.4172]` | `16/16` | `0.00027` |
+| vs `Global_Unfold_OP1` (`12.522%`, `11.85b`) | `+0.2241 pp` | `[+0.1571, +0.2895]` | `16/16` | `0.00027` |
+| vs `pFed_NoReceipt_OP1` (`12.516%`, `12.38b`, `ok=55.3%`) | `+0.2187 pp` | `[+0.1708, +0.2657]` | `16/16` | `0.00027` |
+| vs `FedPer_OP1` (4-mode bias, `12.500%`, `11.91b`, `ok=56.6%`) | `+0.2020 pp` | `[+0.1478, +0.2573]` | `16/16` | `0.00027` |
+| vs `Global_FedAvg_OP1` (`12.479%`, `12.25b`, `ok=54.6%`) | `+0.1811 pp` | `[+0.1355, +0.2286]` | `16/16` | `0.00027` |
+| vs Equal-Budget `Rule_14b` (`12.453%`, `12.16b + 5.8b data`) | `+0.1554 pp` | `[+0.0866, +0.2279]` | `13/16` | `0.00211` |
+| vs `Pers_DenseSetMLP_OP1` (`12.329%`, `11.98b + 11.2b data`) | `+0.0317 pp` | `[-0.0352, +0.0973]` | `11/16` | `0.75287` (5.8× fewer MACs, 2.18× CPU speedup) |
+
+- **Ordinary-UE Protection**: `NewOut = 0.0391% <= 0.05%`, `Joint >= 95%`, external bystander UE `P90 = 0.249% << 1.0%`.
+- **Homogeneous Control (`hetero_latent=False`, 8 unseen layouts `510000..510007`, equal 14b budget)**: `pFed vs Global = -0.0711 pp` (`p_exact = 0.0859`, n.s.), confirming zero spurious over-personalization when hidden Concept Shift is disabled.
+
+### Figures
+
+![Budget-Outage Pareto and Protection](results/figures/fig1_phy_budget_protection.png)
+![SparsePhysMoE Compute-Accuracy Pareto and Zone Routing](results/figures/fig2_moe_regime_pareto.png)
+![Frozen 16-Layout Non-IID Gains and Cold-Start](results/figures/fig3_pfed_noniid_coldstart.png)
+
+---
+
+## Repository Structure
+
+```text
+.
+├── phy_world_v9.py              # 16-TRP causal Jakes PHY world + oscillator closure + hidden operational traits
+├── power.py                     # Local_Opt baseline & <20 us Z-matrix coupled SINR LP protect()
+├── spatial.py                   # Exact projected active-set local leakage solver
+├── exchange.py                  # Bit-exact 24b CB / 48b CJT codec, transport shaper, Rule/CuiSIIR
+├── frontend.py                  # Causal arrival-only feature extractor, parameterizer, 2b receipt extractor
+├── models_v9.py                 # SparsePhysMoE + matched DenseSetMLP / SingleUnfold / ReuseSingle2x / SlowGate
+├── stage0_audit.py              # Stage 0 integrity tests & 32-layout PHY benchmark
+├── train_moe_v9.py              # Stage 1 causal dataset builder, GPU trainer, CPU latency & hook audit
+├── federated_v9.py              # Stage 2 8-bit quantized FedAvg + online pFed-PhysMoE & cold-start
+├── confirm_v9_final.py          # Stage 3 pre-registered frozen 16-layout confirmation & exact stats
+├── figures_v9_final.py          # Programmatic IEEE WCL figure generator (PNG + PDF)
+├── verify_v9_final.py           # Standalone end-to-end physics, seed-disjointness & <1e-10 stat verifier
+├── FINAL_AUDIT_REPORT.md        # Full quantitative audit report & transparent limitations
+├── requirements.txt
+└── results/
+    ├── stage0_audit.json
+    ├── stage1_moe_val.json
+    ├── stage2_pfed_results.json
+    ├── confirmation_plan.json        # Frozen pre-registered config, seeds, calibrated prices & hypotheses
+    ├── confirmation_results.json     # Complete confirmation tables, bootstrap CIs & permutation p-values
+    ├── confirm_raw_per_layout.npz    # Raw per-layout arrays for independent statistical recomputation
+    └── figures/
+        ├── fig1_phy_budget_protection.{png,pdf}
+        ├── fig2_moe_regime_pareto.{png,pdf}
+        └── fig3_pfed_noniid_coldstart.{png,pdf}
 ```
 
-如需从头重建 96 窗物理层数据集，可先运行：
+## Quick Start & Verification
 
-```console
-python rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/build_pre_wmmse_dataset.py --workers 12
+```bash
+pip install -r requirements.txt
+
+# 1. Independently verify physics/protocol integrity & recompute all confirmation stats from raw .npz (< 15s)
+python -u verify_v9_final.py
+
+# 2. Regenerate all 3 IEEE WCL figures directly from locked JSON/NPZ outputs
+python -u figures_v9_final.py
+
+# 3. Full end-to-end reproduction from scratch (GPU recommended for training)
+python -u stage0_audit.py
+python -u train_moe_v9.py
+python -u federated_v9.py
+python -u confirm_v9_final.py
 ```
-
-### `8×12` 严格受保护有效 SE 核心结果（违约窗严格记 0 增益，相对 `Dual-TRP RZF`）
-
-完整审核数据见 [final_verified_8x12_report.json](rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/results_cascade_8x12/final_verified_8x12_report.json)，技术细节见 [两级条件计算Deep-pFedMoE设计报告.md](rank_admission_covariance/beamspace_type2/network_scale/pre_wmmse_pfedmoe/两级条件计算Deep-pFedMoE设计报告.md)。
-
-| 方法 | 平均算力 | 联合通过 | 保护增益 $J$ | 受保护弱用户 SE | 受保护最差 25% SE | 受保护全网 SE |
-|---|---:|---:|---:|---:|---:|---:|
-| `BS-WMMSE (Role-Aware D)` | 1.00× | 63/96 | 0.7707 | `1.746` (+79.0%) | `0.406` (+62.7%) | `3.029` (+17.8%) |
-| `Old 6-Cand pFedMoE (6×)` | 6.00× | 68/96 | 0.9763 | `1.952` (+100.1%) | `0.420` (+68.3%) | `3.055` (+18.8%) |
-| `FedPer-ResMLP (2.2× Params)` | 1.81× | 72/96 | 1.2462 | `2.222` (+127.8%) | `0.567` (+127.0%) | `3.080` (+19.8%) |
-| `BS-WMMSE (Fixed E-full)` | 1.00× | 74/96 | 1.2795 | `2.255` (+131.2%) | `0.609` (+143.7%) | `3.135` (+21.9%) |
-| **`Cascade-pFedMoE (Early-Exit 1.85×)`** | **1.85×** | **76/96** | **1.3247** | **`2.300` (+135.8%)** | **`0.629` (+151.7%)** | **`3.104` (+20.7%)** |
-| **`Cascade-pFedMoE (High-Gain 2.69×)`** | **2.69×** | **74/96** | **1.3415** | **`2.317` (+137.5%)** | **`0.639` (+156.0%)** | **`3.076` (+19.6%)** |
-| *理论上限 `Oracle (Het-7)`* | *7.00×* | *83/96* | *1.5725* | *`2.548` (+161.2%)* | *`0.957` (+283.3%)* | *`3.060` (+19.0%)* |

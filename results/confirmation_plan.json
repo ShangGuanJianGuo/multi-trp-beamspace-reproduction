@@ -1,0 +1,187 @@
+{
+  "created_at": "2026-12-19T23:23:10",
+  "seed_partitions": {
+    "dev_train": [
+      100000,
+      100127
+    ],
+    "dev_val_cal_hetero": [
+      200000,
+      200003
+    ],
+    "dev_val_cal_homo": [
+      210000,
+      210002
+    ],
+    "confirm_primary_hetero": [
+      500000,
+      500015
+    ],
+    "confirm_control_homo": [
+      510000,
+      510007
+    ]
+  },
+  "block_slots": 160,
+  "steady_start_slot": 40,
+  "fl_ledgers": {
+    "SparsePhysMoE": {
+      "params_total": 7354,
+      "rounds_experts": 18,
+      "ul_bytes_experts": 1912320,
+      "dl_bytes_experts": 1912320,
+      "bytes_per_round_experts": 212480,
+      "gate_fl_bytes": 397056,
+      "total_fl_bytes": 4221696,
+      "bytes_per_trp_per_round": 13280.0
+    },
+    "DenseSetMLP": {
+      "params_total": 7582,
+      "rounds_experts": 18,
+      "ul_bytes_experts": 2232576,
+      "dl_bytes_experts": 2232576,
+      "bytes_per_round_experts": 248064,
+      "gate_fl_bytes": 0,
+      "total_fl_bytes": 4465152,
+      "bytes_per_trp_per_round": 15504.0
+    },
+    "NoReceiptMoE": {
+      "params_total": 7354,
+      "rounds_experts": 18,
+      "ul_bytes_experts": 1912320,
+      "dl_bytes_experts": 1912320,
+      "bytes_per_round_experts": 212480,
+      "gate_fl_bytes": 397056,
+      "total_fl_bytes": 4221696,
+      "bytes_per_trp_per_round": 13280.0
+    },
+    "SingleUnfold": {
+      "params_total": 7232,
+      "rounds_experts": 18,
+      "ul_bytes_experts": 2140416,
+      "dl_bytes_experts": 2140416,
+      "bytes_per_round_experts": 237824,
+      "gate_fl_bytes": 0,
+      "total_fl_bytes": 4280832,
+      "bytes_per_trp_per_round": 14864.0
+    }
+  },
+  "perm_equivariance_err": 1.2256862191861728e-13,
+  "rule_opp_thresh_14b": 0.6124267578125,
+  "rule_opp_thresh_8b": 0.982421875,
+  "op1_14b_prices": {
+    "Global_FedAvg_OP1": {
+      "lam_ctrl": 0.0013125,
+      "lam_data": 0.0
+    },
+    "Global_Unfold_OP1": {
+      "lam_ctrl": 0.00140625,
+      "lam_data": 0.0
+    },
+    "FedPer_OP1": {
+      "lam_ctrl": 0.00140625,
+      "lam_data": 0.0
+    },
+    "Pers_DenseSetMLP_OP1": {
+      "lam_ctrl": 0.0005625000000000001,
+      "lam_data": 0.0
+    },
+    "pFed_NoReceipt_OP1": {
+      "lam_ctrl": 0.0011250000000000001,
+      "lam_data": 0.0
+    },
+    "pFed_OP1": {
+      "lam_ctrl": 0.0012187500000000002,
+      "lam_data": 0.0
+    }
+  },
+  "op2_19b_prices": {
+    "Global_FedAvg_OP2": {
+      "lam_ctrl": 0.0008437500000000001,
+      "lam_data": 0.0
+    },
+    "Pers_DenseSetMLP_OP2": {
+      "lam_ctrl": 9.375e-05,
+      "lam_data": 0.0
+    },
+    "pFed_OP2": {
+      "lam_ctrl": 0.00065625,
+      "lam_data": 0.0
+    }
+  },
+  "homo_14b_prices": {
+    "Homo_Global_14b": {
+      "lam_ctrl": 0.0011250000000000001,
+      "lam_data": 0.0
+    },
+    "Homo_pFed_14b": {
+      "lam_ctrl": 0.0015,
+      "lam_data": 0.0
+    }
+  },
+  "budget_sweep_prices": {
+    "pFed_7b": {
+      "lam_ctrl": 0.00271875,
+      "lam_data": 0.0
+    },
+    "Global_7b": {
+      "lam_ctrl": 0.00271875,
+      "lam_data": 0.0
+    },
+    "pFed_10b": {
+      "lam_ctrl": 0.0018750000000000001,
+      "lam_data": 0.0
+    },
+    "Global_10b": {
+      "lam_ctrl": 0.00196875,
+      "lam_data": 0.0
+    }
+  },
+  "primary_hypotheses": [
+    [
+      "H1_pFed_vs_LocalOpt",
+      "pFed_OP1",
+      "Local_Opt"
+    ],
+    [
+      "H2_pFed_vs_Rule14b",
+      "pFed_OP1",
+      "Rule_14b"
+    ],
+    [
+      "H3_pFed_vs_GlobalFedAvg",
+      "pFed_OP1",
+      "Global_FedAvg_OP1"
+    ],
+    [
+      "H4_pFed_vs_LocalOnly",
+      "pFed_OP1",
+      "Local_Only_MoE"
+    ],
+    [
+      "H5_pFed_vs_FedPer",
+      "pFed_OP1",
+      "FedPer_OP1"
+    ],
+    [
+      "H6_pFed_vs_NoReceipt",
+      "pFed_OP1",
+      "pFed_NoReceipt_OP1"
+    ],
+    [
+      "H7_pFed_vs_PersDense",
+      "pFed_OP1",
+      "Pers_DenseSetMLP_OP1"
+    ],
+    [
+      "H8_pFedOP2_vs_FullRule",
+      "pFed_OP2",
+      "Rule_Full"
+    ],
+    [
+      "H9_pFed_vs_GlobalUnfold",
+      "pFed_OP1",
+      "Global_Unfold_OP1"
+    ]
+  ]
+}

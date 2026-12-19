@@ -1,19 +1,21 @@
+# Python
 __pycache__/
 *.py[cod]
-.venv/
-reference/
+*.egg-info/
+.pytest_cache/
+
+# Model checkpoints / trained weights (excluded from repo)
 *.pt
 *.pth
 *.ckpt
-*.safetensors
-*.onnx
-*.h5
-*.pkl
 *.bin
-*.npy
-*.npz
-*.log
-*.err
-/rank_admission_covariance/beamspace_type2/network_scale/pilots/
-/rank_admission_covariance/beamspace_type2/network_scale/width_windows/
-/rank_admission_covariance/beamspace_type2/network_scale/rank_windows/
+results/checkpoints_*/
+
+# Large regenerable offline training caches
+results/dev_causal_train*.npz
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
