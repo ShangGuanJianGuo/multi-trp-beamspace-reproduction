@@ -1,4 +1,4 @@
-"""V9-Final Distributed Multi-TRP Causal Physical World.
+"""V10-WCL Distributed Multi-TRP Causal Physical World.
 
 Inherits verified V9 physical foundation:
 - L=16 TRPs (4x4 640m torus), M=12 antennas, K=4 UEs/TRP from 112-UE global RSRP pool (8.2 dB UMi NLOS).
@@ -7,12 +7,13 @@ Inherits verified V9 physical foundation:
   symbol averaging INCLUDING bystander coherent same-stream cross-terms in air().
 - Strict causal separation: View contains ONLY causally arrived observations at sender/receiver.
 
-Adds realistic multi-vendor / multi-slice operational heterogeneity (Concept Shift, cfg.hetero_latent=True):
-- Persistent unobserved per-link backhaul queuing bias (q_lat[a,b]) NOT revealed in nominal x.delay.
-- Persistent unobserved per-TRP private URLLC slice tightness (guard_tight[b]) & baseband SRS load (V_b)
-  strictly private to receiver TRP b — NEVER exposed to sender TRP a in View!
-- Persistent unobserved per-link CJT RF PLL drift multiplier (c_lat[a,b]) NOT revealed in nominal x.drift.
-Set cfg.hetero_latent=False for exact homogeneous-concept control ablation!
+Supports exact single-factor operational heterogeneity ablations AND non-stationary congestion switching:
+- het_cong  (Factor A): 2/8 (25.0%) directed neighbor links per TRP traverse congested L2 switch hops (q_add=0.32..0.48 ms).
+- het_guard (Factor B): 4/16 (25.0%, 1 per 4-TRP zone) TRPs carry a private strict URLLC slice (guard_tight=0.82..1.0, v_scale=0.62..0.75).
+- het_sync  (Factor C): 6/16 (37.5%, [2,1,2,1] per zone) TRPs use drifting TCXO oscillators (osc_scale=2.2..3.0, c_lat=18..28)
+                        vs 10/16 (62.5%) PTP-locked OCXO TRPs.
+- switch_slot >= 0: At slot == switch_slot, congested switch hops rotate to 2 disjoint neighbors per TRP
+                    (tests non-stationary tracking with sliding/forgetting reliability adaptation!).
 """
 
 from dataclasses import dataclass, replace
@@ -55,11 +56,7 @@ def moments(df: np.ndarray, phi: np.ndarray) -> np.ndarray:
 
 
 def air(h, w, f, psi, helpers=()):
-    """Exact air-interface SE evaluation with physical oscillator closure AND bystander cross-terms.
-
-    Same-stream transmissions (home stream k + helper JT copy v) are coherently combined in
-    Parseval energy at EVERY UE u (both target k AND all bystander UEs u != k!).
-    """
+    """Exact air-interface SE evaluation with physical oscillator closure AND bystander cross-terms."""
     y = h @ w  # (L, N, K)
     total = sq(y).sum(axis=(0, 2))
     signal = sq(y[A, UE, J])
@@ -69,9 +66,7 @@ def air(h, w, f, psi, helpers=()):
         c = moments(f[b] - f[a], psi[b] - psi[a])
         t = h[b] @ v              # (N,) helper field at every UE u
         u = y[a, :, k % K]        # (N,) home stream k field at every UE u
-        # Exact Parseval total power including bystander coherent cross-term 2 Re(u^* t c_bar)
         total = total + sq(t) + 2.0 * np.real(u.conj() * t * c.mean())
-        # Target UE k desired coherent power averaged over symbols; residual ICI stays in total-signal
         signal[k] = sq(u[k] + t[k] * c).mean()
         ici[k] = sq(t[k]) * (1.0 - sq(c).mean())
     interference = np.maximum(total - signal, 0.0)
@@ -89,7 +84,11 @@ class Config:
     link_db: float = 131.0
     ul_floor: float = 0.001
     refresh: bool = True
-    hetero_latent: bool = True   # Primary realistic deployment with persistent hidden TRP/link operational traits
+    hetero_latent: bool = True
+    het_cong: bool = True
+    het_guard: bool = True
+    het_sync: bool = True
+    switch_slot: int = -1  # If >= 0, rotate congested switch hops at slot == switch_slot (non-stationary test)
 
 
 @dataclass(frozen=True)
@@ -111,14 +110,14 @@ class View:
     cap: np.ndarray
     tx: int
     datatx: np.ndarray
-    delay: np.ndarray       # Nominal routing delay estimate (does NOT reveal hidden link queuing!)
-    drift: np.ndarray       # Nominal CFO coherence estimate (does NOT reveal hidden PLL drift!)
+    delay: np.ndarray
+    drift: np.ndarray
     phase_corr: np.ndarray
     cal_version: int
     data_up: bool
     rx: int
     datarx: int
-    guard_tight: float = 0.0  # TRP b's OWN private internal URLLC slice policy (NEVER read by other TRPs!)
+    guard_tight: float = 0.0
     pre: object = None
 
 
@@ -134,7 +133,6 @@ class Truth:
     ids: np.ndarray
     load: np.ndarray
     rho: np.ndarray
-    # Audit-only latent operational traits (NEVER passed to decision code!)
     q_lat: np.ndarray
     q_add: np.ndarray
     guard_tight: np.ndarray
@@ -164,63 +162,75 @@ def weights(fd, t, v):
 def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
     """Draw persistent unobserved per-TRP and per-link operational traits for one deployment.
 
-    Mean-preserving multi-vendor / multi-slice 5G-A operational diversity (NEVER exposed in View!):
-    - q_lat[a,b], q_add[a,b]: ~68% direct low-latency eCPRI fiber links (q_lat=0.50..0.75, q_add=0)
-      vs ~32% congested L2 aggregation switch hops (q_lat=1.15..1.45, q_add=0.32..0.48 ms).
-    - guard_tight[b], v_scale[b]: 25% of TRPs (1 per 4-TRP zone) run a private strict URLLC slice
-      (guard_tight=0.80..1.0, v_scale=0.58) vs 75% standard generous eMBB TRPs (guard_tight=0, v_scale=1.15).
-    - c_lat[a,b] / osc_scale[b]: ~62.5% PTP-locked OCXO TRPs (osc=0.55, phase cal std=0.025 rad)
-      vs ~37.5% drifting TCXO TRPs (osc=2.4, phase cal std=0.85 rad — breaks CJT phase coherence while CB works!).
-    When cfg.hetero_latent=False (homogeneous control), all traits equal nominal neutral values.
+    Supports independent single-factor ablations via (het_cong, het_guard, het_sync):
+    - het_cong:  2/8 (25.0%) neighbor links per TRP congested (q_lat=1.15..1.40, q_add=0.32..0.48 ms)
+                 vs 6/8 (75.0%) clean direct fiber (q_lat=0.42..0.72, q_add=0).
+    - het_guard: 4/16 (25.0%, 1/zone) private strict URLLC TRPs (guard_tight=0.82..1.0, v_scale=0.62..0.75)
+                 vs 12/16 (75.0%) standard eMBB TRPs (guard_tight=0, v_scale=1.25).
+    - het_sync:  6/16 (37.5%, [2,1,2,1]/zone) drifting TCXO TRPs (osc_scale=2.2..3.0, c_lat=18..28)
+                 vs 10/16 (62.5%) PTP-OCXO TRPs (osc_scale=0.45, c_lat=0.60..0.85).
+    Also returns rotated (q_lat_sw, q_add_sw) for optional non-stationary congestion switching at cfg.switch_slot.
     """
-    if not cfg.hetero_latent:
-        return (
-            np.ones((L, L), dtype=np.float64),
-            np.zeros((L, L), dtype=np.float64),
-            np.zeros(L, dtype=np.float64),
-            np.ones(L, dtype=np.float64),
-            np.ones((L, L), dtype=np.float64),
-            np.ones(L, dtype=np.float64),
-        )
+    use_cong = cfg.hetero_latent and cfg.het_cong
+    use_guard = cfg.hetero_latent and cfg.het_guard
+    use_sync = cfg.hetero_latent and cfg.het_sync
 
-    # 1. Per-TRP private URLLC slice tightness: exactly 1 strict URLLC TRP per 4-TRP zone (25% total),
-    #    75% generous eMBB TRPs -> preserves full multi-TRP rescue capacity while creating strong concept shift!
     guard_tight = np.zeros(L, dtype=np.float64)
-    v_scale = np.full(L, 1.25, dtype=np.float64)
-    osc_scale = np.full(L, 0.45, dtype=np.float64)
-    for z in range(4):
-        z_idx = np.flatnonzero(zone == z)
-        if len(z_idx) >= 2:
-            strict_trp = rng.choice(z_idx, size=1, replace=False)
-            guard_tight[strict_trp] = rng.uniform(0.82, 1.0, size=1)
-            v_scale[strict_trp] = rng.uniform(0.62, 0.75, size=1)
-            # Pick 1-2 TCXO drifting TRPs per zone (independent of URLLC slice!)
-            n_tcxo = 2 if z in (0, 2) else 1
-            tcxo_trps = rng.choice(z_idx, size=min(n_tcxo, len(z_idx)), replace=False)
-            osc_scale[tcxo_trps] = rng.uniform(2.2, 3.0, size=len(tcxo_trps))
+    v_scale = np.ones(L, dtype=np.float64)
+    osc_scale = np.ones(L, dtype=np.float64)
 
-    # 2. Per-directed-link persistent backhaul queuing (clean direct eCPRI vs congested L2 switch hop)
+    if use_guard:
+        v_scale[:] = 1.25
+        for z in range(4):
+            z_idx = np.flatnonzero(zone == z)
+            if len(z_idx) >= 2:
+                strict_trp = rng.choice(z_idx, size=1, replace=False)
+                guard_tight[strict_trp] = rng.uniform(0.82, 1.0, size=1)
+                v_scale[strict_trp] = rng.uniform(0.62, 0.75, size=1)
+
+    if use_sync:
+        osc_scale[:] = 0.45
+        for z in range(4):
+            z_idx = np.flatnonzero(zone == z)
+            if len(z_idx) >= 2:
+                n_tcxo = 2 if z in (0, 2) else 1  # Exactly 2+1+2+1 = 6/16 = 37.5% TCXO TRPs
+                tcxo_trps = rng.choice(z_idx, size=min(n_tcxo, len(z_idx)), replace=False)
+                osc_scale[tcxo_trps] = rng.uniform(2.2, 3.0, size=len(tcxo_trps))
+
     q_lat = np.ones((L, L), dtype=np.float64)
     q_add = np.zeros((L, L), dtype=np.float64)
+    q_lat_sw = np.ones((L, L), dtype=np.float64)
+    q_add_sw = np.zeros((L, L), dtype=np.float64)
     c_lat = np.ones((L, L), dtype=np.float64)
+
     for a in range(L):
         nbrs = NB[a]
-        # Exactly 2 out of 8 torus neighbors (25%) traverse a congested switch hop; 75% clean direct fiber!
-        cong_idx = set(rng.choice(len(nbrs), size=2, replace=False).tolist())
-        for idx_n, b in enumerate(nbrs):
-            if idx_n in cong_idx:
-                q_lat[a, b] = float(rng.uniform(1.15, 1.40))
-                q_add[a, b] = float(rng.uniform(0.32, 0.48))
-            else:
-                q_lat[a, b] = float(rng.uniform(0.42, 0.72))
-                q_add[a, b] = 0.0
-            # Link CJT phase calibration residual scales if either endpoint lacks PTP-OCXO lock
-            if osc_scale[a] > 1.5 or osc_scale[b] > 1.5:
-                c_lat[a, b] = float(rng.uniform(18.0, 28.0))  # ~0.84 rad phase error (hurts CJT, NOT CB!)
-            else:
-                c_lat[a, b] = float(rng.uniform(0.60, 0.85))
+        if use_cong:
+            perm_n = rng.permutation(len(nbrs))
+            cong_idx = set(perm_n[:2].tolist())
+            # Disjoint 2 congested neighbors after non-stationary switch_slot!
+            cong_sw_idx = set(perm_n[2:4].tolist())
+            for idx_n, b in enumerate(nbrs):
+                if idx_n in cong_idx:
+                    q_lat[a, b] = float(rng.uniform(1.15, 1.40))
+                    q_add[a, b] = float(rng.uniform(0.32, 0.48))
+                else:
+                    q_lat[a, b] = float(rng.uniform(0.42, 0.72))
+                    q_add[a, b] = 0.0
+                if idx_n in cong_sw_idx:
+                    q_lat_sw[a, b] = float(rng.uniform(1.15, 1.40))
+                    q_add_sw[a, b] = float(rng.uniform(0.32, 0.48))
+                else:
+                    q_lat_sw[a, b] = float(rng.uniform(0.42, 0.72))
+                    q_add_sw[a, b] = 0.0
+        if use_sync:
+            for b in nbrs:
+                if osc_scale[a] > 1.5 or osc_scale[b] > 1.5:
+                    c_lat[a, b] = float(rng.uniform(18.0, 28.0))
+                else:
+                    c_lat[a, b] = float(rng.uniform(0.60, 0.85))
 
-    return q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale
+    return q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw
 
 
 def layouts(rng, cfg: Config):
@@ -277,9 +287,10 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
     rng = np.random.default_rng(seed)
     zone, ids, load, beta, obs, steer, fd, fdhat = layouts(rng, cfg)
     if latent_override is None:
-        q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale = draw_latent_traits(rng, cfg, zone)
+        q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw = draw_latent_traits(rng, cfg, zone)
     else:
         q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale = latent_override
+        q_lat_sw, q_add_sw = q_lat, q_add
 
     on = ids >= 0
     ul = np.clip((100.0 / np.maximum(obs[A, UE], 1e-9)) ** 0.85, cfg.ul_floor, 200.0)
@@ -309,7 +320,6 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
     wf, cf = weights(fdhat, np.r_[pilots, gap - 0.05], 1.0 / np.maximum(6.0 * strength, 1e-12))
     ef = np.maximum(0.0, obs * (1.0 - np.sum(wf * cf, axis=-1))) * vis
 
-    # Physical per-TRP oscillators (with realistic zone sigma * per-TRP OCXO/TCXO class)
     sigma_nom = np.choose(zone, [370.0, 95.0, 12.0, 130.0])
     f = rng.normal(size=L) * (sigma_nom * osc_scale)
     psi0 = rng.uniform(-np.pi, np.pi, L)
@@ -363,18 +373,19 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
         data_up = rng.random(L) < np.choose(zone, [0.55, 0.55, 0.96, 0.15])
         data_tx = (rng.random((L, L)) < np.choose(zone, [0.55, 0.50, 0.96, 0.10])[:, None]) * DATA
 
-        # Nominal observed delay (does NOT reveal q_lat/q_add!), actual hidden transport delay includes switch queuing!
+        # Non-stationary congestion regime switch if cfg.switch_slot >= 0
+        ql_now = q_lat_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_lat
+        qa_now = q_add_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_add
+
         delay = base_delay * rng.lognormal(0.0, 0.16, (L, L))
-        bh = (base_delay * q_lat) * rng.lognormal(0.0, 0.28, (L, L)) + q_add
-        extra = rng.exponential(0.035, (L, L)) * np.sqrt(q_lat) + 0.15 * q_add
+        bh = (base_delay * ql_now) * rng.lognormal(0.0, 0.28, (L, L)) + qa_now
+        extra = rng.exponential(0.035, (L, L)) * np.sqrt(ql_now) + 0.15 * qa_now
 
         age = rng.uniform(0.04, 0.55, (L, L)) + cfg.lead
         psi = psi0 + 2.0 * np.pi * f * (n * 0.5) * 0.001
         phase = psi[None, :] - psi[:, None]
-        # Calibration residual scaled by hidden c_lat[a,b] (unobserved in nominal drift!)
         cal_noise = rng.normal(0.0, 0.035, (L, L)) * c_lat
         calibration = phase - 2.0 * np.pi * df * age * 0.001 + cal_noise
-        # Nominal drift observed by sender (does NOT include hidden c_lat!)
         drift = np.exp(-0.5 * (2.0 * np.pi * np.hypot.outer(sigma_nom, sigma_nom) * (age + 0.25) * 0.001) ** 2)
 
         views = []
@@ -397,7 +408,7 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
             ]
         truth = Truth(
             h=h[now], f=f, psi=psi, bh=bh, extra=extra, age=age, zone=zone,
-            ids=ids, load=load, rho=rho, q_lat=q_lat, q_add=q_add, guard_tight=guard_tight, c_lat=c_lat,
+            ids=ids, load=load, rho=rho, q_lat=ql_now, q_add=qa_now, guard_tight=guard_tight, c_lat=c_lat,
         )
         out_steps.append((views, truth))
     return out_steps

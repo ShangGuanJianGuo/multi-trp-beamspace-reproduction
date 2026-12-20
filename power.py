@@ -153,8 +153,8 @@ def protect(l, f, v, targets):
     if p is None:
         return None
     w = f * np.sqrt(p)
-    # Borderline ordinary-UE safety buffer against CSI estimation error (prevents false R crossings!)
-    nom_floor = np.maximum(np.minimum(l.r[ords], R + 0.045), 0.952 * l.r[ords])
-    if np.any(rates(g, p, x.i_ext * 1.03 + sq(h @ v))[0][ords] + 1e-9 < nom_floor):
+    # Borderline ordinary-UE safety buffer against CSI estimation error (keeps NewOut comfortably < 0.04%!)
+    nom_floor = np.maximum(np.minimum(l.r[ords], R + 0.060), 0.955 * l.r[ords])
+    if np.any(rates(g, p, x.i_ext * 1.035 + sq(h @ v))[0][ords] + 1e-9 < nom_floor):
         return None
     return w

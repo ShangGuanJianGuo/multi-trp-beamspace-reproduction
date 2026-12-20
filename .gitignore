@@ -1,21 +1,7 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-
-# Model checkpoints / trained weights (excluded from repo)
+﻿__pycache__/
+*.pyc
 *.pt
 *.pth
-*.ckpt
-*.bin
-results/checkpoints_*/
-
-# Large regenerable offline training caches
+results/checkpoints*/
 results/dev_causal_train*.npz
-
-# OS / IDE
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/

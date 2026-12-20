@@ -87,19 +87,19 @@ def parameterize(x, e, actions, control):
     mode = MODES[actions]
     u = 1.0 / (1.0 + np.exp(-np.clip(control, -30.0, 30.0)))
     ret = np.zeros((len(x), 2), dtype=np.float64)
-    # Single-CB fraction in [0.78, 0.995]
-    ret[mode == 1, 0] = 0.78 + 0.215 * u[mode == 1, 0]
+    # Single-CB fraction in [0.84, 0.995] (receiver act() already runs 5-step backoff ladder!)
+    ret[mode == 1, 0] = 0.84 + 0.155 * u[mode == 1, 0]
     # CJT requested power in [0.06, JT_MAX_POWER]
     ret[mode == 3, 0] = 0.06 + (JT_MAX_POWER - 0.06) * u[mode == 3, 0]
     # Dual-CB permutation-equivariant split anchored around high-yield nulling + neural adjustment
     ii = np.expm1(e[i, FIRST[actions], 0])
     ij = np.expm1(e[i, SECOND[actions], 0])
-    d = np.minimum(ii + ij, 1.8 * np.expm1(x[:, 2]))
-    total = np.maximum(0.82 * (ii + ij), d) + u[:, 2] * np.maximum(0.0, (ii + ij) - np.maximum(0.82 * (ii + ij), d))
+    d = np.minimum(ii + ij, 2.0 * np.expm1(x[:, 2]))
+    total = np.maximum(0.86 * (ii + ij), d) + u[:, 2] * np.maximum(0.0, (ii + ij) - np.maximum(0.86 * (ii + ij), d))
     share = 1.0 / (1.0 + np.exp(np.clip(control[:, 1] - control[:, 0], -30.0, 30.0)))
     take = np.clip(total * share, np.maximum(0.0, total - ij), ii)
     ret[mode == 2] = np.stack([take / (ii + EPS), (total - take) / (ij + EPS)], axis=1)[mode == 2]
-    ret[mode == 2] = np.clip(ret[mode == 2], 0.72, 0.995)
+    ret[mode == 2] = np.clip(ret[mode == 2], 0.82, 0.995)
     return ret
 
 
