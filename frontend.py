@@ -2,7 +2,7 @@
 Action IDs (10 total): 0=Local_Opt, 1..3=Single-CB(nbr 0..2), 4..6=Dual-CB((0,1),(0,2),(1,2)), 7..9=CJT(nbr 0..2).
 """
 import numpy as np
-from phy_world_v9 import R, PROC, OWN, DATA, EPS, GAMMA, L, sq
+from phy_world_v10_1 import R, PROC, OWN, DATA, EPS, GAMMA, L, sq
 from exchange import request, BEACON, JT_MAX_POWER, unpack
 
 PAIR = np.array([[0, 1], [0, 2], [1, 2]], dtype=np.int64)
@@ -10,7 +10,7 @@ MODES = np.array([0, 1, 1, 1, 2, 2, 2, 3, 3, 3], dtype=np.int64)
 FIRST = np.array([0, 0, 1, 2, 0, 0, 1, 0, 1, 2], dtype=np.int64)
 SECOND = np.array([0, 0, 1, 2, 1, 2, 2, 0, 1, 2], dtype=np.int64)
 GLOBAL_DIM = 13
-EDGE_DIM = 12   # Pure arrival-only edge features (NO leaked history!)
+EDGE_DIM = 12
 
 
 def causal(l):
@@ -18,13 +18,7 @@ def causal(l):
 
 
 def extract_features(ls, lights=None):
-    """Compute strictly local arrival-only features independently at each TRP.
-    Returns:
-      global_x : (L, 13) float32
-      edge_x   : (L, 3, 12) float32
-      mask     : (L, 10) bool
-      nbr_ids  : (L, 3) int32 candidate neighbor TRP IDs (for local peer reliability lookup!)
-    """
+    """Compute strictly local arrival-only features independently at each TRP."""
     global_x = np.zeros((len(ls), GLOBAL_DIM), dtype=np.float32)
     edge_x = np.zeros((len(ls), 3, EDGE_DIM), dtype=np.float32)
     mask = np.zeros((len(ls), 10), dtype=bool)
@@ -79,19 +73,15 @@ def extract_features(ls, lights=None):
 
 def parameterize(x, e, actions, control):
     """Map continuous head logits (N, 3) to bounded physical fractions for wire encoding.
-    Because receiver act() already runs a 5-step backoff ladder (1.0, 0.76, 0.50, 0.28, 0.12),
-    CB requests span [0.76, 0.995] and CJT power spans [0.06, JT_MAX_POWER] cleanly.
+    Single-CB spans [0.84, 0.995], Dual-CB spans [0.82, 0.995], CJT power spans [0.06, JT_MAX_POWER].
     """
     actions = np.asarray(actions)
     i = np.arange(len(x))
     mode = MODES[actions]
     u = 1.0 / (1.0 + np.exp(-np.clip(control, -30.0, 30.0)))
     ret = np.zeros((len(x), 2), dtype=np.float64)
-    # Single-CB fraction in [0.84, 0.995] (receiver act() already runs 5-step backoff ladder!)
     ret[mode == 1, 0] = 0.84 + 0.155 * u[mode == 1, 0]
-    # CJT requested power in [0.06, JT_MAX_POWER]
     ret[mode == 3, 0] = 0.06 + (JT_MAX_POWER - 0.06) * u[mode == 3, 0]
-    # Dual-CB permutation-equivariant split anchored around high-yield nulling + neural adjustment
     ii = np.expm1(e[i, FIRST[actions], 0])
     ij = np.expm1(e[i, SECOND[actions], 0])
     d = np.minimum(ii + ij, 2.0 * np.expm1(x[:, 2]))
@@ -119,18 +109,11 @@ def build_frames(ls, actions, params, mask):
 
 
 def extract_causal_feedback(ls, res, actions, with_receipts: bool = True):
-    """Strictly causal post-slot feedback:
-    1. 8-bit quantized local UE SE proxy (resolution 1/16, from serving TRP's OWN UEs only!).
-    2. Optional explicitly-billed 2-bit asynchronous execution receipt per sent packet:
-       0 = ok (executed), 1 = denied (LP/guard/SRS rejected), 2 = late/dropped.
-       (Returns per-TRP receipt array & exact reverse-link bit count!)
-    """
+    """Strictly causal post-slot feedback (8-bit local UE SE proxy + optional 2-bit per-packet receipts)."""
     proxy = np.zeros((L, 4), dtype=np.uint8)
     for b, l in enumerate(ls):
         proxy[b] = np.clip(np.rint(res.se[OWN[b]] * 16.0), 0, 255).astype(np.uint8)
 
-    # Per-TRP packet execution outcomes (up to 2 packets per slot for Dual-CB)
-    # receipt_ok[a] = fraction of packets from TRP a that actually executed (for logging/learning)
     receipts = []
     receipt_bits = np.zeros(L, dtype=np.int32)
     if with_receipts:
@@ -138,5 +121,5 @@ def extract_causal_feedback(ls, res, actions, with_receipts: bool = True):
             st = res.status[p]
             code = 0 if st == "ok" else (2 if st.startswith("late") else 1)
             receipts.append((p.src, p.dst, p.bits, code))
-            receipt_bits[p.src] += 2  # 2 bits on reverse link per sent control packet!
+            receipt_bits[p.src] += 2
     return proxy, receipts, receipt_bits

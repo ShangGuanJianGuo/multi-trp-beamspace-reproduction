@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from collections import deque
 import numpy as np
-from phy_world_v9 import L, K, M, N, A, J, NB, BS, OWN, R, EPS, DATA, PROC, sq, normcols, air
+from phy_world_v10_1 import L, K, M, N, A, J, NB, BS, OWN, R, EPS, DATA, PROC, sq, normcols, air
 from power import local, protect
 from spatial import correct, projector
 
@@ -10,7 +10,7 @@ from spatial import correct, projector
 CB = (2, 6, 4, 8, 4)
 JT = (2, 6, 4, 10, 6, 12, 4, 4)
 BEACON = (2, 1, 1)
-JT_MAX_POWER = 0.22  # Realistic surplus CJT power cap (strictly governed by coupled LP protect()!)
+JT_MAX_POWER = 0.22
 
 
 def pack(width, fields):
@@ -103,14 +103,6 @@ def request(l, b, mode: int, value: float) -> Packet:
 
 
 def choose_rule(l, policy: int, lights=None, cui_siir: bool = False):
-    """Rule-based causal policies:
-    policy=0: Local_Opt
-    policy=1: Single-CB only (24b)
-    policy=2: Dual-CB only (48b)
-    policy=3: CJT only (48b + DATA)
-    policy=4: Strong multi-regime D_k rule
-    cui_siir=True: Cui et al. (2016) SIIR-threshold nulling baseline
-    """
     x = l.x
     j = l.target
     if policy == 0 or not x.on[j] or l.r[j] >= R + 0.28:
@@ -122,7 +114,6 @@ def choose_rule(l, policy: int, lights=None, cui_siir: bool = False):
     c = x.cap[nb]
     available = (x.delay[nb] + PROC < x.lead) & (c >= 24)
     if cui_siir:
-        # Cui (2016): request nulling from dominant interferer(s) whose INR exceeds threshold
         sig = l.g[j, j] * l.p[j]
         siir = sig / np.maximum(ii, EPS)
         cand = np.flatnonzero(available & (siir < 4.0) & (ii > 0.25 * deficit))
@@ -188,7 +179,6 @@ def help_dir(l, k, ph):
 
 
 def act(l, inbox, locked):
-    """Single atomic final commit per TRP. Rejects conflicting edits on a phase-locked CJT source."""
     x = l.x
     w = l.base.copy()
     v = np.zeros(M, dtype=complex)
@@ -200,7 +190,6 @@ def act(l, inbox, locked):
     valid = [(p, u) for p, u in valid if x.visible[u[1]]]
     pr = projector(l)
 
-    # 1. Admit at most 1 CJT request (highest priority feasible)
     for p, u in sorted(valid, key=lambda z: -z[1][-1]):
         if u[0] != 3:
             continue
@@ -216,7 +205,6 @@ def act(l, inbox, locked):
         if who >= 0:
             break
 
-    # 2. Admit concurrent CB requests greedily, re-solving coupled LP after each admission
     cb = []
     for p, u in valid:
         if u[0] == 3:

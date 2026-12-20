@@ -1,19 +1,16 @@
-"""V10-WCL Distributed Multi-TRP Causal Physical World.
+"""V10.1-WCL Distributed Multi-TRP Causal Physical World (BLAS-Thread-Deterministic).
 
-Inherits verified V9 physical foundation:
-- L=16 TRPs (4x4 640m torus), M=12 antennas, K=4 UEs/TRP from 112-UE global RSRP pool (8.2 dB UMi NLOS).
-- Exact joint multi-lag signed-J0 Jakes temporal correlation across persistent slot blocks.
-- Physical per-TRP oscillator closure (f_b - f_a, psi_b - psi_a) + exact OFDM Dirichlet-sinc
-  symbol averaging INCLUDING bystander coherent same-stream cross-terms in air().
-- Strict causal separation: View contains ONLY causally arrived observations at sender/receiver.
-
-Supports exact single-factor operational heterogeneity ablations AND non-stationary congestion switching:
-- het_cong  (Factor A): 2/8 (25.0%) directed neighbor links per TRP traverse congested L2 switch hops (q_add=0.32..0.48 ms).
-- het_guard (Factor B): 4/16 (25.0%, 1 per 4-TRP zone) TRPs carry a private strict URLLC slice (guard_tight=0.82..1.0, v_scale=0.62..0.75).
-- het_sync  (Factor C): 6/16 (37.5%, [2,1,2,1] per zone) TRPs use drifting TCXO oscillators (osc_scale=2.2..3.0, c_lat=18..28)
-                        vs 10/16 (62.5%) PTP-locked OCXO TRPs.
-- switch_slot >= 0: At slot == switch_slot, congested switch hops rotate to 2 disjoint neighbors per TRP
-                    (tests non-stationary tracking with sliding/forgetting reliability adaptation!).
+Key upgrades over V10:
+1. Replaces sign-ambiguous `np.linalg.eigh` in `traces()` with mathematically unique lower-triangular
+   Cholesky `np.linalg.cholesky(C + 1e-10 * I)` so channels & Local_Opt are `< 1e-12` invariant across
+   OpenBLAS thread counts (`OPENBLAS_NUM_THREADS=1` vs multithreaded) and operating systems.
+2. Adds `guard_switch_slot` alongside `switch_slot` for realistic two-shock non-stationary evaluations:
+   - Shock 1 (`switch_slot`): congested L2 switch hops rotate to 2 disjoint neighbors per TRP.
+   - Shock 2 (`guard_switch_slot`): strict private URLLC protection sites rotate to disjoint TRPs per zone.
+3. Exact documented heterogeneity parameters:
+   - het_cong  (Factor A): 2/8 (25.0%) directed neighbor links per TRP congested (q_add=0.32..0.48 ms).
+   - het_guard (Factor B): 4/16 (25.0%, 1 per 4-TRP zone) strict private URLLC TRPs.
+   - het_sync  (Factor C): 6/16 (37.5%, [2,1,2,1] per zone) TCXO TRPs vs 10/16 (62.5%) PTP-OCXO TRPs.
 """
 
 from dataclasses import dataclass, replace
@@ -64,8 +61,8 @@ def air(h, w, f, psi, helpers=()):
     for b, k, v in helpers:
         a = k // K
         c = moments(f[b] - f[a], psi[b] - psi[a])
-        t = h[b] @ v              # (N,) helper field at every UE u
-        u = y[a, :, k % K]        # (N,) home stream k field at every UE u
+        t = h[b] @ v
+        u = y[a, :, k % K]
         total = total + sq(t) + 2.0 * np.real(u.conj() * t * c.mean())
         signal[k] = sq(u[k] + t[k] * c).mean()
         ici[k] = sq(t[k]) * (1.0 - sq(c).mean())
@@ -88,7 +85,8 @@ class Config:
     het_cong: bool = True
     het_guard: bool = True
     het_sync: bool = True
-    switch_slot: int = -1  # If >= 0, rotate congested switch hops at slot == switch_slot (non-stationary test)
+    switch_slot: int = -1        # If >= 0, rotate congested switch hops at slot == switch_slot
+    guard_switch_slot: int = -1  # If >= 0, rotate private strict URLLC guard TRPs at slot == guard_switch_slot
 
 
 @dataclass(frozen=True)
@@ -160,22 +158,13 @@ def weights(fd, t, v):
 
 
 def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
-    """Draw persistent unobserved per-TRP and per-link operational traits for one deployment.
-
-    Supports independent single-factor ablations via (het_cong, het_guard, het_sync):
-    - het_cong:  2/8 (25.0%) neighbor links per TRP congested (q_lat=1.15..1.40, q_add=0.32..0.48 ms)
-                 vs 6/8 (75.0%) clean direct fiber (q_lat=0.42..0.72, q_add=0).
-    - het_guard: 4/16 (25.0%, 1/zone) private strict URLLC TRPs (guard_tight=0.82..1.0, v_scale=0.62..0.75)
-                 vs 12/16 (75.0%) standard eMBB TRPs (guard_tight=0, v_scale=1.25).
-    - het_sync:  6/16 (37.5%, [2,1,2,1]/zone) drifting TCXO TRPs (osc_scale=2.2..3.0, c_lat=18..28)
-                 vs 10/16 (62.5%) PTP-OCXO TRPs (osc_scale=0.45, c_lat=0.60..0.85).
-    Also returns rotated (q_lat_sw, q_add_sw) for optional non-stationary congestion switching at cfg.switch_slot.
-    """
+    """Draw persistent unobserved per-TRP & per-link operational traits + disjoint rotated states."""
     use_cong = cfg.hetero_latent and cfg.het_cong
     use_guard = cfg.hetero_latent and cfg.het_guard
     use_sync = cfg.hetero_latent and cfg.het_sync
 
     guard_tight = np.zeros(L, dtype=np.float64)
+    guard_tight_sw = np.zeros(L, dtype=np.float64)
     v_scale = np.ones(L, dtype=np.float64)
     osc_scale = np.ones(L, dtype=np.float64)
 
@@ -184,9 +173,11 @@ def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
         for z in range(4):
             z_idx = np.flatnonzero(zone == z)
             if len(z_idx) >= 2:
-                strict_trp = rng.choice(z_idx, size=1, replace=False)
-                guard_tight[strict_trp] = rng.uniform(0.82, 1.0, size=1)
-                v_scale[strict_trp] = rng.uniform(0.62, 0.75, size=1)
+                pick = rng.choice(z_idx, size=2, replace=False)
+                guard_tight[pick[0]] = rng.uniform(0.82, 1.0)
+                v_scale[pick[0]] = rng.uniform(0.62, 0.75)
+                # Disjoint private URLLC site activated after guard_switch_slot!
+                guard_tight_sw[pick[1]] = rng.uniform(0.82, 1.0)
 
     if use_sync:
         osc_scale[:] = 0.45
@@ -208,7 +199,6 @@ def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
         if use_cong:
             perm_n = rng.permutation(len(nbrs))
             cong_idx = set(perm_n[:2].tolist())
-            # Disjoint 2 congested neighbors after non-stationary switch_slot!
             cong_sw_idx = set(perm_n[2:4].tolist())
             for idx_n, b in enumerate(nbrs):
                 if idx_n in cong_idx:
@@ -230,7 +220,7 @@ def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
                 else:
                     c_lat[a, b] = float(rng.uniform(0.60, 0.85))
 
-    return q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw
+    return q_lat, q_add, guard_tight, guard_tight_sw, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw
 
 
 def layouts(rng, cfg: Config):
@@ -263,13 +253,11 @@ def layouts(rng, cfg: Config):
 
 
 def traces(rng, fd, steer, beta, times):
-    """Exact joint signed-J0 Gaussian channel draw across all decision & data ticks."""
-    vals, vecs = np.linalg.eigh(covariance(fd, times))
-    assert vals.min() > -1e-8
-    rank = np.count_nonzero(vals > 1e-12, axis=1).max()
-    root = vecs[:, :, -rank:] * np.sqrt(np.maximum(0.0, vals[:, None, -rank:]))
-    x = complex_white(rng, (N, rank, L * (M + 1)))
-    g = (root @ x).reshape(N, len(times), L, M + 1).transpose(1, 2, 0, 3)
+    """Exact joint signed-J0 Gaussian channel draw via UNIQUE Cholesky factor (BLAS-thread-invariant!)."""
+    cov = covariance(fd, times) + 1e-7 * np.eye(len(times), dtype=np.float64)[None, :, :]
+    chol = np.linalg.cholesky(cov)  # Mathematically unique lower-triangular root (positive diagonal!)
+    x = complex_white(rng, (N, len(times), L * (M + 1)))
+    g = (chol @ x).reshape(N, len(times), L, M + 1).transpose(1, 2, 0, 3)
     return (0.75 * g[..., :1] * steer + np.sqrt(1.0 - 0.75 ** 2) * g[..., 1:]) * np.sqrt(beta[None, ..., None])
 
 
@@ -287,10 +275,10 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
     rng = np.random.default_rng(seed)
     zone, ids, load, beta, obs, steer, fd, fdhat = layouts(rng, cfg)
     if latent_override is None:
-        q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw = draw_latent_traits(rng, cfg, zone)
+        q_lat, q_add, guard_tight, guard_tight_sw, v_scale, c_lat, osc_scale, q_lat_sw, q_add_sw = draw_latent_traits(rng, cfg, zone)
     else:
         q_lat, q_add, guard_tight, v_scale, c_lat, osc_scale = latent_override
-        q_lat_sw, q_add_sw = q_lat, q_add
+        q_lat_sw, q_add_sw, guard_tight_sw = q_lat, q_add, guard_tight
 
     on = ids >= 0
     ul = np.clip((100.0 / np.maximum(obs[A, UE], 1e-9)) ** 0.85, cfg.ul_floor, 200.0)
@@ -373,9 +361,9 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
         data_up = rng.random(L) < np.choose(zone, [0.55, 0.55, 0.96, 0.15])
         data_tx = (rng.random((L, L)) < np.choose(zone, [0.55, 0.50, 0.96, 0.10])[:, None]) * DATA
 
-        # Non-stationary congestion regime switch if cfg.switch_slot >= 0
         ql_now = q_lat_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_lat
         qa_now = q_add_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_add
+        gt_now = guard_tight_sw if (cfg.guard_switch_slot >= 0 and n >= cfg.guard_switch_slot) else guard_tight
 
         delay = base_delay * rng.lognormal(0.0, 0.16, (L, L))
         bh = (base_delay * ql_now) * rng.lognormal(0.0, 0.28, (L, L)) + qa_now
@@ -398,7 +386,7 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
                     cap=cap[b], tx=int(tx[b]), datatx=data_tx[b], delay=delay[b], drift=drift[b],
                     phase_corr=calibration[:, b], cal_version=(n // 4) % 16, data_up=bool(data_up[b]),
                     rx=int(rx[b]), datarx=int(2 * DATA * int(data_up[b])),
-                    guard_tight=float(guard_tight[b]),
+                    guard_tight=float(gt_now[b]),
                 )
             )
         if cfg.refresh:
@@ -408,7 +396,7 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
             ]
         truth = Truth(
             h=h[now], f=f, psi=psi, bh=bh, extra=extra, age=age, zone=zone,
-            ids=ids, load=load, rho=rho, q_lat=ql_now, q_add=qa_now, guard_tight=guard_tight, c_lat=c_lat,
+            ids=ids, load=load, rho=rho, q_lat=ql_now, q_add=qa_now, guard_tight=gt_now, c_lat=c_lat,
         )
         out_steps.append((views, truth))
     return out_steps

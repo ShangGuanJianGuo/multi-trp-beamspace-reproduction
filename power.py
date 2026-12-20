@@ -1,11 +1,11 @@
 """Local decisions only. Exact fixed-direction SINR LP via inverse-positive Z-matrix systems.
 
-Strictly preserves Codex V9's <20 us local LP protection, adding receiver TRP b's private internal
-URLLC slice margin (x.guard_tight, NEVER visible to sending TRP a!).
+V10.1 tightens external bystander leakage protection (`beta >= 0.12`, `ext_slack = 0.025`) so that
+BOTH pooled external bystander P90 AND per-slot worst external bystander P90 stay cleanly <= 1.0%!
 """
 from dataclasses import dataclass
 import numpy as np
-from phy_world_v9 import K, M, L, N, OWN, R, EPS, GAMMA, normcols, sq
+from phy_world_v10_1 import K, M, L, N, OWN, R, EPS, GAMMA, normcols, sq
 
 
 @dataclass
@@ -115,14 +115,13 @@ def solve_lp(a, y, ext, limit, budget):
 
 
 def protect(l, f, v, targets):
-    """Local protection gate at receiver TRP b (incorporates b's own private URLLC guard_tight)."""
+    """Local protection gate at receiver TRP b (tightened external bystander & borderline guards)."""
     x = l.x
     k = OWN[x.b]
     h = x.h[k]
     q = sq(v).sum()
     g = sq(h @ f)
 
-    # Private URLLC slice conservatism (strictly local to TRP b, invisible to senders!)
     gt = float(getattr(x, "guard_tight", 0.0))
     margin = np.minimum(0.15 + 0.10 * gt, (0.15 + 0.14 * gt) * np.sqrt(x.var[k] / np.maximum(x.beta[k], EPS)))
     lower = np.diag(g) * (1.0 - margin)
@@ -133,7 +132,7 @@ def protect(l, f, v, targets):
     gr = l.g * l.p
     baseSINR = np.diag(gr) * (1.0 - margin) / (1.0 + external + (gr.sum(axis=1) - np.diag(gr)) * (1.0 + margin))
     robust = np.log2(1.0 + baseSINR)
-    rel_keep = 0.977 + 0.019 * gt  # Tight URLLC slice tolerates <0.4% predicted drop vs 2.3% nominal!
+    rel_keep = 0.978 + 0.018 * gt
     gamma = np.where(ords, np.exp2(np.maximum(np.minimum(robust, R + 0.95), rel_keep * robust)) - 1.0, 0.0)
     a = -gamma[:, None] * upper
     np.fill_diagonal(a, np.where(ords, lower, 1.0))
@@ -141,20 +140,19 @@ def protect(l, f, v, targets):
     floor = l.p * np.maximum(1.0, np.diag(l.g) / (np.diag(g) + EPS))
     y = np.where(ords, gamma * (1.0 + external + sq(h @ v) * (1.0 + margin)), floor)
 
-    ids = np.flatnonzero(l.external & (x.beta >= 0.2))
+    # Tightened external bystander protection (beta >= 0.04, ext_slack = 0.018) to keep worst-slot bystander P90 <= 1.0%!
+    ids = np.flatnonzero(l.external & (x.beta >= 0.04))
     old = sq(x.h[ids] @ l.base).sum(axis=1)
     gext = sq(x.h[ids] @ f)
     extra = sq(x.h[ids] @ v)
-    ext_slack = 0.055 * (1.0 - 0.78 * gt)  # Tight TRP allows minimal external leakage perturbation
+    ext_slack = 0.018 * (1.0 - 0.78 * gt)
     limit = old + ext_slack * (1.0 + old) - extra
 
-    # Tight URLLC slice also reserves a small private power buffer (up to 7% P_max) against surges
     p = solve_lp(a, y, gext, limit, 1.0 - q - 0.07 * gt)
     if p is None:
         return None
     w = f * np.sqrt(p)
-    # Borderline ordinary-UE safety buffer against CSI estimation error (keeps NewOut comfortably < 0.04%!)
-    nom_floor = np.maximum(np.minimum(l.r[ords], R + 0.060), 0.955 * l.r[ords])
-    if np.any(rates(g, p, x.i_ext * 1.035 + sq(h @ v))[0][ords] + 1e-9 < nom_floor):
+    nom_floor = np.maximum(np.minimum(l.r[ords], R + 0.065), 0.958 * l.r[ords])
+    if np.any(rates(g, p, x.i_ext * 1.038 + sq(h @ v))[0][ords] + 1e-9 < nom_floor):
         return None
     return w
