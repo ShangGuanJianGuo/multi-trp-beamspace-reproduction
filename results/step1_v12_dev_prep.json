@@ -91,7 +91,7 @@
       "dev_ref": {
         "Bell_Full": 12.692746721271874,
         "Bell_Sparse": 12.681206637218834,
-        "CreditOnly_Full": 12.706046532856039,
+        "CreditOnly_Full": 12.701817156150803,
         "SingleOnly_OwnBell_Full": 12.69498281719572
       }
     },
@@ -113,7 +113,7 @@
       "dev_ref": {
         "Bell_Full": 12.489450745119766,
         "Bell_Sparse": 12.487171862429168,
-        "CreditOnly_Full": 12.48719934835419,
+        "CreditOnly_Full": 12.488236634466192,
         "SingleOnly_OwnBell_Full": 12.494404856618674
       }
     },
@@ -135,7 +135,7 @@
       "dev_ref": {
         "Bell_Full": 12.412889269973492,
         "Bell_Sparse": 12.411004507752665,
-        "CreditOnly_Full": 12.429966340214195,
+        "CreditOnly_Full": 12.423778233983604,
         "SingleOnly_OwnBell_Full": 12.42946174227913
       }
     },
@@ -157,7 +157,7 @@
       "dev_ref": {
         "Bell_Full": 12.390942675029388,
         "Bell_Sparse": 12.380241791466327,
-        "CreditOnly_Full": 12.403905415159922,
+        "CreditOnly_Full": 12.401505233801512,
         "SingleOnly_OwnBell_Full": 12.394661563313289
       }
     },
@@ -179,7 +179,7 @@
       "dev_ref": {
         "Bell_Full": 12.28462122774564,
         "Bell_Sparse": 12.288572446781107,
-        "CreditOnly_Full": 12.29378416315507,
+        "CreditOnly_Full": 12.292081431800693,
         "SingleOnly_OwnBell_Full": 12.277684989204758
       }
     },
@@ -201,7 +201,7 @@
       "dev_ref": {
         "Bell_Full": 12.230748309800093,
         "Bell_Sparse": 12.240138853591507,
-        "CreditOnly_Full": 12.245509591590967,
+        "CreditOnly_Full": 12.244916173222657,
         "SingleOnly_OwnBell_Full": 12.241343587065248
       }
     },
@@ -223,7 +223,7 @@
       "dev_ref": {
         "Bell_Full": 12.110402319781326,
         "Bell_Sparse": 12.130584012483846,
-        "CreditOnly_Full": 12.113826133389484,
+        "CreditOnly_Full": 12.112974650835579,
         "SingleOnly_OwnBell_Full": 12.16294631304218
       }
     }
@@ -335,5 +335,6 @@
       "mean": 3.7113917877285187
     },
     "pct_e2e_tx_under_0_5ms": 0.0
-  }
+  },
+  "creditonly_pooled_arrival_rate": 0.5792236328125
 }

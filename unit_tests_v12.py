@@ -206,7 +206,26 @@ def test_bellman_exact_small_state_and_modes():
     bt_s = LocalBellmanTable(B=14, C=60, unit=25, horizon=1, n_hbins=1, discount=0.96)
     bt_s.fit_from_samples(np.array([0, 0]), np.array([0.10, 0.30]), np.array([0.04, 0.08]), np.array([0.5]), discount=0.96, single_only=True)
     assert abs(bt_s.V[0, 50] - 0.10) < 1e-12
-    print("[PASS] Test 6: Exact small-state Bellman DP brute-force, unified discount=0.96, Credit-Only & Single-Only modes")
+
+    # CreditOnly pooled arrival rate check (weighted by bin totals, NOT unweighted bin mean!)
+    from train_and_eval_v11 import fit_bellman_tables_from_fold
+    synth_data = {
+        "rule_s1": np.array([1, 1], dtype=np.int64),
+        "rule_d12": np.array([4, 4], dtype=np.int64),
+        "h_bin": np.array([0, 3], dtype=np.int64),
+        "h_tot_counts": np.array([100, 0, 0, 300], dtype=np.int64),
+        "h_act_counts": np.array([10, 0, 0, 270], dtype=np.int64),
+        "p_active_by_h": np.array([0.1, 0.0, 0.0, 0.9], dtype=np.float64),
+    }
+    q_syn = np.zeros((2, 7), dtype=np.float32)
+    q_syn[:, 0] = 0.2; q_syn[:, 1] = 0.4; q_syn[:, 4] = 0.5
+    # Pooled arrival rate = (10 + 270) / (100 + 300) = 0.70 (NOT unweighted mean 0.25!)
+    bt_co = fit_bellman_tables_from_fold(
+        synth_data, np.array([0, 1]), q_syn, refills=(14,), caps=(60,), unit=25, horizon=1, credit_only=True, discount=0.96
+    )["B14_C60"]
+    assert abs(bt_co.V[0, 50] - 0.70 * 0.30) < 1e-6, f"CreditOnly pooled rate mismatch: {bt_co.V[0, 50]}"
+    assert abs(bt_co.V[0, 25] - 0.70 * 0.20) < 1e-6, f"CreditOnly pooled rate mismatch: {bt_co.V[0, 25]}"
+    print("[PASS] Test 6: Exact small-state Bellman DP brute-force, unified discount=0.96, pooled CreditOnly & Single-Only modes")
 
 
 if __name__ == "__main__":

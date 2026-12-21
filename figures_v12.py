@@ -43,7 +43,7 @@ def make_fig1(conf: dict):
     ax1.set_xticks(Bs)
     ax1.set_xlabel("Per-TRP Control Refill Rate $B$ (bit/slot, Bucket $C=104$)")
     ax1.set_ylabel("Network Active-UE Outage (%)")
-    ax1.set_title("(a) Token-Bucket Policer & Pricing Controls (32 Unseen)")
+    ax1.set_title("(a) Token-Bucket Policer & Pricing Controls (32 Held-Out)")
     ax1.legend(loc="upper right", frameon=True, framealpha=0.93)
 
     # Panel (b): Same-MoE Single-Only vs Dual-Allowed & Shallow-Bucket (B=14, C=52) Comparison
@@ -67,7 +67,7 @@ def make_fig1(conf: dict):
     ax2.set_xticklabels(clbls, fontsize=8.0)
     ax2.set_ylim(0.0, max(g_dual) + 0.34)
     ax2.set_ylabel("Outage Reduction vs. Local_Opt (pp)")
-    ax2.set_title("(b) Single vs. Dual Net Gain (+pp Label; *C52 Also Saves 2.6% Bits)")
+    ax2.set_title("(b) Single vs. Dual Net Gain (+pp; Full C52: -1.4% Bits)")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.93)
 
     fig.tight_layout()
@@ -99,7 +99,7 @@ def make_fig2(conf: dict):
     ax1.axhline(conf["local_opt_outage_pct"], color="black", linestyle=":", linewidth=1.1, label=f"Local_Opt ({conf['local_opt_outage_pct']:.2f}%)")
     ax1.set_xlabel("Billed Control Overhead (bit/TRP/slot, incl. 1-bit receipt)")
     ax1.set_ylabel("Network Active-UE Outage (%)")
-    ax1.set_title("(a) Regime I: Billed Control Overhead vs. Outage (32 Unseen)")
+    ax1.set_title("(a) Regime I: Billed Control Overhead vs. Outage (32 Held-Out)")
     ax1.set_xlim(2.5, 16.5)
     ax1.legend(loc="upper right", frameon=True, framealpha=0.92, ncol=1)
 
@@ -181,7 +181,7 @@ def make_fig3(conf: dict):
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels([e[0] for e in entries], fontsize=7.2)
     ax1.set_xlabel("Paired Outage Diff: Proposed - Baseline (pp; <0 Better; Blue: $p_{\\mathrm{Holm}}<0.05$)")
-    ax1.set_title("(a) Strictly Controlled Paired Ablations (B=14, C=104, 32 Unseen)")
+    ax1.set_title("(a) Strictly Controlled Paired Ablations (B=14, C=104, 32 Held-Out)")
 
     # Panel (b): Exact Hook-Verified Compute vs Outage Trade-Off at B14_C104
     pts_b = [

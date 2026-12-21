@@ -91,14 +91,18 @@ def check_all():
     # 2. Verify V12 own manifest (read-only!)
     verify_archive("V12", ROOT_V12, ROOT_V12 / "SHA256.json")
 
-    # 3. Verify strict seed disjointness
+    # 3. Verify strict pairwise seed disjointness across dev, held-out, dynamic, AND brand-new blind pools
     dev_seeds = set(range(100000, 100128)) | set(range(200000, 270032)) | set(range(800000, 800016))
     raw = np.load(ROOT_V12 / "results" / "confirm_raw_v12.npz")
     p_seeds = set(raw["primary_seeds"].tolist())
     d_seeds = set(raw["dyn_seeds"].tolist())
     assert len(p_seeds) == 32 and len(d_seeds) == 16
     assert p_seeds.isdisjoint(dev_seeds) and d_seeds.isdisjoint(dev_seeds) and p_seeds.isdisjoint(d_seeds)
-    print("[PASS] Seed disjointness: 32 primary + 16 dynamic confirmation seeds strictly disjoint from all dev/historical seeds!")
+    b_raw = np.load(ROOT_V12 / "results" / "blind_confirm_raw_v12.npz")
+    b_seeds = set(b_raw["blind_seeds"].tolist())
+    assert len(b_seeds) == 32
+    assert b_seeds.isdisjoint(dev_seeds) and b_seeds.isdisjoint(p_seeds) and b_seeds.isdisjoint(d_seeds)
+    print("[PASS] Seed disjointness: 32 held-out + 16 dynamic + 32 brand-new blind seeds strictly pairwise disjoint from all dev/historical seeds!")
 
     # 4. Pure-NumPy independent recomputation of ALL statistical families (< 1e-10)
     conf = json.loads((ROOT_V12 / "results" / "confirmation_results_v12.json").read_text(encoding="utf-8"))
@@ -183,7 +187,61 @@ def check_all():
     for k, ph in zip(dkeys, holm_adjust(dps)):
         assert abs(ph - conf["dynamic_tests"][k]["p_holm_6"]) < 1e-10
 
-    print("[PASS] Independent pure-NumPy statistical recomputation matched ALL V12 families (< 1e-10)!")
+    print("[PASS] Independent pure-NumPy statistical recomputation matched ALL Held-Out V12 families (< 1e-10)!")
+
+    # 4g. True One-Shot Blind Confirmation (950000..950031) Independent Pure-NumPy Recomputation (< 1e-10)
+    bconf = json.loads((ROOT_V12 / "results" / "blind_confirmation_results_v12.json").read_text(encoding="utf-8"))
+    b_r2_keys = list(bconf["reg2_summary"].keys())
+    bps = []
+    for bk in b_r2_keys:
+        pre_r = bconf["reg2_summary"][bk]["precommitted_rule"]
+        st = paired_stats(b_raw[f"reg2_{bk}_MoE_Sparse_Bell"] - b_raw[f"reg2_{bk}_{pre_r}"])
+        _assert_stat_match(st, bconf["reg2_summary"][bk]["tests"]["vs_precommitted_rule"], f"BlindReg2_{bk}")
+        bps.append(st["p_perm"])
+    for bk, ph in zip(b_r2_keys, holm_adjust(bps)):
+        assert abs(ph - bconf["reg2_summary"][bk]["tests"]["vs_precommitted_rule"]["p_holm"]) < 1e-10
+
+    for bk, entry in bconf["disc1_pricing_ablation"].items():
+        ref_f = b_raw[f"reg2_{bk}_MoE_Full_Bell"]
+        pks = list(entry["tests_FullBell_minus_x"].keys())
+        ps = []
+        for pk in pks:
+            st = paired_stats(ref_f - b_raw[f"disc1_{bk}_{pk}"])
+            _assert_stat_match(st, entry["tests_FullBell_minus_x"][pk], f"BlindDisc1_{bk}_{pk}")
+            ps.append(st["p_perm"])
+        for pk, ph in zip(pks, holm_adjust(ps)):
+            assert abs(ph - entry["tests_FullBell_minus_x"][pk]["p_holm"]) < 1e-10
+
+    b_sd_cells = list(bconf["disc2_single_vs_dual"].keys())
+    b_sd_ps = []
+    for bk in b_sd_cells:
+        st = paired_stats(b_raw[f"reg2_{bk}_MoE_Full_Bell"] - b_raw[f"disc2_{bk}_SingleOnly_OwnBell_Full"])
+        _assert_stat_match(st, bconf["disc2_single_vs_dual"][bk]["tests_DualFull_minus_x"]["SingleOnly_OwnBell_Full"], f"BlindDisc2_{bk}")
+        b_sd_ps.append(st["p_perm"])
+    for bk, ph in zip(b_sd_cells, holm_adjust(b_sd_ps)):
+        assert abs(ph - bconf["disc2_single_vs_dual"][bk]["tests_DualFull_minus_x"]["SingleOnly_OwnBell_Full"]["p_holm"]) < 1e-10
+
+    b_ref_f = b_raw["reg2_B14_C104_MoE_Full_Bell"]
+    b_fnames = list(bconf["b14_full_ablations"].keys())
+    b_fps = []
+    for an in b_fnames:
+        st = paired_stats(b_ref_f - b_raw[f"b14_full_abl_{an}"])
+        _assert_stat_match(st, bconf["b14_full_ablations"][an]["MoEFull_minus_x_out"], f"BlindFullAbl_{an}")
+        b_fps.append(st["p_perm"])
+    for an, ph in zip(b_fnames, holm_adjust(b_fps)):
+        assert abs(ph - bconf["b14_full_ablations"][an]["MoEFull_minus_x_out"]["p_holm"]) < 1e-10
+
+    b_ref_s = b_raw["reg2_B14_C104_MoE_Sparse_Bell"]
+    b_rnames = list(bconf["b14_rcpt_ablations_matched_unit"].keys())
+    b_rps = []
+    for rn in b_rnames:
+        st = paired_stats(b_ref_s - b_raw[f"b14_rcpt_abl_{rn}"])
+        _assert_stat_match(st, bconf["b14_rcpt_ablations_matched_unit"][rn]["Ack1u25_minus_x_out"], f"BlindRcptAbl_{rn}")
+        b_rps.append(st["p_perm"])
+    for rn, ph in zip(b_rnames, holm_adjust(b_rps)):
+        assert abs(ph - bconf["b14_rcpt_ablations_matched_unit"][rn]["Ack1u25_minus_x_out"]["p_holm"]) < 1e-10
+
+    print("[PASS] Independent pure-NumPy statistical recomputation matched ALL Blind-Confirmation families (< 1e-10)!")
 
     # 5. Re-run V12 unit, forward-hook MAC & parity tests (if PyTorch installed)
     if importlib.util.find_spec("torch") is not None:

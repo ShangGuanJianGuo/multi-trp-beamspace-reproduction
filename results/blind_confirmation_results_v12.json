@@ -1,0 +1,2736 @@
+{
+  "version": "v12_wcl_final_blind_confirm",
+  "elapsed_sec": 691.7072601318359,
+  "blind_seeds": [
+    950000,
+    950031
+  ],
+  "total_steady_active_ue_slots": 240360,
+  "total_local_opt_failures": 34110,
+  "local_opt_outage_pct": 14.165821543309448,
+  "reg2_summary": {
+    "B8_C104": {
+      "precommitted_rule": "Rule_Single_378",
+      "methods": {
+        "Rule_Single_378": {
+          "outage_pct": 13.555388810296826,
+          "bits": 5.321451822916666,
+          "wire_bits": 5.302067057291667,
+          "rescued_32": 1491.0,
+          "new_out_pct": 0.009940639552049883,
+          "ok_pct": 75.36907313724068,
+          "byst_slot_p90_mean": 0.733509028324785,
+          "byst_over_1pct": 1
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 13.515416416998118,
+          "fold_sd": 0.008544538979923551,
+          "p5_se": 1.0628947628967,
+          "bits": 5.7366943359375,
+          "wire_bits": 5.720259602864584,
+          "rescued_32": 1585.5,
+          "ok_pct": 77.6402014654103,
+          "n_single_32": 12486.0,
+          "n_dual_32": 806.25,
+          "new_out_pct": 0.009519975024625968,
+          "worst_lay_new_out_pct": 0.04806921967633392,
+          "joint_prot_pct": 99.19921875,
+          "active_macs_feas": 2952.261215668049,
+          "active_macs_all": 1408.2570963541666,
+          "tier_pct_feas": [
+            42.24184644562604,
+            42.81759067971687,
+            14.940562874657093
+          ],
+          "byst_slot_p90_mean": 0.7843841944771328,
+          "byst_slot_p90_max": 1.1482386625562504,
+          "byst_constr_p90_mean": 0.4906119811331612,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6371115108524013,
+          "byst_pool_p90_mean": 0.06581113858004636,
+          "donor_pool_p90_mean": 2.4269837104603313,
+          "byst_over_1pct": 1,
+          "byst_over_1pct_seeds": [
+            950020
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 13.5200958791553,
+          "fold_sd": 0.003689722129543672,
+          "p5_se": 1.062738358140081,
+          "bits": 5.882670084635417,
+          "wire_bits": 5.864937337239583,
+          "rescued_32": 1574.25,
+          "ok_pct": 76.93418109576784,
+          "n_single_32": 12710.75,
+          "n_dual_32": 873.25,
+          "new_out_pct": 0.009500119801094782,
+          "worst_lay_new_out_pct": 0.05207498798269508,
+          "joint_prot_pct": 99.19921875,
+          "active_macs_feas": 4539.728843963544,
+          "active_macs_all": 2082.399869791667,
+          "tier_pct_feas": [
+            0.0,
+            64.85156444665931,
+            35.14843555334069
+          ],
+          "byst_slot_p90_mean": 0.7852544061162027,
+          "byst_slot_p90_max": 1.1308634537050564,
+          "byst_constr_p90_mean": 0.5019216691026108,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6361739757233553,
+          "byst_pool_p90_mean": 0.06661003808937066,
+          "donor_pool_p90_mean": 2.426117312148163,
+          "byst_over_1pct": 2,
+          "byst_over_1pct_seeds": [
+            950004,
+            950020
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": -0.039972393298706665,
+          "ci95": [
+            -0.06237163059453058,
+            -0.018172805046226752
+          ],
+          "p_perm": 0.0014799704005919881,
+          "p_wilcoxon": 0.0021575288847088814,
+          "wins_neg": 22,
+          "losses_pos": 9,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.007399852002959941
+        },
+        "Sparse_vs_Full": {
+          "mean": -0.004679462157181652,
+          "ci95": [
+            -0.013677007313868136,
+            0.004068247674268397
+          ],
+          "p_perm": 0.3104537909241815,
+          "p_wilcoxon": 0.3355287089458514,
+          "wins_neg": 20,
+          "losses_pos": 12,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    },
+    "B14_C52": {
+      "precommitted_rule": "Rule_Single_010",
+      "methods": {
+        "Rule_Single_010": {
+          "outage_pct": 13.301822634815313,
+          "bits": 8.299153645833332,
+          "wire_bits": 8.272900390625,
+          "rescued_32": 2102.0,
+          "new_out_pct": 0.00991447281313006,
+          "ok_pct": 75.85321287436196,
+          "byst_slot_p90_mean": 0.8652524326406208,
+          "byst_over_1pct": 7
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 13.304081952395912,
+          "fold_sd": 0.008776063533037918,
+          "p5_se": 1.0701711803417617,
+          "bits": 8.105875651041666,
+          "wire_bits": 8.084615071614584,
+          "rescued_32": 2098.75,
+          "ok_pct": 78.38128381677441,
+          "n_single_32": 18993.0,
+          "n_dual_32": 464.0,
+          "new_out_pct": 0.011421578882197619,
+          "worst_lay_new_out_pct": 0.048069219676333916,
+          "joint_prot_pct": 98.93229166666666,
+          "active_macs_feas": 3630.196392108893,
+          "active_macs_all": 1786.4831380208334,
+          "tier_pct_feas": [
+            18.05698564238585,
+            67.07056895032085,
+            14.872445407293306
+          ],
+          "byst_slot_p90_mean": 0.8670477903243201,
+          "byst_slot_p90_max": 1.153315845995186,
+          "byst_constr_p90_mean": 0.5681101250852155,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6820579413449429,
+          "byst_pool_p90_mean": 0.08188812371738588,
+          "donor_pool_p90_mean": 2.42511057238651,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950016,
+            950018,
+            950020,
+            950026,
+            950029,
+            950030
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 13.302310315434294,
+          "fold_sd": 0.010749925055762695,
+          "p5_se": 1.070175314627193,
+          "bits": 8.20220947265625,
+          "wire_bits": 8.17994384765625,
+          "rescued_32": 2101.75,
+          "ok_pct": 77.95707113082703,
+          "n_single_32": 19177.75,
+          "n_dual_32": 490.0,
+          "new_out_pct": 0.01068867243376067,
+          "worst_lay_new_out_pct": 0.04740085321535788,
+          "joint_prot_pct": 98.93880208333334,
+          "active_macs_feas": 3931.0337229109527,
+          "active_macs_all": 1924.05263671875,
+          "tier_pct_feas": [
+            0.0,
+            77.99551234106208,
+            22.004487658937922
+          ],
+          "byst_slot_p90_mean": 0.8726470453911717,
+          "byst_slot_p90_max": 1.2082315513539363,
+          "byst_constr_p90_mean": 0.5740205646624987,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6879390921444783,
+          "byst_pool_p90_mean": 0.08185834089770663,
+          "donor_pool_p90_mean": 2.4255964413140685,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950016,
+            950018,
+            950020,
+            950026,
+            950029,
+            950030
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": 0.002259317580599024,
+          "ci95": [
+            -0.017929161599631326,
+            0.021680455159256068
+          ],
+          "p_perm": 0.8284834303313934,
+          "p_wilcoxon": 0.6005615126625772,
+          "wins_neg": 14,
+          "losses_pos": 18,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "Sparse_vs_Full": {
+          "mean": 0.001771636961617029,
+          "ci95": [
+            -0.003944145176507929,
+            0.00770870418511993
+          ],
+          "p_perm": 0.5649487010259795,
+          "p_wilcoxon": 0.737460343687822,
+          "wins_neg": 12,
+          "losses_pos": 17,
+          "ties_zero": 3,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    },
+    "B14_C104": {
+      "precommitted_rule": "Rule_Single_378",
+      "methods": {
+        "Rule_Single_378": {
+          "outage_pct": 13.249584527259712,
+          "bits": 7.628987630208334,
+          "wire_bits": 7.607454427083333,
+          "rescued_32": 2227.0,
+          "new_out_pct": 0.009372577406327558,
+          "ok_pct": 78.14348602410199,
+          "byst_slot_p90_mean": 0.8598154874875908,
+          "byst_over_1pct": 6
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 13.20937611981522,
+          "fold_sd": 0.004579497511094901,
+          "p5_se": 1.072395406183987,
+          "bits": 9.335225423177082,
+          "wire_bits": 9.307307942708333,
+          "rescued_32": 2332.0,
+          "ok_pct": 76.3848124675839,
+          "n_single_32": 19316.25,
+          "n_dual_32": 1813.0,
+          "new_out_pct": 0.014020618352322229,
+          "worst_lay_new_out_pct": 0.06715120872175699,
+          "joint_prot_pct": 98.61328125,
+          "active_macs_feas": 3636.7349983871245,
+          "active_macs_all": 1959.8317382812502,
+          "tier_pct_feas": [
+            29.510230784848964,
+            49.04234439506396,
+            21.44742482008708
+          ],
+          "byst_slot_p90_mean": 0.8805246962487578,
+          "byst_slot_p90_max": 1.2984420923269147,
+          "byst_constr_p90_mean": 0.5891052686402536,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6745709048822442,
+          "byst_pool_p90_mean": 0.08557886506112755,
+          "donor_pool_p90_mean": 2.4289213217349177,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950020,
+            950026,
+            950029
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 13.212864751905535,
+          "fold_sd": 0.008002124299082267,
+          "p5_se": 1.0722044868686054,
+          "bits": 9.664815266927082,
+          "wire_bits": 9.633935546875,
+          "rescued_32": 2320.75,
+          "ok_pct": 75.42428080887109,
+          "n_single_32": 19934.25,
+          "n_dual_32": 1909.0,
+          "new_out_pct": 0.012548227203767156,
+          "worst_lay_new_out_pct": 0.067151208721757,
+          "joint_prot_pct": 98.72395833333334,
+          "active_macs_feas": 4756.735117203431,
+          "active_macs_all": 2489.1505859375,
+          "tier_pct_feas": [
+            0.0,
+            60.45053884009219,
+            39.54946115990781
+          ],
+          "byst_slot_p90_mean": 0.8823497181778746,
+          "byst_slot_p90_max": 1.2537440237123394,
+          "byst_constr_p90_mean": 0.6046978196550483,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6821066937278495,
+          "byst_pool_p90_mean": 0.08587399562507944,
+          "donor_pool_p90_mean": 2.4283307186899137,
+          "byst_over_1pct": 6,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950017,
+            950020,
+            950026
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": -0.04020840744449361,
+          "ci95": [
+            -0.0630148437966468,
+            -0.017183811082721493
+          ],
+          "p_perm": 0.0017799644007119857,
+          "p_wilcoxon": 0.0033502401784062386,
+          "wins_neg": 23,
+          "losses_pos": 8,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.007399852002959941
+        },
+        "Sparse_vs_Full": {
+          "mean": -0.00348863209031669,
+          "ci95": [
+            -0.012667224727356003,
+            0.0054738511690746484
+          ],
+          "p_perm": 0.4632907341853163,
+          "p_wilcoxon": 0.5038104094839002,
+          "wins_neg": 17,
+          "losses_pos": 13,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    },
+    "B14_C208": {
+      "precommitted_rule": "Rule_Single_378",
+      "methods": {
+        "Rule_Single_378": {
+          "outage_pct": 13.219736570658174,
+          "bits": 7.87109375,
+          "wire_bits": 7.849365234375,
+          "rescued_32": 2298.0,
+          "new_out_pct": 0.008912002994437887,
+          "ok_pct": 78.28736722292186,
+          "byst_slot_p90_mean": 0.8725500109836724,
+          "byst_over_1pct": 6
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 13.174877700896445,
+          "fold_sd": 0.010170104877401939,
+          "p5_se": 1.0731136193711568,
+          "bits": 9.868570963541668,
+          "wire_bits": 9.83692626953125,
+          "rescued_32": 2416.0,
+          "ok_pct": 75.29763237015861,
+          "n_single_32": 17900.0,
+          "n_dual_32": 3176.5,
+          "new_out_pct": 0.01428138400839723,
+          "worst_lay_new_out_pct": 0.04740085321535788,
+          "joint_prot_pct": 98.57421875,
+          "active_macs_feas": 3260.586502820355,
+          "active_macs_all": 1823.704248046875,
+          "tier_pct_feas": [
+            37.5151672733576,
+            44.41555439995378,
+            18.06927832668862
+          ],
+          "byst_slot_p90_mean": 0.8800281514900201,
+          "byst_slot_p90_max": 1.2282286506309164,
+          "byst_constr_p90_mean": 0.6162921301865216,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.674608335662862,
+          "byst_pool_p90_mean": 0.08628261202743415,
+          "donor_pool_p90_mean": 2.4292609864164705,
+          "byst_over_1pct": 5,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950016,
+            950017,
+            950020
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 13.179181921646013,
+          "fold_sd": 0.010018579771740024,
+          "p5_se": 1.073045761203614,
+          "bits": 10.481160481770832,
+          "wire_bits": 10.444376627604166,
+          "rescued_32": 2403.0,
+          "ok_pct": 73.84661800012425,
+          "n_single_32": 19957.0,
+          "n_dual_32": 2900.75,
+          "new_out_pct": 0.013265895704160757,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.56119791666667,
+          "active_macs_feas": 4911.15141049771,
+          "active_macs_all": 2598.0076822916662,
+          "tier_pct_feas": [
+            0.0,
+            57.2778769780186,
+            42.7221230219814
+          ],
+          "byst_slot_p90_mean": 0.8794999925521716,
+          "byst_slot_p90_max": 1.297216248606852,
+          "byst_constr_p90_mean": 0.6233752855478936,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6756028532830529,
+          "byst_pool_p90_mean": 0.08859258724279984,
+          "donor_pool_p90_mean": 2.428268526938942,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950017,
+            950018,
+            950020,
+            950026
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": -0.044858869761730175,
+          "ci95": [
+            -0.0672206653582168,
+            -0.02260173858745757
+          ],
+          "p_perm": 0.000499990000199996,
+          "p_wilcoxon": 0.0006045607153566655,
+          "wins_neg": 23,
+          "losses_pos": 8,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0029999400011999763
+        },
+        "Sparse_vs_Full": {
+          "mean": -0.0043042207495678775,
+          "ci95": [
+            -0.01882438676983696,
+            0.009957502354832599
+          ],
+          "p_perm": 0.5636887262254755,
+          "p_wilcoxon": 0.6408254038542509,
+          "wins_neg": 17,
+          "losses_pos": 13,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    },
+    "B20_C104": {
+      "precommitted_rule": "Rule_Single_010",
+      "methods": {
+        "Rule_Single_010": {
+          "outage_pct": 13.021359613695388,
+          "bits": 10.921630859375,
+          "wire_bits": 10.893929036458333,
+          "rescued_32": 2782.0,
+          "new_out_pct": 0.01277189910526071,
+          "ok_pct": 77.21482629095075,
+          "byst_slot_p90_mean": 0.8966835560003172,
+          "byst_over_1pct": 9
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 13.000966027652904,
+          "fold_sd": 0.006191206388396964,
+          "p5_se": 1.0780814602392172,
+          "bits": 12.05841064453125,
+          "wire_bits": 12.023763020833334,
+          "rescued_32": 2837.5,
+          "ok_pct": 75.9736315741848,
+          "n_single_32": 22615.75,
+          "n_dual_32": 3509.5,
+          "new_out_pct": 0.016316927938406972,
+          "worst_lay_new_out_pct": 0.06715120872175699,
+          "joint_prot_pct": 98.28125,
+          "active_macs_feas": 4269.539482754577,
+          "active_macs_all": 2447.3882486979164,
+          "tier_pct_feas": [
+            19.352827836336846,
+            52.25405190978125,
+            28.3931202538819
+          ],
+          "byst_slot_p90_mean": 0.9013670306809525,
+          "byst_slot_p90_max": 1.3135019733083495,
+          "byst_constr_p90_mean": 0.6499746443266108,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6690207737583848,
+          "byst_pool_p90_mean": 0.10060581173855553,
+          "donor_pool_p90_mean": 2.4277231057756925,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 12.99798835259407,
+          "fold_sd": 0.00785793007575638,
+          "p5_se": 1.0779901985597606,
+          "bits": 12.51617431640625,
+          "wire_bits": 12.477469889322917,
+          "rescued_32": 2843.25,
+          "ok_pct": 74.96831676471987,
+          "n_single_32": 23834.75,
+          "n_dual_32": 3462.5,
+          "new_out_pct": 0.015548960607257703,
+          "worst_lay_new_out_pct": 0.07900142202559646,
+          "joint_prot_pct": 98.22916666666666,
+          "active_macs_feas": 4951.335589602635,
+          "active_macs_all": 2799.349934895833,
+          "tier_pct_feas": [
+            0.0,
+            56.43093763502809,
+            43.56906236497191
+          ],
+          "byst_slot_p90_mean": 0.9049536739859532,
+          "byst_slot_p90_max": 1.3648188425434427,
+          "byst_constr_p90_mean": 0.6542531082424328,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6722908374075309,
+          "byst_pool_p90_mean": 0.10229255569650182,
+          "donor_pool_p90_mean": 2.4277113972874,
+          "byst_over_1pct": 10,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950024,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": -0.020393586042485756,
+          "ci95": [
+            -0.0360987042931917,
+            -0.005135249644942929
+          ],
+          "p_perm": 0.014739705205895882,
+          "p_wilcoxon": 0.024841522221513115,
+          "wins_neg": 19,
+          "losses_pos": 12,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.04421911561768765
+        },
+        "Sparse_vs_Full": {
+          "mean": 0.002977675058832785,
+          "ci95": [
+            -0.005079957261480815,
+            0.011211441146454068
+          ],
+          "p_perm": 0.4874502509949801,
+          "p_wilcoxon": 0.6807831714375703,
+          "wins_neg": 14,
+          "losses_pos": 18,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    },
+    "B26_C104": {
+      "precommitted_rule": "Rule_Adapt_010",
+      "methods": {
+        "Rule_Adapt_010": {
+          "outage_pct": 12.88977898463854,
+          "bits": 13.435872395833334,
+          "wire_bits": 13.406038411458335,
+          "rescued_32": 3108.0,
+          "new_out_pct": 0.017141361895682806,
+          "ok_pct": 76.99988874251451,
+          "byst_slot_p90_mean": 0.90195945680609,
+          "byst_over_1pct": 11
+        },
+        "MoE_Sparse_Bell": {
+          "outage_pct": 12.891549429415196,
+          "fold_sd": 0.010121865505653518,
+          "p5_se": 1.0830409865321124,
+          "bits": 15.241597493489584,
+          "wire_bits": 15.186665852864582,
+          "rescued_32": 3103.75,
+          "ok_pct": 72.55400727912217,
+          "n_single_32": 24392.75,
+          "n_dual_32": 6532.5,
+          "new_out_pct": 0.01739620618971207,
+          "worst_lay_new_out_pct": 0.07505135092431664,
+          "joint_prot_pct": 97.98177083333333,
+          "active_macs_feas": 4775.10464768756,
+          "active_macs_all": 2816.237874348958,
+          "tier_pct_feas": [
+            14.241752492151788,
+            50.20446659690477,
+            35.55378091094344
+          ],
+          "byst_slot_p90_mean": 0.9058203531972784,
+          "byst_slot_p90_max": 1.3660234348355924,
+          "byst_constr_p90_mean": 0.6767970532595872,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6486090165393313,
+          "byst_pool_p90_mean": 0.11056158960197786,
+          "donor_pool_p90_mean": 2.4304090956934292,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950017,
+            950018,
+            950020,
+            950024,
+            950026,
+            950029
+          ]
+        },
+        "MoE_Full_Bell": {
+          "outage_pct": 12.875200611269939,
+          "fold_sd": 0.0030507697906965343,
+          "p5_se": 1.0841791799374558,
+          "bits": 16.404012044270836,
+          "wire_bits": 16.336027018229167,
+          "rescued_32": 3143.25,
+          "ok_pct": 70.11086991874309,
+          "n_single_32": 27766.0,
+          "n_dual_32": 6274.25,
+          "new_out_pct": 0.017201022381028684,
+          "worst_lay_new_out_pct": 0.08295149312687627,
+          "joint_prot_pct": 97.94270833333334,
+          "active_macs_feas": 5244.563522306846,
+          "active_macs_all": 3097.6212239583333,
+          "tier_pct_feas": [
+            0.0,
+            50.40204879660737,
+            49.59795120339263
+          ],
+          "byst_slot_p90_mean": 0.8963095918075381,
+          "byst_slot_p90_max": 1.3916582912790019,
+          "byst_constr_p90_mean": 0.6703235700947043,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6329247733216528,
+          "byst_pool_p90_mean": 0.1142520855997384,
+          "donor_pool_p90_mean": 2.4292761932091125,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests": {
+        "vs_precommitted_rule": {
+          "mean": 0.0017704447766577203,
+          "ci95": [
+            -0.012615201446891738,
+            0.016354932514949638
+          ],
+          "p_perm": 0.8163036739265215,
+          "p_wilcoxon": 0.8958580227038845,
+          "wins_neg": 14,
+          "losses_pos": 18,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "Sparse_vs_Full": {
+          "mean": 0.01634881814525721,
+          "ci95": [
+            0.007142788322502121,
+            0.02514716930186148
+          ],
+          "p_perm": 0.0013799724005519889,
+          "p_wilcoxon": 0.0014826379241554782,
+          "wins_neg": 7,
+          "losses_pos": 23,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0
+        }
+      }
+    }
+  },
+  "disc1_pricing_ablation": {
+    "B8_C104": {
+      "dev_lam1p": 0.002,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 13.663828381847214,
+          "fold_sd": 0.009010393831954013,
+          "p5_se": 1.0600824497735388,
+          "bits": 6.461385091145834,
+          "wire_bits": 6.423575846354167,
+          "rescued_32": 1225.75,
+          "ok_pct": 65.75626995189606,
+          "n_single_32": 13776.0,
+          "n_dual_32": 1051.75,
+          "new_out_pct": 0.00863272255968737,
+          "worst_lay_new_out_pct": 0.032107882485150105,
+          "joint_prot_pct": 99.17317708333334,
+          "active_macs_feas": 3385.3227353139946,
+          "active_macs_all": 814.6807779947917,
+          "tier_pct_feas": [
+            0.0,
+            89.65284685808703,
+            10.347153141912967
+          ],
+          "byst_slot_p90_mean": 0.6796220738930963,
+          "byst_slot_p90_max": 1.0655548447950998,
+          "byst_constr_p90_mean": 0.4335846508748925,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.5302965437548197,
+          "byst_pool_p90_mean": 0.060668595036467335,
+          "donor_pool_p90_mean": 2.427853568456642,
+          "byst_over_1pct": 1,
+          "byst_over_1pct_seeds": [
+            950020
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 13.55665683635437,
+          "fold_sd": 0.004541928333800525,
+          "p5_se": 1.0618935150547513,
+          "bits": 4.525553385416667,
+          "wire_bits": 4.519783528645833,
+          "rescued_32": 1486.25,
+          "ok_pct": 84.14062833127255,
+          "n_single_32": 10719.5,
+          "n_dual_32": 201.25,
+          "new_out_pct": 0.00945853811426582,
+          "worst_lay_new_out_pct": 0.04806921967633392,
+          "joint_prot_pct": 99.2578125,
+          "active_macs_feas": 4821.770214756409,
+          "active_macs_all": 2087.225553385417,
+          "tier_pct_feas": [
+            0.0,
+            58.98735608358929,
+            41.01264391641071
+          ],
+          "byst_slot_p90_mean": 0.7447444788411541,
+          "byst_slot_p90_max": 1.0576452774740857,
+          "byst_constr_p90_mean": 0.4431004961636579,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6285021876840913,
+          "byst_pool_p90_mean": 0.06052596119462242,
+          "donor_pool_p90_mean": 2.428900947090204,
+          "byst_over_1pct": 1,
+          "byst_over_1pct_seeds": [
+            950004
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 13.518448938684376,
+          "fold_sd": 0.010761196638319426,
+          "p5_se": 1.0634515281668666,
+          "bits": 5.8001708984375,
+          "wire_bits": 5.784765625,
+          "rescued_32": 1579.0,
+          "ok_pct": 78.4290576437928,
+          "n_single_32": 13511.5,
+          "n_dual_32": 371.5,
+          "new_out_pct": 0.009885469647380301,
+          "worst_lay_new_out_pct": 0.05207498798269508,
+          "joint_prot_pct": 99.10807291666667,
+          "active_macs_feas": 4391.549608731439,
+          "active_macs_all": 1889.3585937499997,
+          "tier_pct_feas": [
+            0.0,
+            68.28567105462248,
+            31.714328945377517
+          ],
+          "byst_slot_p90_mean": 0.7831648615103441,
+          "byst_slot_p90_max": 1.1795533017526694,
+          "byst_constr_p90_mean": 0.49608019265461545,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6404533800508292,
+          "byst_pool_p90_mean": 0.06715748450921469,
+          "donor_pool_p90_mean": 2.426181415192449,
+          "byst_over_1pct": 2,
+          "byst_over_1pct_seeds": [
+            950004,
+            950020
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.14373250269191507,
+          "ci95": [
+            -0.16685101539115782,
+            -0.1200419568084535
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 1,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "FixedPrice_Full": {
+          "mean": -0.036560957199069405,
+          "ci95": [
+            -0.05355147802589155,
+            -0.019899765807892697
+          ],
+          "p_perm": 0.0001999960000799984,
+          "p_wilcoxon": 0.0003587552389978604,
+          "wins_neg": 24,
+          "losses_pos": 6,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0003999920001599968
+        },
+        "CreditOnly_Full": {
+          "mean": 0.0016469404709232582,
+          "ci95": [
+            -0.01255577323352131,
+            0.015236025125616342
+          ],
+          "p_perm": 0.8177836443271135,
+          "p_wilcoxon": 0.6779994335956872,
+          "wins_neg": 14,
+          "losses_pos": 18,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.8177836443271135
+        }
+      }
+    },
+    "B14_C52": {
+      "dev_lam1p": 0.0012,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 13.379756090605358,
+          "fold_sd": 0.010015931738138069,
+          "p5_se": 1.0694416373531597,
+          "bits": 9.711507161458334,
+          "wire_bits": 9.6601318359375,
+          "rescued_32": 1914.75,
+          "ok_pct": 68.32397670201742,
+          "n_single_32": 20965.0,
+          "n_dual_32": 1451.0,
+          "new_out_pct": 0.010410324691801247,
+          "worst_lay_new_out_pct": 0.04816182372772516,
+          "joint_prot_pct": 99.0234375,
+          "active_macs_feas": 3320.2124457654004,
+          "active_macs_all": 1206.6068359375,
+          "tier_pct_feas": [
+            0.0,
+            91.0945306923626,
+            8.905469307637402
+          ],
+          "byst_slot_p90_mean": 0.8473172852674067,
+          "byst_slot_p90_max": 1.2124699386596336,
+          "byst_constr_p90_mean": 0.5598257226834498,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6614687704798934,
+          "byst_pool_p90_mean": 0.08034224341024324,
+          "donor_pool_p90_mean": 2.4240413172917052,
+          "byst_over_1pct": 5,
+          "byst_over_1pct_seeds": [
+            950004,
+            950009,
+            950016,
+            950018,
+            950020
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 13.321328612943544,
+          "fold_sd": 0.005915445858395756,
+          "p5_se": 1.0681928479940552,
+          "bits": 7.18017578125,
+          "wire_bits": 7.169047037760416,
+          "rescued_32": 2058.0,
+          "ok_pct": 82.70942974134188,
+          "n_single_32": 16454.0,
+          "n_dual_32": 596.0,
+          "new_out_pct": 0.011476732026223714,
+          "worst_lay_new_out_pct": 0.04740085321535788,
+          "joint_prot_pct": 98.88020833333334,
+          "active_macs_feas": 4164.621386741276,
+          "active_macs_all": 1940.1696126302083,
+          "tier_pct_feas": [
+            0.0,
+            73.00872969406748,
+            26.99127030593252
+          ],
+          "byst_slot_p90_mean": 0.866805170984217,
+          "byst_slot_p90_max": 1.2016286458631864,
+          "byst_constr_p90_mean": 0.5526654040832844,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6921624897619689,
+          "byst_pool_p90_mean": 0.07856385744975992,
+          "donor_pool_p90_mean": 2.427445245837006,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950009,
+            950016,
+            950020,
+            950026,
+            950029,
+            950030
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 13.293084242822319,
+          "fold_sd": 0.004594649586876772,
+          "p5_se": 1.0702937206720624,
+          "bits": 8.2806396484375,
+          "wire_bits": 8.259322102864584,
+          "rescued_32": 2125.25,
+          "ok_pct": 78.62889552938864,
+          "n_single_32": 19993.0,
+          "n_dual_32": 178.75,
+          "new_out_pct": 0.01100999343880384,
+          "worst_lay_new_out_pct": 0.04740085321535788,
+          "joint_prot_pct": 98.91927083333334,
+          "active_macs_feas": 3840.2366169856905,
+          "active_macs_all": 1821.3261230468752,
+          "tier_pct_feas": [
+            0.0,
+            79.94874036738928,
+            20.051259632610726
+          ],
+          "byst_slot_p90_mean": 0.8600380979367345,
+          "byst_slot_p90_max": 1.193648214179854,
+          "byst_constr_p90_mean": 0.5634003780277173,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6746912337143157,
+          "byst_pool_p90_mean": 0.0822906415369076,
+          "donor_pool_p90_mean": 2.426535846347825,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950018,
+            950020,
+            950030
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.0774457751710641,
+          "ci95": [
+            -0.09742324106798486,
+            -0.057169225339572506
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.1781230568885803e-07,
+          "wins_neg": 28,
+          "losses_pos": 4,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "FixedPrice_Full": {
+          "mean": -0.019018297509249243,
+          "ci95": [
+            -0.035148453760615546,
+            -0.0030995883743683366
+          ],
+          "p_perm": 0.028319433611327775,
+          "p_wilcoxon": 0.04778240209241721,
+          "wins_neg": 21,
+          "losses_pos": 10,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.05663886722265555
+        },
+        "CreditOnly_Full": {
+          "mean": 0.009226072611975,
+          "ci95": [
+            -0.001726867472129492,
+            0.020249693623539823
+          ],
+          "p_perm": 0.1123577528449431,
+          "p_wilcoxon": 0.15534000427924827,
+          "wins_neg": 13,
+          "losses_pos": 18,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.1123577528449431
+        }
+      }
+    },
+    "B14_C104": {
+      "dev_lam1p": 0.0012,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 13.33743373049106,
+          "fold_sd": 0.014326501943285674,
+          "p5_se": 1.0701891145070968,
+          "bits": 10.507100423177084,
+          "wire_bits": 10.451643880208334,
+          "rescued_32": 2015.25,
+          "ok_pct": 67.57975241609934,
+          "n_single_32": 21515.25,
+          "n_dual_32": 2153.5,
+          "new_out_pct": 0.009976478949890778,
+          "worst_lay_new_out_pct": 0.04816182372772516,
+          "joint_prot_pct": 98.84114583333334,
+          "active_macs_feas": 3552.4239872500825,
+          "active_macs_all": 1362.8448404947917,
+          "tier_pct_feas": [
+            0.0,
+            86.24346448376023,
+            13.756535516239767
+          ],
+          "byst_slot_p90_mean": 0.8304791549296486,
+          "byst_slot_p90_max": 1.1659335765048313,
+          "byst_constr_p90_mean": 0.5591484020670551,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.618982907431405,
+          "byst_pool_p90_mean": 0.07675174895748507,
+          "donor_pool_p90_mean": 2.426881301756704,
+          "byst_over_1pct": 5,
+          "byst_over_1pct_seeds": [
+            950004,
+            950009,
+            950016,
+            950018,
+            950020
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 13.244613116040819,
+          "fold_sd": 0.009006225159421542,
+          "p5_se": 1.0704897322692124,
+          "bits": 7.952372233072917,
+          "wire_bits": 7.940026855468751,
+          "rescued_32": 2240.0,
+          "ok_pct": 82.24665126405799,
+          "n_single_32": 17324.75,
+          "n_dual_32": 1109.5,
+          "new_out_pct": 0.010230975196514393,
+          "worst_lay_new_out_pct": 0.06715120872175699,
+          "joint_prot_pct": 98.88671875,
+          "active_macs_feas": 4748.342887916679,
+          "active_macs_all": 2346.2996256510414,
+          "tier_pct_feas": [
+            0.0,
+            60.74049668465055,
+            39.25950331534945
+          ],
+          "byst_slot_p90_mean": 0.8766956794913425,
+          "byst_slot_p90_max": 1.342965458479978,
+          "byst_constr_p90_mean": 0.5668830856648349,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.7007457137354207,
+          "byst_pool_p90_mean": 0.08009746672250379,
+          "donor_pool_p90_mean": 2.429788354875022,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950020,
+            950026,
+            950030
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 13.215103814335066,
+          "fold_sd": 0.005728170892810585,
+          "p5_se": 1.0723808449907883,
+          "bits": 9.659830729166668,
+          "wire_bits": 9.629683430989584,
+          "rescued_32": 2313.25,
+          "ok_pct": 75.91008246230575,
+          "n_single_32": 20986.0,
+          "n_dual_32": 1377.0,
+          "new_out_pct": 0.011636710384306352,
+          "worst_lay_new_out_pct": 0.05925106651919736,
+          "joint_prot_pct": 98.84765625,
+          "active_macs_feas": 4528.37451475237,
+          "active_macs_all": 2270.7204752604166,
+          "tier_pct_feas": [
+            0.0,
+            65.55629364397855,
+            34.44370635602145
+          ],
+          "byst_slot_p90_mean": 0.8874546463656239,
+          "byst_slot_p90_max": 1.2847804618928813,
+          "byst_constr_p90_mean": 0.6074919236019991,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6856062821805815,
+          "byst_pool_p90_mean": 0.0862531456773892,
+          "donor_pool_p90_mean": 2.4296326937697605,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950026
+          ]
+        },
+        "FixedPrice2P_Full": {
+          "outage_pct": 13.239409511991889,
+          "fold_sd": 0.0029966899007109883,
+          "p5_se": 1.0712067399075835,
+          "bits": 8.31451416015625,
+          "wire_bits": 8.3009521484375,
+          "rescued_32": 2254.5,
+          "ok_pct": 81.62286150374263,
+          "n_single_32": 20190.75,
+          "n_dual_32": 121.5,
+          "new_out_pct": 0.011072686367814366,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.73697916666666,
+          "active_macs_feas": 4755.73491618878,
+          "active_macs_all": 2326.3956217447917,
+          "tier_pct_feas": [
+            0.0,
+            60.6839169790619,
+            39.3160830209381
+          ],
+          "byst_slot_p90_mean": 0.8890497760888706,
+          "byst_slot_p90_max": 1.4229968341936818,
+          "byst_constr_p90_mean": 0.582217302515805,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6973277633402467,
+          "byst_pool_p90_mean": 0.08255188106006613,
+          "donor_pool_p90_mean": 2.4297077792166912,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950018,
+            950020,
+            950026,
+            950030
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.12456897858552479,
+          "ci95": [
+            -0.14708403565045788,
+            -0.10171415658617382
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 8.746478282794639e-07,
+          "wins_neg": 31,
+          "losses_pos": 1,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 7.999840003199936e-05
+        },
+        "FixedPrice_Full": {
+          "mean": -0.031748364135283036,
+          "ci95": [
+            -0.046463268351531875,
+            -0.017002339918480575
+          ],
+          "p_perm": 0.0002999940001199976,
+          "p_wilcoxon": 0.0005223901118100271,
+          "wins_neg": 24,
+          "losses_pos": 7,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0008999820003599928
+        },
+        "CreditOnly_Full": {
+          "mean": -0.0022390624295309247,
+          "ci95": [
+            -0.011488400652403127,
+            0.007023815587370738
+          ],
+          "p_perm": 0.6424071518569628,
+          "p_wilcoxon": 0.6807637240576633,
+          "wins_neg": 15,
+          "losses_pos": 15,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.6424071518569628
+        },
+        "FixedPrice2P_Full": {
+          "mean": -0.02654476008635298,
+          "ci95": [
+            -0.04224103482103988,
+            -0.012047520190999757
+          ],
+          "p_perm": 0.0020199596008079836,
+          "p_wilcoxon": 0.004347582291919256,
+          "wins_neg": 21,
+          "losses_pos": 11,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.004039919201615967
+        }
+      }
+    },
+    "B14_C208": {
+      "dev_lam1p": 0.0012,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 13.315659541676272,
+          "fold_sd": 0.017193401374134,
+          "p5_se": 1.0704936232872522,
+          "bits": 10.95794677734375,
+          "wire_bits": 10.899300130208333,
+          "rescued_32": 2068.75,
+          "ok_pct": 67.05329915107801,
+          "n_single_32": 21471.75,
+          "n_dual_32": 2729.25,
+          "new_out_pct": 0.010586066636295112,
+          "worst_lay_new_out_pct": 0.039500711012798236,
+          "joint_prot_pct": 98.83463541666667,
+          "active_macs_feas": 3714.940647622003,
+          "active_macs_all": 1456.10390625,
+          "tier_pct_feas": [
+            0.0,
+            82.89843394901037,
+            17.10156605098963
+          ],
+          "byst_slot_p90_mean": 0.8360832476850191,
+          "byst_slot_p90_max": 1.222818576144062,
+          "byst_constr_p90_mean": 0.5697571855621164,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6149825897220226,
+          "byst_pool_p90_mean": 0.0770725145900987,
+          "donor_pool_p90_mean": 2.4282571936994266,
+          "byst_over_1pct": 6,
+          "byst_over_1pct_seeds": [
+            950004,
+            950009,
+            950016,
+            950018,
+            950020,
+            950026
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 13.217914103371701,
+          "fold_sd": 0.00932549940175663,
+          "p5_se": 1.0714982394979022,
+          "bits": 8.332722981770832,
+          "wire_bits": 8.319584147135416,
+          "rescued_32": 2306.25,
+          "ok_pct": 81.93354952937999,
+          "n_single_32": 17577.0,
+          "n_dual_32": 1450.75,
+          "new_out_pct": 0.011367734058803338,
+          "worst_lay_new_out_pct": 0.06715120872175699,
+          "joint_prot_pct": 98.76953125,
+          "active_macs_feas": 4978.752317182662,
+          "active_macs_all": 2513.920231119792,
+          "tier_pct_feas": [
+            0.0,
+            55.884273403680744,
+            44.115726596319256
+          ],
+          "byst_slot_p90_mean": 0.8847525889532295,
+          "byst_slot_p90_max": 1.369431578335907,
+          "byst_constr_p90_mean": 0.5839919783629052,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.7029437805658607,
+          "byst_pool_p90_mean": 0.0816786058838399,
+          "donor_pool_p90_mean": 2.431831213959047,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950020,
+            950026,
+            950029,
+            950030
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 13.193651619092998,
+          "fold_sd": 0.009285084116657441,
+          "p5_se": 1.0731234847135773,
+          "bits": 10.601704915364584,
+          "wire_bits": 10.563273111979168,
+          "rescued_32": 2366.0,
+          "ok_pct": 73.5211776660928,
+          "n_single_32": 20730.75,
+          "n_dual_32": 2662.0,
+          "new_out_pct": 0.01249230219493596,
+          "worst_lay_new_out_pct": 0.067151208721757,
+          "joint_prot_pct": 98.69791666666667,
+          "active_macs_feas": 4611.693217356438,
+          "active_macs_all": 2328.97001953125,
+          "tier_pct_feas": [
+            0.0,
+            63.8096616958641,
+            36.1903383041359
+          ],
+          "byst_slot_p90_mean": 0.8895181556525558,
+          "byst_slot_p90_max": 1.3014667989493258,
+          "byst_constr_p90_mean": 0.6223147949644383,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6721953176149329,
+          "byst_pool_p90_mean": 0.08826730234323894,
+          "donor_pool_p90_mean": 2.429031007268441,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950018,
+            950020,
+            950030
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.13647762003025846,
+          "ci95": [
+            -0.1583350241740011,
+            -0.11440581497388372
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.94848809569633e-07,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "FixedPrice_Full": {
+          "mean": -0.038732181725688375,
+          "ci95": [
+            -0.05290610244840338,
+            -0.02454453595734962
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.71600753068924e-06,
+          "wins_neg": 27,
+          "losses_pos": 5,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "CreditOnly_Full": {
+          "mean": -0.01446969744698523,
+          "ci95": [
+            -0.023090940384650607,
+            -0.0057573924791483435
+          ],
+          "p_perm": 0.0027999440011199778,
+          "p_wilcoxon": 0.0025838806615534784,
+          "wins_neg": 22,
+          "losses_pos": 8,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0027999440011199778
+        }
+      }
+    },
+    "B20_C104": {
+      "dev_lam1p": 0.0004,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 13.0708664806845,
+          "fold_sd": 0.013457341880560218,
+          "p5_se": 1.0778621091256424,
+          "bits": 14.050699869791668,
+          "wire_bits": 13.98173828125,
+          "rescued_32": 2675.0,
+          "ok_pct": 68.3139451849708,
+          "n_single_32": 27951.5,
+          "n_dual_32": 3289.75,
+          "new_out_pct": 0.019010694964966324,
+          "worst_lay_new_out_pct": 0.060202279659656445,
+          "joint_prot_pct": 98.15104166666666,
+          "active_macs_feas": 3689.4429367859957,
+          "active_macs_all": 1865.309912109375,
+          "tier_pct_feas": [
+            0.0,
+            83.49377825791221,
+            16.506221742087785
+          ],
+          "byst_slot_p90_mean": 0.8871120488894744,
+          "byst_slot_p90_max": 1.3256968183078306,
+          "byst_constr_p90_mean": 0.6429993610853053,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6455708107629787,
+          "byst_pool_p90_mean": 0.09991714282476381,
+          "donor_pool_p90_mean": 2.4279876974143013,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950020,
+            950026,
+            950029
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 13.034174739061736,
+          "fold_sd": 0.014045185638845199,
+          "p5_se": 1.078257061442031,
+          "bits": 12.134908040364584,
+          "wire_bits": 12.1025146484375,
+          "rescued_32": 2757.25,
+          "ok_pct": 76.6195653736369,
+          "n_single_32": 23337.25,
+          "n_dual_32": 3242.75,
+          "new_out_pct": 0.0161083103733455,
+          "worst_lay_new_out_pct": 0.07900142202559646,
+          "joint_prot_pct": 98.33984375,
+          "active_macs_feas": 4382.052965757875,
+          "active_macs_all": 2353.2820475260414,
+          "tier_pct_feas": [
+            0.0,
+            68.64908605525262,
+            31.35091394474737
+          ],
+          "byst_slot_p90_mean": 0.8920189679300607,
+          "byst_slot_p90_max": 1.3274121315545029,
+          "byst_constr_p90_mean": 0.6557598440016907,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6648008792543116,
+          "byst_pool_p90_mean": 0.10068444733925827,
+          "donor_pool_p90_mean": 2.4265742919171855,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950020,
+            950024,
+            950026,
+            950029
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 13.005698519313558,
+          "fold_sd": 0.004435349183785131,
+          "p5_se": 1.079197625168581,
+          "bits": 13.044230143229166,
+          "wire_bits": 12.999808756510417,
+          "rescued_32": 2824.75,
+          "ok_pct": 73.80479794068118,
+          "n_single_32": 25747.5,
+          "n_dual_32": 3155.0,
+          "new_out_pct": 0.015491252456315174,
+          "worst_lay_new_out_pct": 0.07900142202559646,
+          "joint_prot_pct": 98.24869791666669,
+          "active_macs_feas": 4635.499938332295,
+          "active_macs_all": 2568.290006510417,
+          "tier_pct_feas": [
+            0.0,
+            63.31285465022507,
+            36.68714534977493
+          ],
+          "byst_slot_p90_mean": 0.9000293600668042,
+          "byst_slot_p90_max": 1.3548103169144585,
+          "byst_constr_p90_mean": 0.6618492192407541,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6678158344420141,
+          "byst_pool_p90_mean": 0.1026395169098456,
+          "donor_pool_p90_mean": 2.427815247194964,
+          "byst_over_1pct": 8,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.07287812809043046,
+          "ci95": [
+            -0.09170911570173876,
+            -0.05532673076393934
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.058011472775536e-06,
+          "wins_neg": 31,
+          "losses_pos": 1,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "FixedPrice_Full": {
+          "mean": -0.036186386467664866,
+          "ci95": [
+            -0.04994495177430981,
+            -0.024188173986464577
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 5.871988832950592e-07,
+          "wins_neg": 28,
+          "losses_pos": 4,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 5.9998800023999525e-05
+        },
+        "CreditOnly_Full": {
+          "mean": -0.007710166719486294,
+          "ci95": [
+            -0.01568835265781983,
+            -0.00028864933995516594
+          ],
+          "p_perm": 0.057998840023199535,
+          "p_wilcoxon": 0.0544433514124919,
+          "wins_neg": 20,
+          "losses_pos": 10,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.057998840023199535
+        }
+      }
+    },
+    "B26_C104": {
+      "dev_lam1p": 0.0004,
+      "methods": {
+        "Greedy0_Full": {
+          "outage_pct": 12.890467142114705,
+          "fold_sd": 0.004950596355939848,
+          "p5_se": 1.0846454344169432,
+          "bits": 16.917215983072914,
+          "wire_bits": 16.836954752604168,
+          "rescued_32": 3108.75,
+          "ok_pct": 68.23365374854154,
+          "n_single_32": 31052.25,
+          "n_dual_32": 5261.75,
+          "new_out_pct": 0.01815652208409774,
+          "worst_lay_new_out_pct": 0.07900142202559646,
+          "joint_prot_pct": 98.00130208333333,
+          "active_macs_feas": 4035.3362155873547,
+          "active_macs_all": 2369.4104817708335,
+          "tier_pct_feas": [
+            0.0,
+            76.32937709974115,
+            23.670622900258852
+          ],
+          "byst_slot_p90_mean": 0.8916608894657378,
+          "byst_slot_p90_max": 1.3842975230128778,
+          "byst_constr_p90_mean": 0.6712119956884187,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6190235048242989,
+          "byst_pool_p90_mean": 0.11605895182191377,
+          "donor_pool_p90_mean": 2.43173547703585,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950006,
+            950008,
+            950009,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        },
+        "FixedPrice_Full": {
+          "outage_pct": 12.883933579615565,
+          "fold_sd": 0.002862698193826298,
+          "p5_se": 1.0826951747102747,
+          "bits": 14.128824869791668,
+          "wire_bits": 14.09202880859375,
+          "rescued_32": 3120.5,
+          "ok_pct": 76.27541643946682,
+          "n_single_32": 24526.5,
+          "n_dual_32": 5098.25,
+          "new_out_pct": 0.016337598832349847,
+          "worst_lay_new_out_pct": 0.07900142202559646,
+          "joint_prot_pct": 98.09244791666667,
+          "active_macs_feas": 4802.771869849599,
+          "active_macs_all": 2830.9786458333333,
+          "tier_pct_feas": [
+            0.0,
+            59.89563253841494,
+            40.10436746158506
+          ],
+          "byst_slot_p90_mean": 0.9021109171485963,
+          "byst_slot_p90_max": 1.3484927227313985,
+          "byst_constr_p90_mean": 0.6744588836434682,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6476851601553926,
+          "byst_pool_p90_mean": 0.11143713722079536,
+          "donor_pool_p90_mean": 2.4294582359821977,
+          "byst_over_1pct": 10,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950024,
+            950026,
+            950029
+          ]
+        },
+        "CreditOnly_Full": {
+          "outage_pct": 12.88048461446135,
+          "fold_sd": 0.004343542897206431,
+          "p5_se": 1.0843551393095803,
+          "bits": 16.511637369791668,
+          "wire_bits": 16.44228515625,
+          "rescued_32": 3132.25,
+          "ok_pct": 69.94394387928327,
+          "n_single_32": 28436.0,
+          "n_dual_32": 6071.5,
+          "new_out_pct": 0.018059064711654728,
+          "worst_lay_new_out_pct": 0.08690156422815609,
+          "joint_prot_pct": 97.91015625,
+          "active_macs_feas": 4868.318597826767,
+          "active_macs_all": 2871.0233723958336,
+          "tier_pct_feas": [
+            0.0,
+            58.469873877843256,
+            41.530126122156744
+          ],
+          "byst_slot_p90_mean": 0.899556375223046,
+          "byst_slot_p90_max": 1.3924537272264177,
+          "byst_constr_p90_mean": 0.6699518324289081,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6314667068489019,
+          "byst_pool_p90_mean": 0.11435684317645338,
+          "donor_pool_p90_mean": 2.430699489835566,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_FullBell_minus_x": {
+        "Greedy0_Full": {
+          "mean": -0.015266530844765536,
+          "ci95": [
+            -0.02342597848954125,
+            -0.0077524239443083915
+          ],
+          "p_perm": 0.00033999320013599726,
+          "p_wilcoxon": 0.0009276732875295006,
+          "wins_neg": 23,
+          "losses_pos": 7,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0010199796004079918
+        },
+        "FixedPrice_Full": {
+          "mean": -0.008732968345624675,
+          "ci95": [
+            -0.01724056190815687,
+            0.00020671391540085725
+          ],
+          "p_perm": 0.05965880682386352,
+          "p_wilcoxon": 0.03110526686152331,
+          "wins_neg": 22,
+          "losses_pos": 9,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.11931761364772704
+        },
+        "CreditOnly_Full": {
+          "mean": -0.005284003191410369,
+          "ci95": [
+            -0.01149843988253301,
+            0.0007102237312859828
+          ],
+          "p_perm": 0.10647787044259115,
+          "p_wilcoxon": 0.15188691951334476,
+          "wins_neg": 17,
+          "losses_pos": 13,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.11931761364772704
+        }
+      }
+    }
+  },
+  "disc2_single_vs_dual": {
+    "B8_C104": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 13.518259245281364,
+          "fold_sd": 0.008410406394315631,
+          "p5_se": 1.0632294520888252,
+          "bits": 5.934346516927084,
+          "wire_bits": 5.914908854166667,
+          "rescued_32": 1577.5,
+          "ok_pct": 76.32792734157415,
+          "n_single_32": 14584.25,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.008960362129450488,
+          "worst_lay_new_out_pct": 0.048069219676333916,
+          "joint_prot_pct": 99.16015625,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1306.918115234375,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.8031646216410219,
+          "byst_slot_p90_max": 1.1885785333784191,
+          "byst_constr_p90_mean": 0.5050484059987289,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6446065603321889,
+          "byst_pool_p90_mean": 0.06735046937624442,
+          "donor_pool_p90_mean": 2.425811595256587,
+          "byst_over_1pct": 2,
+          "byst_over_1pct_seeds": [
+            950004,
+            950020
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": 0.0018366338739362886,
+          "ci95": [
+            -0.009487575790029186,
+            0.01263019384176079
+          ],
+          "p_perm": 0.746785064298714,
+          "p_wilcoxon": 0.5500341392702561,
+          "wins_neg": 15,
+          "losses_pos": 16,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.8573228535429291
+        }
+      }
+    },
+    "B14_C52": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 13.28605808989603,
+          "fold_sd": 0.004335866432743675,
+          "p5_se": 1.0706668232492391,
+          "bits": 8.371480305989584,
+          "wire_bits": 8.346594238281249,
+          "rescued_32": 2141.5,
+          "ok_pct": 77.00392862338762,
+          "n_single_32": 20573.75,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.010900748135737378,
+          "worst_lay_new_out_pct": 0.04740085321535788,
+          "joint_prot_pct": 98.96484375,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1418.0957519531248,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.8663261621373759,
+          "byst_slot_p90_max": 1.2002218640870845,
+          "byst_constr_p90_mean": 0.5728331869881111,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6797667848255659,
+          "byst_pool_p90_mean": 0.08286781815106124,
+          "donor_pool_p90_mean": 2.425883103461241,
+          "byst_over_1pct": 7,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": 0.016252225538261972,
+          "ci95": [
+            0.00986680229085007,
+            0.02313040089371026
+          ],
+          "p_perm": 0.00015999680006399873,
+          "p_wilcoxon": 0.00010556154375938503,
+          "wins_neg": 8,
+          "losses_pos": 22,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0007999840003199936
+        }
+      }
+    },
+    "B14_C104": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 13.207231272716307,
+          "fold_sd": 0.0037330312269125893,
+          "p5_se": 1.072995734179651,
+          "bits": 9.825541178385418,
+          "wire_bits": 9.789290364583334,
+          "rescued_32": 2332.75,
+          "ok_pct": 74.13296577544445,
+          "n_single_32": 24147.25,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.0116239249267753,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.81510416666667,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1496.5444010416666,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.8878296135995734,
+          "byst_slot_p90_max": 1.3120133784942587,
+          "byst_constr_p90_mean": 0.6047709000924991,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6931029592362947,
+          "byst_pool_p90_mean": 0.08748986942518283,
+          "donor_pool_p90_mean": 2.4266559593429724,
+          "byst_over_1pct": 6,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950018,
+            950020,
+            950026
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": 0.005633479189231044,
+          "ci95": [
+            -0.004704234772928532,
+            0.015332012048162442
+          ],
+          "p_perm": 0.2857742845143097,
+          "p_wilcoxon": 0.1525500135373579,
+          "wins_neg": 12,
+          "losses_pos": 19,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.8573228535429291
+        }
+      }
+    },
+    "B14_C208": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 13.184055179232217,
+          "fold_sd": 0.0027184282473631327,
+          "p5_se": 1.0737995243104161,
+          "bits": 10.230000813802084,
+          "wire_bits": 10.189900716145832,
+          "rescued_32": 2388.75,
+          "ok_pct": 73.21550215382403,
+          "n_single_32": 25141.25,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.011857612027047703,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.76302083333334,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1513.3841634114583,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.8989146740462033,
+          "byst_slot_p90_max": 1.3120133784942587,
+          "byst_constr_p90_mean": 0.6143896301439913,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6925801978492765,
+          "byst_pool_p90_mean": 0.08946746467881006,
+          "donor_pool_p90_mean": 2.427563975329486,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": -0.004873257586205104,
+          "ci95": [
+            -0.016476740618781512,
+            0.006880532362299816
+          ],
+          "p_perm": 0.42547149057018857,
+          "p_wilcoxon": 0.38762151872219774,
+          "wins_neg": 18,
+          "losses_pos": 12,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.8573228535429291
+        }
+      }
+    },
+    "B20_C104": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 13.019508791876616,
+          "fold_sd": 0.000798297112576922,
+          "p5_se": 1.0800218442309804,
+          "bits": 13.066813151041664,
+          "wire_bits": 13.011865234375,
+          "rescued_32": 2792.5,
+          "ok_pct": 71.61246974387802,
+          "n_single_32": 32113.0,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.015770331715175775,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.37239583333334,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1629.291015625,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.9117759011141875,
+          "byst_slot_p90_max": 1.366669818083726,
+          "byst_constr_p90_mean": 0.6529279853207581,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6643734763428365,
+          "byst_pool_p90_mean": 0.10373168943139727,
+          "donor_pool_p90_mean": 2.426176911107734,
+          "byst_over_1pct": 10,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950024,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": -0.02152043928254535,
+          "ci95": [
+            -0.03704564004794628,
+            -0.007316365179207695
+          ],
+          "p_perm": 0.00619987600247995,
+          "p_wilcoxon": 0.012432587333023548,
+          "wins_neg": 19,
+          "losses_pos": 12,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0247995040099198
+        }
+      }
+    },
+    "B26_C104": {
+      "methods": {
+        "SingleOnly_OwnBell_Full": {
+          "outage_pct": 12.931011607591266,
+          "fold_sd": 0.0,
+          "p5_se": 1.0839742762848041,
+          "bits": 14.776204427083334,
+          "wire_bits": 14.709293619791666,
+          "rescued_32": 3008.0,
+          "ok_pct": 70.09364253639924,
+          "n_single_32": 36314.0,
+          "n_dual_32": 0.0,
+          "new_out_pct": 0.016783208924319892,
+          "worst_lay_new_out_pct": 0.06320113762047717,
+          "joint_prot_pct": 98.28125,
+          "active_macs_feas": 2884.0,
+          "active_macs_all": 1704.5829427083333,
+          "tier_pct_feas": [
+            0.0,
+            100.0,
+            0.0
+          ],
+          "byst_slot_p90_mean": 0.8956042398424093,
+          "byst_slot_p90_max": 1.3819131176174488,
+          "byst_constr_p90_mean": 0.6607602002497843,
+          "byst_vis_unconstr_p90_mean": 0.0,
+          "byst_invis_p90_mean": 0.6374150419246407,
+          "byst_pool_p90_mean": 0.11056563902809692,
+          "donor_pool_p90_mean": 2.4291983157500203,
+          "byst_over_1pct": 9,
+          "byst_over_1pct_seeds": [
+            950004,
+            950008,
+            950009,
+            950016,
+            950017,
+            950018,
+            950020,
+            950026,
+            950029
+          ]
+        }
+      },
+      "tests_DualFull_minus_x": {
+        "SingleOnly_OwnBell_Full": {
+          "mean": -0.05581099632132708,
+          "ci95": [
+            -0.06680250604867168,
+            -0.04496962568101467
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 0,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        }
+      }
+    }
+  },
+  "b14_full_ablations": {
+    "Dense_Param": {
+      "metrics": {
+        "outage_pct": 13.211132247366944,
+        "fold_sd": 0.009198883110348688,
+        "p5_se": 1.071553417933513,
+        "bits": 9.860636393229168,
+        "wire_bits": 9.819795735677083,
+        "rescued_32": 2323.0,
+        "ok_pct": 72.16951287029778,
+        "n_single_32": 20567.5,
+        "n_dual_32": 1833.0,
+        "new_out_pct": 0.011542644381680763,
+        "worst_lay_new_out_pct": 0.051350924316637694,
+        "joint_prot_pct": 98.80208333333333,
+        "active_macs_feas": 6296.0,
+        "active_macs_all": 3276.3742513020834,
+        "tier_pct_feas": [
+          0.0,
+          0.0,
+          100.0
+        ],
+        "byst_slot_p90_mean": 0.8798007348871208,
+        "byst_slot_p90_max": 1.2947195916996326,
+        "byst_constr_p90_mean": 0.5992359270629813,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6836021273463638,
+        "byst_pool_p90_mean": 0.0857328279518179,
+        "donor_pool_p90_mean": 2.426678840166624,
+        "byst_over_1pct": 6,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950017,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": 0.0017325045385903626,
+        "ci95": [
+          -0.006382526872377103,
+          0.009676301370183589
+        ],
+        "p_perm": 0.6778064438711225,
+        "p_wilcoxon": 0.6268373811449715,
+        "wins_neg": 15,
+        "losses_pos": 17,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.8380832383352332
+      }
+    },
+    "Dense_Compute": {
+      "metrics": {
+        "outage_pct": 13.216208727142835,
+        "fold_sd": 0.004076229648066547,
+        "p5_se": 1.071655416786495,
+        "bits": 9.923909505208334,
+        "wire_bits": 9.88319091796875,
+        "rescued_32": 2310.75,
+        "ok_pct": 72.22457523486992,
+        "n_single_32": 20693.5,
+        "n_dual_32": 1847.75,
+        "new_out_pct": 0.011551405508087746,
+        "worst_lay_new_out_pct": 0.055300995417917526,
+        "joint_prot_pct": 98.79557291666666,
+        "active_macs_feas": 4016.0,
+        "active_macs_all": 2074.3450520833335,
+        "tier_pct_feas": [
+          0.0,
+          0.0,
+          100.0
+        ],
+        "byst_slot_p90_mean": 0.8812082942555808,
+        "byst_slot_p90_max": 1.3021634824494677,
+        "byst_constr_p90_mean": 0.604551734311237,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6705531738550996,
+        "byst_pool_p90_mean": 0.08609208091856077,
+        "donor_pool_p90_mean": 2.427838904123709,
+        "byst_over_1pct": 6,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950017,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.003343975237300373,
+        "ci95": [
+          -0.010890318716725286,
+          0.004301423475988165
+        ],
+        "p_perm": 0.3989120217595648,
+        "p_wilcoxon": 0.34185780827343804,
+        "wins_neg": 17,
+        "losses_pos": 14,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.8380832383352332
+      }
+    },
+    "Logistic": {
+      "metrics": {
+        "outage_pct": 13.242598260384762,
+        "fold_sd": 0.02029818313337986,
+        "p5_se": 1.0709747527068612,
+        "bits": 10.128580729166666,
+        "wire_bits": 10.087377929687499,
+        "rescued_32": 2249.0,
+        "ok_pct": 72.0122359915394,
+        "n_single_32": 20630.0,
+        "n_dual_32": 2131.0,
+        "new_out_pct": 0.012439837894829095,
+        "worst_lay_new_out_pct": 0.07505135092431664,
+        "joint_prot_pct": 98.69140625,
+        "active_macs_feas": 742.0,
+        "active_macs_all": 371.2656901041667,
+        "tier_pct_feas": [
+          0.0,
+          0.0,
+          100.0
+        ],
+        "byst_slot_p90_mean": 0.8818845004822976,
+        "byst_slot_p90_max": 1.2952154781599146,
+        "byst_constr_p90_mean": 0.60423673078355,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6667473878858285,
+        "byst_pool_p90_mean": 0.08676060722190336,
+        "donor_pool_p90_mean": 2.4274453446334423,
+        "byst_over_1pct": 8,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950016,
+          950018,
+          950020,
+          950026,
+          950030
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.029733508479226012,
+        "ci95": [
+          -0.044972338230536923,
+          -0.01467015277673703
+        ],
+        "p_perm": 0.0006599868002639947,
+        "p_wilcoxon": 0.0013083496223902185,
+        "wins_neg": 22,
+        "losses_pos": 9,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.003959920801583968
+      }
+    },
+    "FL_LocalPriv": {
+      "metrics": {
+        "outage_pct": 13.271567109923296,
+        "fold_sd": 0.011664997897223531,
+        "p5_se": 1.070576364176027,
+        "bits": 9.437967936197918,
+        "wire_bits": 9.403218587239584,
+        "rescued_32": 2180.5,
+        "ok_pct": 73.65494711925123,
+        "n_single_32": 16745.75,
+        "n_dual_32": 3224.5,
+        "new_out_pct": 0.0129819495323061,
+        "worst_lay_new_out_pct": 0.04345078211407806,
+        "joint_prot_pct": 98.65234375,
+        "active_macs_feas": 4856.403117758743,
+        "active_macs_all": 2567.137890625,
+        "tier_pct_feas": [
+          0.0,
+          58.266987594889834,
+          41.733012405110166
+        ],
+        "byst_slot_p90_mean": 0.8703750935470363,
+        "byst_slot_p90_max": 1.2100670003885587,
+        "byst_constr_p90_mean": 0.5883667341001708,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6768119386247975,
+        "byst_pool_p90_mean": 0.08325876728842455,
+        "donor_pool_p90_mean": 2.426019322256585,
+        "byst_over_1pct": 6,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950018,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.0587023580177605,
+        "ci95": [
+          -0.07124333167610329,
+          -0.04594365420441341
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.9389424949551776e-06,
+        "wins_neg": 30,
+        "losses_pos": 2,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00015999680006399873
+      }
+    },
+    "FL_StdFedAvg": {
+      "metrics": {
+        "outage_pct": 13.215329173053654,
+        "fold_sd": 0.009068222482825065,
+        "p5_se": 1.0721662262694729,
+        "bits": 9.65789794921875,
+        "wire_bits": 9.627197265625,
+        "rescued_32": 2314.25,
+        "ok_pct": 75.42814916645025,
+        "n_single_32": 19573.25,
+        "n_dual_32": 2081.0,
+        "new_out_pct": 0.01228165191754699,
+        "worst_lay_new_out_pct": 0.06320113762047717,
+        "joint_prot_pct": 98.77604166666666,
+        "active_macs_feas": 4739.031803604188,
+        "active_macs_all": 2475.967854817708,
+        "tier_pct_feas": [
+          0.0,
+          60.82667186586079,
+          39.17332813413921
+        ],
+        "byst_slot_p90_mean": 0.8776618378670596,
+        "byst_slot_p90_max": 1.2514984583351758,
+        "byst_constr_p90_mean": 0.6020268067869878,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6807627040207571,
+        "byst_pool_p90_mean": 0.0861163728890332,
+        "donor_pool_p90_mean": 2.4277386908407927,
+        "byst_over_1pct": 5,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.002464421148118623,
+        "ci95": [
+          -0.005911517409599202,
+          0.0010547463903876253
+        ],
+        "p_perm": 0.19153616927661446,
+        "p_wilcoxon": 0.21144002083706614,
+        "wins_neg": 16,
+        "losses_pos": 11,
+        "ties_zero": 5,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.8380832383352332
+      }
+    },
+    "FL_HeadFT": {
+      "metrics": {
+        "outage_pct": 13.274917355427824,
+        "fold_sd": 0.014866100277365969,
+        "p5_se": 1.070281000099786,
+        "bits": 9.10308837890625,
+        "wire_bits": 9.06663818359375,
+        "rescued_32": 2172.25,
+        "ok_pct": 73.028229967749,
+        "n_single_32": 17845.75,
+        "n_dual_32": 2263.0,
+        "new_out_pct": 0.013079401581934096,
+        "worst_lay_new_out_pct": 0.04740085321535788,
+        "joint_prot_pct": 98.77604166666666,
+        "active_macs_feas": 4935.816914643807,
+        "active_macs_all": 2558.11640625,
+        "tier_pct_feas": [
+          0.0,
+          59.66158706706172,
+          40.33841293293828
+        ],
+        "byst_slot_p90_mean": 0.8699216038261053,
+        "byst_slot_p90_max": 1.303227632588718,
+        "byst_constr_p90_mean": 0.5866150893895412,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6819175348066476,
+        "byst_pool_p90_mean": 0.08128236451348433,
+        "donor_pool_p90_mean": 2.4260030095824954,
+        "byst_over_1pct": 6,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950017,
+          950018,
+          950020
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.06205260352228875,
+        "ci95": [
+          -0.07624601847562414,
+          -0.048163844311376436
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.0378461994791273e-06,
+        "wins_neg": 30,
+        "losses_pos": 2,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00015999680006399873
+      }
+    },
+    "Dual_IndepProd": {
+      "metrics": {
+        "outage_pct": 13.215750881486974,
+        "fold_sd": 0.006869796026148986,
+        "p5_se": 1.0719838945675961,
+        "bits": 9.72442626953125,
+        "wire_bits": 9.691845703125,
+        "rescued_32": 2314.25,
+        "ok_pct": 74.78875125929322,
+        "n_single_32": 19706.75,
+        "n_dual_32": 2096.0,
+        "new_out_pct": 0.012666954240557169,
+        "worst_lay_new_out_pct": 0.055300995417917526,
+        "joint_prot_pct": 98.71744791666667,
+        "active_macs_feas": 4704.80802705767,
+        "active_macs_all": 2460.2490234375,
+        "tier_pct_feas": [
+          0.0,
+          61.05318933408138,
+          38.94681066591862
+        ],
+        "byst_slot_p90_mean": 0.874390671156031,
+        "byst_slot_p90_max": 1.223982671914751,
+        "byst_constr_p90_mean": 0.6031519958547091,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.674715210533112,
+        "byst_pool_p90_mean": 0.08607283570577459,
+        "donor_pool_p90_mean": 2.4278582023991664,
+        "byst_over_1pct": 6,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950017,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.002886129581438135,
+        "ci95": [
+          -0.006692566364343257,
+          0.001114814821538091
+        ],
+        "p_perm": 0.16761664766704665,
+        "p_wilcoxon": 0.1331573565460359,
+        "wins_neg": 18,
+        "losses_pos": 12,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.8380832383352332
+      }
+    },
+    "Dual_Direct": {
+      "metrics": {
+        "outage_pct": 13.217266604035453,
+        "fold_sd": 0.0075196268300084775,
+        "p5_se": 1.0718432862887226,
+        "bits": 9.731547037760418,
+        "wire_bits": 9.697794596354166,
+        "rescued_32": 2309.5,
+        "ok_pct": 74.64314600690649,
+        "n_single_32": 20396.25,
+        "n_dual_32": 1760.0,
+        "new_out_pct": 0.012181881522657697,
+        "worst_lay_new_out_pct": 0.06320113762047717,
+        "joint_prot_pct": 98.72395833333333,
+        "active_macs_feas": 4682.974794835089,
+        "active_macs_all": 2442.50546875,
+        "tier_pct_feas": [
+          0.0,
+          61.21234369264174,
+          38.78765630735826
+        ],
+        "byst_slot_p90_mean": 0.8784151989624704,
+        "byst_slot_p90_max": 1.2154564056621788,
+        "byst_constr_p90_mean": 0.6080438090039657,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6691770309855796,
+        "byst_pool_p90_mean": 0.08593083321611042,
+        "donor_pool_p90_mean": 2.427513085601803,
+        "byst_over_1pct": 5,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950017,
+          950020,
+          950026
+        ]
+      },
+      "MoEFull_minus_x_out": {
+        "mean": -0.0044018521299171165,
+        "ci95": [
+          -0.011357730523362508,
+          0.0024379502621340813
+        ],
+        "p_perm": 0.2223555528889422,
+        "p_wilcoxon": 0.2644768958944592,
+        "wins_neg": 18,
+        "losses_pos": 10,
+        "ties_zero": 4,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.8380832383352332
+      }
+    }
+  },
+  "b14_rcpt_ablations_matched_unit": {
+    "Rcpt_None0_u24": {
+      "metrics": {
+        "outage_pct": 13.31470611898228,
+        "fold_sd": 0.007403356462908053,
+        "p5_se": 1.0674774939451976,
+        "bits": 9.381445312499999,
+        "wire_bits": 9.381445312499999,
+        "rescued_32": 2078.25,
+        "ok_pct": 55.52023823965024,
+        "n_single_32": 19908.0,
+        "n_dual_32": 2054.25,
+        "new_out_pct": 0.013218371022688951,
+        "worst_lay_new_out_pct": 0.044063451369972764,
+        "joint_prot_pct": 98.91276041666667,
+        "active_macs_feas": 3972.6220448066465,
+        "active_macs_all": 2236.1422037760417,
+        "tier_pct_feas": [
+          27.53832177311203,
+          45.25430083493158,
+          27.207377391956392
+        ],
+        "byst_slot_p90_mean": 0.8364513630067723,
+        "byst_slot_p90_max": 1.0881412773225283,
+        "byst_constr_p90_mean": 0.5546588370949609,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6684275494190717,
+        "byst_pool_p90_mean": 0.07410734331435018,
+        "donor_pool_p90_mean": 2.4291591660436156,
+        "byst_over_1pct": 3,
+        "byst_over_1pct_seeds": [
+          950004,
+          950020,
+          950026
+        ]
+      },
+      "Ack1u25_minus_x_out": {
+        "mean": -0.10532999916706157,
+        "ci95": [
+          -0.12832585308585495,
+          -0.08278694369899856
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.7939677238464355e-09,
+        "wins_neg": 30,
+        "losses_pos": 1,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 5.9998800023999525e-05
+      }
+    },
+    "Rcpt_Status2_u26": {
+      "metrics": {
+        "outage_pct": 13.232101852713615,
+        "fold_sd": 0.005992072952131389,
+        "p5_se": 1.0715436523278,
+        "bits": 9.351472981770833,
+        "wire_bits": 9.299910481770834,
+        "rescued_32": 2276.25,
+        "ok_pct": 76.14910481517884,
+        "n_single_32": 18689.75,
+        "n_dual_32": 1704.25,
+        "new_out_pct": 0.013394959414019903,
+        "worst_lay_new_out_pct": 0.05207498798269508,
+        "joint_prot_pct": 98.6328125,
+        "active_macs_feas": 3631.3257284425063,
+        "active_macs_all": 1939.3235026041666,
+        "tier_pct_feas": [
+          29.547075876933352,
+          49.06500918294552,
+          21.387914940121124
+        ],
+        "byst_slot_p90_mean": 0.8725568056079371,
+        "byst_slot_p90_max": 1.150306025698046,
+        "byst_constr_p90_mean": 0.5804201179213251,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6818109356652646,
+        "byst_pool_p90_mean": 0.0839374726436577,
+        "donor_pool_p90_mean": 2.4284974619386026,
+        "byst_over_1pct": 7,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950017,
+          950018,
+          950020,
+          950029
+        ]
+      },
+      "Ack1u25_minus_x_out": {
+        "mean": -0.0227257328983953,
+        "ci95": [
+          -0.03447545335688834,
+          -0.010833383621948129
+        ],
+        "p_perm": 0.0008999820003599928,
+        "p_wilcoxon": 0.0011811893887783346,
+        "wins_neg": 26,
+        "losses_pos": 5,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.0017999640007199855
+      }
+    },
+    "Rcpt_Quality2_u26": {
+      "metrics": {
+        "outage_pct": 13.229407191427176,
+        "fold_sd": 0.010050931208068966,
+        "p5_se": 1.0713565579713267,
+        "bits": 9.333064778645834,
+        "wire_bits": 9.278694661458335,
+        "rescued_32": 2282.75,
+        "ok_pct": 76.43974870940359,
+        "n_single_32": 18652.75,
+        "n_dual_32": 1701.0,
+        "new_out_pct": 0.013544928157579064,
+        "worst_lay_new_out_pct": 0.05135092431663771,
+        "joint_prot_pct": 98.64583333333334,
+        "active_macs_feas": 3628.3149587609037,
+        "active_macs_all": 1947.8815592447916,
+        "tier_pct_feas": [
+          29.758543104359514,
+          48.79875571931202,
+          21.442701176328466
+        ],
+        "byst_slot_p90_mean": 0.8717456389656558,
+        "byst_slot_p90_max": 1.1855233134287662,
+        "byst_constr_p90_mean": 0.585415859657308,
+        "byst_vis_unconstr_p90_mean": 0.0,
+        "byst_invis_p90_mean": 0.6840356709314455,
+        "byst_pool_p90_mean": 0.08387112157882329,
+        "donor_pool_p90_mean": 2.429003501586372,
+        "byst_over_1pct": 7,
+        "byst_over_1pct_seeds": [
+          950004,
+          950008,
+          950009,
+          950016,
+          950017,
+          950020,
+          950029
+        ]
+      },
+      "Ack1u25_minus_x_out": {
+        "mean": -0.020031071611957885,
+        "ci95": [
+          -0.031067653123939144,
+          -0.008816481392551898
+        ],
+        "p_perm": 0.0015599688006239876,
+        "p_wilcoxon": 0.0037603747180120694,
+        "wins_neg": 22,
+        "losses_pos": 7,
+        "ties_zero": 3,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.0017999640007199855
+      }
+    }
+  }
+}

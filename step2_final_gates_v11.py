@@ -214,8 +214,8 @@ def main():
             for H in (2, 4, 6):
                 fold_bt[H].append(fit_bellman_tables_from_fold(data, fold_indices[f], q_oof, refills=(8, 14, 20, 26), caps=(52, 104, 208), unit=25, horizon=H))
 
-        print("  4-Fold Mean Held-Out 5-Bin Calibration:")
-        for bn in ("deep", "below", "weak", "at_risk", "whole"):
+        print("  4-Fold Mean Held-Out Calibration:")
+        for bn in cal_4fold[0]["bins"]:
             ba = np.mean([c["bins"][bn]["bias_all"] for c in cal_4fold])
             bl = np.mean([c["bins"][bn]["bias_local"] for c in cal_4fold])
             bs_ = np.mean([c["bins"][bn]["bias_single"] for c in cal_4fold])
@@ -383,7 +383,7 @@ def main():
     print(f"\n--> FROZEN STAGE 2 DECISIONS: winner={best_vn}, bellman_H={best_H}, stage_mode={chosen_stage} (bonus={chosen_b2_bonus}), f_override={chosen_f}")
 
     # Save checkpoints, eta tables, Bellman tables, q_oof for Step 3!
-    ckpt_dir = res_dir / "checkpoints_v11_frozen"
+    ckpt_dir = res_dir / "checkpoints_v12_frozen"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     for f in range(4):
         torch.save(fold_models[f].state_dict(), ckpt_dir / f"fold{f}_moe_full.pt")
@@ -406,7 +406,7 @@ def main():
         },
         "calibration_4fold_mean": {
             bn: {k: float(np.mean([c["bins"][bn][k] for c in cal_4fold])) for k in ("bias_all", "bias_local", "bias_single", "bias_dual")}
-            for bn in ("deep", "below", "weak", "at_risk", "whole")
+            for bn in cal_4fold[0]["bins"]
         },
         "variant_screening": scr_summary,
         "gate1_regime1_curve": reg1_curve,

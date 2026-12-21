@@ -309,7 +309,7 @@ def run_end_to_end_latency_benchmark(moe: BudgetPhysMoE, dense_p: DenseCrossingN
 def main():
     t0 = time.time()
     res_dir = ROOT_V11 / "results"
-    ckpt_dir = res_dir / "checkpoints_v11_frozen"
+    ckpt_dir = res_dir / "checkpoints_v12_frozen"
     s2 = json.loads((res_dir / "step2_final_gates_v11.json").read_text(encoding="utf-8"))
     fc = s2["frozen_config"]
     ext_slack = float(s2["ext_slack"])
@@ -590,10 +590,10 @@ def main():
     print(f"  N={lat_report['n_samples']} feasible samples | Feature P50/P95={lat_report['feature_us']['p50']:.1f}/{lat_report['feature_us']['p95']:.1f} us | "
           f"MoE-NumPy P50/P95={lat_report['moe_sparse_numpy_us']['p50']:.1f}/{lat_report['moe_sparse_numpy_us']['p95']:.1f} us | "
           f"MoE-PT P50={lat_report['moe_sparse_pytorch_us']['p50']:.1f} us | DenseP-PT P50={lat_report['dense_param_pytorch_us']['p50']:.1f} us | "
-          f"Rx-SpatialLP P50/P95={lat_report['rx_spatial_lp_us']['p50']:.1f}/{lat_report['rx_spatial_lp_us']['p95']:.1f} us")
-    print(f"  Joint Compute (NumPy E2E) P50/P95={lat_report['joint_compute_numpy_ms']['p50']:.3f}/{lat_report['joint_compute_numpy_ms']['p95']:.3f} ms | "
-          f"Joint E2E incl. Backhaul P50/P95={lat_report['joint_e2e_incl_backhaul_ms']['p50']:.3f}/{lat_report['joint_e2e_incl_backhaul_ms']['p95']:.3f} ms "
-          f"({lat_report['pct_e2e_under_0_5ms']:.1f}% < 0.5 ms)")
+          f"Rx-SpatialLP P50/P95={lat_report['rx_spatial_lp_tx_only_us']['p50']:.1f}/{lat_report['rx_spatial_lp_tx_only_us']['p95']:.1f} us")
+    print(f"  Joint Compute (NumPy E2E) P50/P95={lat_report['joint_compute_tx_numpy_ms']['p50']:.3f}/{lat_report['joint_compute_tx_numpy_ms']['p95']:.3f} ms | "
+          f"Joint E2E incl. Backhaul P50/P95={lat_report['joint_e2e_tx_incl_backhaul_ms']['p50']:.3f}/{lat_report['joint_e2e_tx_incl_backhaul_ms']['p95']:.3f} ms "
+          f"({lat_report['pct_e2e_tx_under_0_5ms']:.1f}% < 0.5 ms)")
 
     # Pick best dynamic per-slot gamma strictly from dev dynamic layouts
     best_dyn_gamma = 0.96 if dyn_summary["MoE_PerSlot_g0.96"]["overall_steady_out"] <= dyn_summary["MoE_PerSlot_g0.93"]["overall_steady_out"] else 0.93

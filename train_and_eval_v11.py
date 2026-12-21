@@ -632,6 +632,11 @@ def fit_bellman_tables_from_fold(data: dict, fold_idx_arr: np.ndarray, q_oof: np
     d1 = np.maximum(0.0, qS - q0)
     d2 = np.zeros_like(d1) if single_only else np.maximum(0.0, qD - qS)
     p_act = data["p_active_by_h"]
+    if credit_only:
+        n_total = int(np.sum(data["h_tot_counts"]))
+        if n_total <= 0:
+            raise ValueError("No development observations for pooled CreditOnly arrival rate")
+        p_act = np.array([float(np.sum(data["h_act_counts"])) / float(n_total)], dtype=np.float64)
     n_hb = 1 if credit_only else 4
 
     tables = {}
