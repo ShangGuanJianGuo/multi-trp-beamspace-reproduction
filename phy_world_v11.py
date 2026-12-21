@@ -1,18 +1,12 @@
-"""V10.1-WCL Distributed Multi-TRP Causal Physical World (BLAS-Thread-Deterministic).
+"""V11-WCL Distributed Multi-TRP Causal Physical World (BLAS-Thread-Deterministic, CB-Focused).
 
-Key upgrades over V10:
-1. Replaces sign-ambiguous `np.linalg.eigh` in `traces()` with mathematically unique lower-triangular
-   Cholesky `np.linalg.cholesky(C + 1e-10 * I)` so channels & Local_Opt are `< 1e-12` invariant across
-   OpenBLAS thread counts (`OPENBLAS_NUM_THREADS=1` vs multithreaded) and operating systems.
-2. Adds `guard_switch_slot` alongside `switch_slot` for realistic two-shock non-stationary evaluations:
-   - Shock 1 (`switch_slot`): congested L2 switch hops rotate to 2 disjoint neighbors per TRP.
-   - Shock 2 (`guard_switch_slot`): strict private URLLC protection sites rotate to disjoint TRPs per zone.
-3. Exact documented heterogeneity parameters:
-   - het_cong  (Factor A): 2/8 (25.0%) directed neighbor links per TRP congested (q_add=0.32..0.48 ms).
-   - het_guard (Factor B): 4/16 (25.0%, 1 per 4-TRP zone) strict private URLLC TRPs.
-   - het_sync  (Factor C): 6/16 (37.5%, [2,1,2,1] per zone) TCXO TRPs vs 10/16 (62.5%) PTP-OCXO TRPs.
+Preserves the exact V10.1 16-TRP (4x4 wraparound, M=12, K=4, N=64, 3.5 GHz, 0.5 ms slot)
+wireless physics while adding:
+1. Configurable `ext_slack` in Config/View for principled dev-set calibration of per-layout
+   worst-slot external bystander P90 <= 1.0%.
+2. Optional `burst_load` flag for short-term traffic/interference burst stress testing under
+   Regime II per-TRP token-bucket control policing.
 """
-
 from dataclasses import dataclass, replace
 import numpy as np
 from scipy.special import j0
@@ -30,10 +24,6 @@ NB = np.array([np.flatnonzero(np.max(np.abs((XY - xy + 320.0) % 640.0 - 320.0), 
 
 R = 1.5
 GAMMA = 2.0 ** R - 1.0
-DATA = int(np.ceil(R * 12 * 12 * 13))  # 2808 bits/slot traffic-demand approximation for CJT copy
-FFT = 1024
-SCS = 30000.0
-TS = (np.arange(1, 14) + 0.5) * 0.5 / 14.0
 PROC = 0.05
 EPS = 1e-15
 
@@ -46,28 +36,13 @@ def normcols(x: np.ndarray) -> np.ndarray:
     return x / np.sqrt(np.maximum(sq(x).sum(axis=-2, keepdims=True), EPS))
 
 
-def moments(df: np.ndarray, phi: np.ndarray) -> np.ndarray:
-    """Exact midpoint OFDM subcarrier+symbol FFT phase factor across 13 data symbols."""
-    r = df / SCS
-    return np.sinc(r) / np.sinc(r / FFT) * np.exp(1j * (phi + 2.0 * np.pi * df * TS * 0.001))
-
-
-def air(h, w, f, psi, helpers=()):
-    """Exact air-interface SE evaluation with physical oscillator closure AND bystander cross-terms."""
+def air_cb(h: np.ndarray, w: np.ndarray):
+    """Exact air-interface SE evaluation for Coordinated Beamforming (no CJT data duplication)."""
     y = h @ w  # (L, N, K)
     total = sq(y).sum(axis=(0, 2))
     signal = sq(y[A, UE, J])
-    ici = np.zeros(N)
-    for b, k, v in helpers:
-        a = k // K
-        c = moments(f[b] - f[a], psi[b] - psi[a])
-        t = h[b] @ v
-        u = y[a, :, k % K]
-        total = total + sq(t) + 2.0 * np.real(u.conj() * t * c.mean())
-        signal[k] = sq(u[k] + t[k] * c).mean()
-        ici[k] = sq(t[k]) * (1.0 - sq(c).mean())
     interference = np.maximum(total - signal, 0.0)
-    return np.log2(1.0 + signal / (1.0 + interference)), signal, interference, ici
+    return np.log2(1.0 + signal / (1.0 + interference)), signal, interference
 
 
 @dataclass(frozen=True)
@@ -77,7 +52,7 @@ class Config:
     pool: int = 112
     zone: int = -1
     jitter: float = 0.0
-    block: int = 40
+    block: int = 160
     link_db: float = 131.0
     ul_floor: float = 0.001
     refresh: bool = True
@@ -85,8 +60,10 @@ class Config:
     het_cong: bool = True
     het_guard: bool = True
     het_sync: bool = True
-    switch_slot: int = -1        # If >= 0, rotate congested switch hops at slot == switch_slot
-    guard_switch_slot: int = -1  # If >= 0, rotate private strict URLLC guard TRPs at slot == guard_switch_slot
+    switch_slot: int = -1
+    guard_switch_slot: int = -1
+    ext_slack: float = 0.018
+    burst_load: bool = False  # If True, inject 20-slot burst windows with intensified link/interference pressure
 
 
 @dataclass(frozen=True)
@@ -107,25 +84,17 @@ class View:
     rsrp: np.ndarray
     cap: np.ndarray
     tx: int
-    datatx: np.ndarray
     delay: np.ndarray
-    drift: np.ndarray
-    phase_corr: np.ndarray
-    cal_version: int
-    data_up: bool
     rx: int
-    datarx: int
     guard_tight: float = 0.0
+    ext_slack: float = 0.018
     pre: object = None
 
 
 @dataclass
 class Truth:
     h: np.ndarray
-    f: np.ndarray
-    psi: np.ndarray
     bh: np.ndarray
-    extra: np.ndarray
     age: np.ndarray
     zone: np.ndarray
     ids: np.ndarray
@@ -134,7 +103,7 @@ class Truth:
     q_lat: np.ndarray
     q_add: np.ndarray
     guard_tight: np.ndarray
-    c_lat: np.ndarray
+    visible_by_trp: np.ndarray  # (L, N) bool for post-hoc visible vs invisible bystander audit ONLY
 
 
 def complex_white(rng, shape):
@@ -176,7 +145,6 @@ def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
                 pick = rng.choice(z_idx, size=2, replace=False)
                 guard_tight[pick[0]] = rng.uniform(0.82, 1.0)
                 v_scale[pick[0]] = rng.uniform(0.62, 0.75)
-                # Disjoint private URLLC site activated after guard_switch_slot!
                 guard_tight_sw[pick[1]] = rng.uniform(0.82, 1.0)
 
     if use_sync:
@@ -184,7 +152,7 @@ def draw_latent_traits(rng, cfg: Config, zone: np.ndarray):
         for z in range(4):
             z_idx = np.flatnonzero(zone == z)
             if len(z_idx) >= 2:
-                n_tcxo = 2 if z in (0, 2) else 1  # Exactly 2+1+2+1 = 6/16 = 37.5% TCXO TRPs
+                n_tcxo = 2 if z in (0, 2) else 1
                 tcxo_trps = rng.choice(z_idx, size=min(n_tcxo, len(z_idx)), replace=False)
                 osc_scale[tcxo_trps] = rng.uniform(2.2, 3.0, size=len(tcxo_trps))
 
@@ -255,23 +223,16 @@ def layouts(rng, cfg: Config):
 def traces(rng, fd, steer, beta, times):
     """Exact joint signed-J0 Gaussian channel draw via UNIQUE Cholesky factor (BLAS-thread-invariant!)."""
     cov = covariance(fd, times) + 1e-7 * np.eye(len(times), dtype=np.float64)[None, :, :]
-    chol = np.linalg.cholesky(cov)  # Mathematically unique lower-triangular root (positive diagonal!)
+    chol = np.linalg.cholesky(cov)
     x = complex_white(rng, (N, len(times), L * (M + 1)))
     g = (chol @ x).reshape(N, len(times), L, M + 1).transpose(1, 2, 0, 3)
     return (0.75 * g[..., :1] * steer + np.sqrt(1.0 - 0.75 ** 2) * g[..., 1:]) * np.sqrt(beta[None, ..., None])
 
 
-def rzf(h, err, on):
-    local_h = h[BS[:, None], OWN]
-    reg = on.reshape(L, K).sum(axis=1) + err[BS[:, None], OWN].sum(axis=1)
-    rhs = local_h.conj().transpose(0, 2, 1)
-    return normcols(np.linalg.solve(rhs @ local_h + np.maximum(reg, 0.01)[:, None, None] * np.eye(M), rhs)) / np.sqrt(
-        np.maximum(on.reshape(L, K).sum(axis=1), 1)
-    )[:, None, None]
-
-
 def block(seed: int, cfg: Config = Config(), latent_override=None):
-    """Generate a persistent block of `cfg.block` sequential 0.5 ms slots on one deployment layout."""
+    """Generate a persistent block of `cfg.block` sequential 0.5 ms slots on one deployment layout.
+    Draws identical RNG stream to V10.1 when `burst_load=False` so physical channels match bit-for-bit!
+    """
     rng = np.random.default_rng(seed)
     zone, ids, load, beta, obs, steer, fd, fdhat = layouts(rng, cfg)
     if latent_override is None:
@@ -308,22 +269,18 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
     wf, cf = weights(fdhat, np.r_[pilots, gap - 0.05], 1.0 / np.maximum(6.0 * strength, 1e-12))
     ef = np.maximum(0.0, obs * (1.0 - np.sum(wf * cf, axis=-1))) * vis
 
+    # Consume identical RNG draws as V10.1 so channels/delays remain 100% reproducible
     sigma_nom = np.choose(zone, [370.0, 95.0, 12.0, 130.0])
-    f = rng.normal(size=L) * (sigma_nom * osc_scale)
-    psi0 = rng.uniform(-np.pi, np.pi, L)
-    df = f[None, :] - f[:, None]
+    _f = rng.normal(size=L) * (sigma_nom * osc_scale)
+    _psi0 = rng.uniform(-np.pi, np.pi, L)
     base_delay = np.maximum.outer(np.choose(zone, [0.24, 0.14, 0.08, 0.21]), np.choose(zone, [0.24, 0.14, 0.08, 0.21]))
 
-    from power import directions
+    from power_v11 import directions
     reports = []
     for rr, row in enumerate(ix):
         feedback_rng = np.random.default_rng(np.random.SeedSequence([seed, 882, rr + 4 - int(cfg.lead * 2)]))
         past = row[-3]
-
-        def predict(indices, w=wgt):
-            return np.einsum("jlkm,lkj->lkm", h[indices] + noise[indices], w) * vis[..., None]
-
-        hp = predict(row[: len(pilots)], wf)
+        hp = np.einsum("jlkm,lkj->lkm", h[row[: len(pilots)]] + noise[row[: len(pilots)]], wf) * vis[..., None]
         ep = ef
         wp = []
         for b, k in enumerate(OWN):
@@ -343,6 +300,17 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
         adj = np.take_along_axis(cand, top, axis=1)
         reports.append((report, meas, adj))
 
+    # Optional bursty traffic schedule (independent RNG stream so baseline slots never shift)
+    burst_mask = np.zeros((cfg.block, L), dtype=bool)
+    if cfg.burst_load:
+        brng = np.random.default_rng(np.random.SeedSequence([seed, 9911]))
+        for b in range(L):
+            # Two non-overlapping 18-slot high-pressure bursts during steady [40, 160)
+            s1 = int(brng.integers(45, 85))
+            s2 = int(brng.integers(105, 138))
+            burst_mask[s1 : min(cfg.block, s1 + 18), b] = True
+            burst_mask[s2 : min(cfg.block, s2 + 18), b] = True
+
     out_steps = []
     for n, row in enumerate(ix[: cfg.block]):
         now = row[-1]
@@ -358,8 +326,8 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
         )
         tx = np.where(zone == 3, 24, 48)
         rx = np.choose(zone, [72, 72, 96, 48])
-        data_up = rng.random(L) < np.choose(zone, [0.55, 0.55, 0.96, 0.15])
-        data_tx = (rng.random((L, L)) < np.choose(zone, [0.55, 0.50, 0.96, 0.10])[:, None]) * DATA
+        _data_up = rng.random(L) < np.choose(zone, [0.55, 0.55, 0.96, 0.15])
+        _data_tx = rng.random((L, L)) < np.choose(zone, [0.55, 0.50, 0.96, 0.10])[:, None]
 
         ql_now = q_lat_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_lat
         qa_now = q_add_sw if (cfg.switch_slot >= 0 and n >= cfg.switch_slot) else q_add
@@ -367,14 +335,22 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
 
         delay = base_delay * rng.lognormal(0.0, 0.16, (L, L))
         bh = (base_delay * ql_now) * rng.lognormal(0.0, 0.28, (L, L)) + qa_now
-        extra = rng.exponential(0.035, (L, L)) * np.sqrt(ql_now) + 0.15 * qa_now
+        _extra = rng.exponential(0.035, (L, L)) * np.sqrt(ql_now) + 0.15 * qa_now
 
         age = rng.uniform(0.04, 0.55, (L, L)) + cfg.lead
-        psi = psi0 + 2.0 * np.pi * f * (n * 0.5) * 0.001
-        phase = psi[None, :] - psi[:, None]
-        cal_noise = rng.normal(0.0, 0.035, (L, L)) * c_lat
-        calibration = phase - 2.0 * np.pi * df * age * 0.001 + cal_noise
-        drift = np.exp(-0.5 * (2.0 * np.pi * np.hypot.outer(sigma_nom, sigma_nom) * (age + 0.25) * 0.001) ** 2)
+        _cal_noise = rng.normal(0.0, 0.035, (L, L)) * c_lat
+
+        # Apply burst-load interference pressure cleanly when enabled
+        h_now = h[now]
+        if cfg.burst_load and burst_mask[n].any():
+            # Temporarily deepen interference pressure on bursting TRPs' own UEs (2.5 dB shadowing fade)
+            scale_u = np.ones(N, dtype=np.float64)
+            for b in range(L):
+                if burst_mask[n, b]:
+                    scale_u[OWN[b]] = 0.78  # ~2.2 dB temporary link drop -> burst of weak-UE coordination demand
+            hhat = hhat * scale_u[None, :, None]
+            fresh = fresh * scale_u[None, :, None]
+            h_now = h_now * scale_u[None, :, None]
 
         views = []
         for b, k in enumerate(OWN):
@@ -383,10 +359,8 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
                     b=b, slot=n, lead=cfg.lead, on=on[k], h=hhat[b], var=err[b], visible=vis[b],
                     rho=rho[k], beta=obs[b] * vis[b], i_ext=report[k],
                     contributors=meas[k[:, None], adj[k]], nbr=adj[k], rsrp=qdb(obs.T[k[:, None], adj[k]]),
-                    cap=cap[b], tx=int(tx[b]), datatx=data_tx[b], delay=delay[b], drift=drift[b],
-                    phase_corr=calibration[:, b], cal_version=(n // 4) % 16, data_up=bool(data_up[b]),
-                    rx=int(rx[b]), datarx=int(2 * DATA * int(data_up[b])),
-                    guard_tight=float(gt_now[b]),
+                    cap=cap[b], tx=int(tx[b]), delay=delay[b], rx=int(rx[b]),
+                    guard_tight=float(gt_now[b]), ext_slack=float(cfg.ext_slack),
                 )
             )
         if cfg.refresh:
@@ -395,8 +369,9 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
                 for x in views
             ]
         truth = Truth(
-            h=h[now], f=f, psi=psi, bh=bh, extra=extra, age=age, zone=zone,
-            ids=ids, load=load, rho=rho, q_lat=ql_now, q_add=qa_now, guard_tight=gt_now, c_lat=c_lat,
+            h=h_now, bh=bh, age=age, zone=zone,
+            ids=ids, load=load, rho=rho, q_lat=ql_now, q_add=qa_now, guard_tight=gt_now,
+            visible_by_trp=vis.copy(),
         )
         out_steps.append((views, truth))
     return out_steps

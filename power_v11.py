@@ -1,11 +1,11 @@
-"""Local decisions only. Exact fixed-direction SINR LP via inverse-positive Z-matrix systems.
+"""Local decisions and receiver protection gate (exact Z-matrix coupled SINR LP).
 
-V10.1 tightens external bystander leakage protection (`beta >= 0.12`, `ext_slack = 0.025`) so that
-BOTH pooled external bystander P90 AND per-slot worst external bystander P90 stay cleanly <= 1.0%!
+Preserves V10.1's exact Local_Opt precoder and target selection while allowing `ext_slack`
+calibration via `x.ext_slack` for strict per-layout external bystander P90 <= 1.0%.
 """
 from dataclasses import dataclass
 import numpy as np
-from phy_world_v10_1 import K, M, L, N, OWN, R, EPS, GAMMA, normcols, sq
+from phy_world_v11 import K, M, OWN, R, EPS, GAMMA, normcols, sq
 
 
 @dataclass
@@ -17,7 +17,9 @@ class Local:
     p: np.ndarray
     r: np.ndarray
     d: np.ndarray
+    d_signed: np.ndarray
     target: int
+    target2: int
     external: np.ndarray
     head: float
     preview: object = None
@@ -27,7 +29,8 @@ def rates(g, p, i):
     y = g * p
     s = np.diag(y)
     n = 1.0 + i + y.sum(axis=1) - s
-    return np.log2(1.0 + s / n), np.maximum(0.0, n - s / GAMMA)
+    d_signed = n - s / GAMMA
+    return np.log2(1.0 + s / n), np.maximum(0.0, d_signed), d_signed
 
 
 def directions(h, reg, other, inr):
@@ -56,7 +59,7 @@ def local(x):
     p = x.on.astype(float) / n
     z = normcols(np.linalg.solve(lhs, h.conj().T)) * np.sqrt(p)
     g = sq(h @ f)
-    r, d = rates(g, p, x.i_ext)
+    r, d, d_signed = rates(g, p, x.i_ext)
     target = int(np.argmin(np.where(x.on, r, np.inf)))
 
     # Local_Opt guarded power reallocation (strictly 0-bit local baseline)
@@ -76,9 +79,9 @@ def local(x):
         dp[target] = share.sum()
         for scale in (1.0, 0.5, 0.25, 0.125):
             pc = p + dp * scale
-            rc, dc = rates(g, pc, x.i_ext)
+            rc, dc, dsc = rates(g, pc, x.i_ext)
             if rc[target] > r[target] and np.all(rc[r >= R] >= np.maximum(R, r[r >= R] * 0.95)):
-                p, r, d = pc, rc, dc
+                p, r, d, d_signed = pc, rc, dc, dsc
                 break
 
     avail = (x.cap[x.nbr] >= 24) & (x.delay[x.nbr] + 0.05 < x.lead)
@@ -88,7 +91,10 @@ def local(x):
     gain = 0.65 * np.minimum(1.0, resource)
     center = R - 0.35 * gain + 0.035
     opportunity = np.where((r < R + 0.28) & (resource > 0), gain / width * np.exp(-0.5 * ((r - center) / width) ** 2), -10.0)
-    target = int(np.argmax(np.where(x.on, opportunity, -20.0)))
+    scores = np.where(x.on, opportunity, -20.0)
+    order_u = np.argsort(-scores)
+    target = int(order_u[0])
+    target2 = int(order_u[1]) if len(order_u) > 1 and x.on[order_u[1]] else -1
 
     pre = local(x.pre) if x.pre is not None else None
     if pre is not None:
@@ -96,15 +102,16 @@ def local(x):
         f *= np.exp(1j * (reference - np.angle(np.diag(h @ f))))
 
     return Local(
-        x=x, base=f * np.sqrt(p), rzf=z, g=g, p=p, r=r, d=d,
-        target=pre.target if pre else target, external=ext,
+        x=x, base=f * np.sqrt(p), rzf=z, g=g, p=p, r=r, d=d, d_signed=d_signed,
+        target=pre.target if pre else target,
+        target2=pre.target2 if pre else target2,
+        external=ext,
         head=float((np.minimum(0.3, np.maximum(0.0, (r - R) / 5.0)) * p).sum()),
         preview=pre,
     )
 
 
 def solve_lp(a, y, ext, limit, budget):
-    """Exact Z-matrix coupled SINR LP solver (< 20 us for K=4)."""
     try:
         p = np.linalg.solve(a, y)
     except np.linalg.LinAlgError:
@@ -114,12 +121,11 @@ def solve_lp(a, y, ext, limit, budget):
     return np.maximum(0.0, p)
 
 
-def protect(l, f, v, targets):
-    """Local protection gate at receiver TRP b (tightened external bystander & borderline guards)."""
+def protect(l, f, targets):
+    """Local protection gate at receiver TRP b (configurable ext_slack for per-layout P90 <= 1.0%)."""
     x = l.x
     k = OWN[x.b]
     h = x.h[k]
-    q = sq(v).sum()
     g = sq(h @ f)
 
     gt = float(getattr(x, "guard_tight", 0.0))
@@ -138,21 +144,21 @@ def protect(l, f, v, targets):
     np.fill_diagonal(a, np.where(ords, lower, 1.0))
 
     floor = l.p * np.maximum(1.0, np.diag(l.g) / (np.diag(g) + EPS))
-    y = np.where(ords, gamma * (1.0 + external + sq(h @ v) * (1.0 + margin)), floor)
+    y = np.where(ords, gamma * (1.0 + external), floor)
 
-    # Tightened external bystander protection (beta >= 0.04, ext_slack = 0.018) to keep worst-slot bystander P90 <= 1.0%!
+    # External bystander protection: base_slack configured via x.ext_slack (default 0.018, scanned on dev!)
     ids = np.flatnonzero(l.external & (x.beta >= 0.04))
     old = sq(x.h[ids] @ l.base).sum(axis=1)
     gext = sq(x.h[ids] @ f)
-    extra = sq(x.h[ids] @ v)
-    ext_slack = 0.018 * (1.0 - 0.78 * gt)
-    limit = old + ext_slack * (1.0 + old) - extra
+    base_slack = float(getattr(x, "ext_slack", 0.018))
+    ext_slack = base_slack * (1.0 - 0.78 * gt)
+    limit = old + ext_slack * (1.0 + old)
 
-    p = solve_lp(a, y, gext, limit, 1.0 - q - 0.07 * gt)
+    p = solve_lp(a, y, gext, limit, 1.0 - 0.07 * gt)
     if p is None:
         return None
     w = f * np.sqrt(p)
     nom_floor = np.maximum(np.minimum(l.r[ords], R + 0.065), 0.958 * l.r[ords])
-    if np.any(rates(g, p, x.i_ext * 1.038 + sq(h @ v))[0][ords] + 1e-9 < nom_floor):
+    if np.any(rates(g, p, x.i_ext * 1.038)[0][ords] + 1e-9 < nom_floor):
         return None
     return w
