@@ -1,39 +1,43 @@
-# V11-WCL: Budget-Aware Federated Mixture-of-Experts for Distributed Multi-TRP Interference Coordination
+# V12-WCL Final: Budget-Aware Federated Mixture-of-Experts for Distributed Multi-TRP Interference Coordination
 
-Reproducible codebase, weight-free reproducible code, unseen confirmation data, figures, and read-only cryptographic audit for **BudgetPhysMoE (V11-WCL)**.
+Paper-ready final freeze of **BudgetPhysMoE (V12-WCL)** with exact forward-hook MAC verification (`0.0`-MAC discrepancy), 100% NumPy/PyTorch cascade action parity, strict out-of-range Regime I filtering, matched-unit (`24/25/26`) finite-horizon opportunity-cost tables, strictly unconfounded ablation families, and pure-NumPy read-only verification.
 
-## Quick Verification (Read-Only)
-
-Run the standalone integrity, archive, seed-disjointness, independent statistical recomputation, and unit-test auditor (never mutates any manifest):
+## Quick Verification (Read-Only, Zero PyTorch Required for Stats Audit)
 
 ```bash
-python verify_v11.py --check
+python verify_v12.py --check
 ```
+
+- Verifies SHA-256 of every tracked file against `SHA256.json` (plus all 6 sibling immutable archives when run inside the full development workspace).
+- Verifies strict disjointness of all dev seeds vs. unseen confirmation seeds (`900000..900031`, `920000..920015`).
+- Independently recomputes ALL statistical families from `results/confirm_raw_v12.npz` using pure NumPy/SciPy (`stats_v12.py`) to `< 1e-10`.
+- Automatically runs `unit_tests_v12.py` (including live `nn.Linear` forward-hook `0`-MAC parity & 100% NumPy==PyTorch cascade parity) when PyTorch is installed.
 
 ## File Structure
 
 ### Core Physics, Protocol, Budget & Model Modules
-- `phy_world_v11.py` — 4x4 wrap-around 16-TRP, 12-antenna, 3.5 GHz Multi-TRP physical world with exact Cholesky channel aging, 4 heterogeneity regions, hidden backhaul congestion / helper-guard heterogeneity, and two-shock dynamic schedules.
-- `spatial_v11.py`, `power_v11.py`, `exchange_v11.py` — Local precoding, coupled-SINR power protection LP (`ext_slack = 0.000`), exact 24-bit request codec, and unified 1-bit (`25/50` bit) / 2-bit (`26/52` bit) receipt billing.
-- `frontend_v11.py` — Actionable candidate selection, exact 8-bit `floor(se * 16)` threshold quantization (`codeword >= 24 <=> se >= 1.5`), closed-form Gaussian SINR-aging Z-score cues, and zero-MAC `group_cal` $\hat{\eta}_b$ estimator.
-- `adapter_budget_v11.py` — `OnlinePeerAdapterV4` (explicit `src_ids` indexing, per-elapsed-slot exponential forgetting toward prior mean, Dual-CB `(origin_slot, src, req_id)` pairing, `ack1` / `ack1_fix3` / `status2` / `quality2`), per-TRP token-bucket policer, and exact 6-step `LocalBellmanTable` DP.
-- `rules_v11.py` — Strong 1-bit/2-bit heuristic baselines (`Rule_Single`, `Rule_Adapt`, `Rule_TunedDual`, `Rule_Reserve2`).
-- `models_v11.py` — Physics-anchored LoTP `BudgetPhysMoE` (Local survival head, Single-CB expert, Fréchet-bounded 4-state Dual-CB expert, Two-Stage Binary Cascade Sparse Gate with zero-miss pruning), `Dense_Param`, `Dense_Compute`, `Logistic`, and `NeuralFedPer`.
-- `train_and_eval_v11.py` — Stabilized IPW-BCE federated training (`expert_weighted`, `fedavg`, `neural_fedper`, `local_private`, 8-bit quantization ledger) and unified Regime I / Regime II / Dynamic evaluation engine.
+- `phy_world_v11.py` — 4x4 wrap-around 16-TRP, 12-antenna, 3.5 GHz Multi-TRP physical world (Cholesky channel aging, 4 regions, hidden congestion/guard heterogeneity, two-shock dynamic schedules).
+- `spatial_v11.py`, `power_v11.py`, `exchange_v11.py` — Local precoding, coupled-SINR power protection LP (`ext_slack = 0.000`), exact 24-bit request codec, and unified 0/1/2-bit receipt billing.
+- `frontend_v11.py` — Actionable candidate selection, threshold-exact 8-bit `floor(se * 16)` quantization (`>= 24 <=> se >= 1.5`), physics-inspired margin features, and zero-MAC `group_cal` $\hat{\eta}_b$.
+- `adapter_budget_v11.py` — Order-invariant `OnlinePeerAdapterV4` (per-elapsed-slot prior-reverting forgetting, explicit `src_ids`), per-TRP token-bucket policer, and `LocalBellmanTable` (`unit=24/25/26`, Credit-Only, Single-Only, unified `discount=0.96`).
+- `rules_v11.py` — Strong 1-bit heuristic baselines (`Rule_Single`, `Rule_Adapt`, `Rule_TunedDual`, `Rule_Reserve2`) and 3-way bystander protection accounting.
+- `models_v11.py` — `BudgetPhysMoE` (cached 1st-neighbor reuse + exact `2x e_proj` MAC ledger + canonical `numpy_cascade_infer_one()`), `DenseCrossingNet`, and `LogisticCrossingModel`.
+- `train_and_eval_v11.py` — Stabilized IPW-BCE federated training (`expert_weighted`, `fedavg`, `head_ft`, `local_private`) and unified Regime I / Regime II / Dynamic evaluator.
+- `stats_v12.py` — Pure NumPy/SciPy paired nonparametric statistics (NaN-safe, bootstrap CI, random/exhaustive sign-flip permutation, Holm-Bonferroni).
 
-### Pipeline & Audit Scripts (Execution Order)
-1. `unit_tests_v11.py` — 5 core correctness & V10.1 `Local_Opt` parity unit tests.
-2. `step0_v10_1_modular_audit.py` — V10.1 modular attribution on `800000..800015`.
-3. `step1_protocol_and_baselines.py` — `ext_slack` scan, Rank-2 audit, `Rule_TunedDual` tuning, Regime I/II crossover, and receipt parity.
-4. `collect_dev_data_v11.py` — Collects `results/dev_causal_train_v11.npz` (`56,940` actionable samples, 4 disjoint folds `100000..100127`).
-5. `step2_final_gates_v11.py` — 4-fold LoTP training, 5-bin calibration gate, Bellman DP horizon lock (`H=6`), and B1/B2/B3 staged gates.
-6. `step3_distill_and_ablations.py` & `step3b_upgrade_sparse_gate.py` — Zero-MAC `group_cal` check, Two-Stage Cascade Sparse Gate distillation (`tau_coord=0.45, tau_dual=0.55`), all 4-fold ablation checkpoints, dynamic forgetting tuning, and CPU latency benchmark.
-7. `step4_confirm_unseen_v11.py` — One-shot frozen confirmation on 32 unseen primary layouts (`900000..900031`) and 16 unseen two-shock dynamic layouts (`920000..920015`).
-8. `figures_v11.py` — Generates publication-grade IEEE WCL PDF + PNG figures in `results/figures/`.
-9. `verify_v11.py` — Cryptographic SHA-256 verification across all 5 frozen archives + V11 + independent statistical recomputation.
+### Pipeline & Audit Scripts
+1. `unit_tests_v12.py` — 6 unit, hook-MAC (`0`-diff), NumPy==PyTorch parity, order-invariance & Bellman exactness tests.
+2. `step0_v10_1_modular_audit.py` — *(Optional historical diagnostic; requires external V10.1 sibling weights.)*
+3. `step1_protocol_and_baselines.py` — Dev protection lock (`ext_slack=0`), Rank-2 audit, `Rule_TunedDual` tuning, and Regime I/II crossover.
+4. `collect_dev_data_v11.py` — Dev actionable causal dataset collector (`100000..100127`).
+5. `step2_final_gates_v11.py`, `step3_distill_and_ablations.py`, `step3b_upgrade_sparse_gate.py` — 4-fold LoTP expert training, ablation checkpoints, and unified two-stage cascade gate distillation & latency benchmark.
+6. `step1_v12_dev_prep.py` — Dev-only fitting of `unit=24/25/26`, Credit-Only & Single-Only Bellman tables, dev-optimal FixedPrice tuning (`220000..220015`), full-interval `[0, 1.78)` 4-fold calibration, and P0-1 latency/parity audit.
+7. `step2_v12_confirm_final.py` — One-shot unseen confirmation on 32 primary + 16 dynamic layouts (`900000..900031`, `920000..920015`).
+8. `figures_v12.py` — Generates publication-grade PDF + PNG figures in `results/figures/`.
+9. `verify_v12.py` — Read-only SHA-256, seed-disjointness, pure-NumPy statistical recomputation, and unit-test auditor.
 
 ### Reports & Outputs
-- `FINAL_AUDIT_REPORT_V11.md` — Complete quantitative audit, ablation tables, protection decomposition, latency breakdown, and explicit limitations.
-- `results/confirmation_results_v11.json` & `results/confirm_raw_v11.npz` — Frozen unseen confirmation metrics and raw per-layout arrays.
+- `FINAL_AUDIT_REPORT_V12.md` — Complete quantitative audit, discriminator tables, controlled ablations, protection decomposition, and explicit boundaries.
+- `results/confirmation_results_v12.json` & `results/confirm_raw_v12.npz` — Frozen unseen confirmation results and raw per-layout arrays.
 - `results/figures/fig{1,2,3}_*.{pdf,png}` — Publication figures.
-- `SHA256.json` — Complete SHA-256 manifest of all V11 files.
+- `SHA256.json` — Complete SHA-256 manifest.

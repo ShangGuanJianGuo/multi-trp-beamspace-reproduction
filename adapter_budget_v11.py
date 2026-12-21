@@ -13,7 +13,7 @@ Fixes EVERY engineering & methodological flaw audited in V10.1:
 import heapq
 import numpy as np
 from phy_world_v11 import L, K, PROC
-from frontend_v11 import MODES, action_cost_bits
+from frontend_v11 import MODES, FIRST, SECOND, action_cost_bits
 
 
 class AsyncFeedbackBusV11:
@@ -99,7 +99,18 @@ class OnlinePeerAdapterV4:
 
         # Exact correlation buffer for Dual-CB action-level summaries: key=(origin_slot, src, req_id)
         self.pending_dual = {}
+        self.dual_req_pairs = {}
         self.dual_action_stats = np.zeros((L, 4), dtype=np.float64)  # (00, 10, 01, 11) per TRP
+
+    def register_dual_sent(self, t_slot: int, actions: np.ndarray, nbr_ids: np.ndarray, req_ids=None):
+        """Record canonical (dst_first, dst_second) candidate ordering for Dual-CB requests."""
+        for a in range(L):
+            act = int(actions[a])
+            if MODES[act] == 2:
+                rid = a if req_ids is None else int(req_ids[a])
+                d0 = int(nbr_ids[a, int(FIRST[act])])
+                d1 = int(nbr_ids[a, int(SECOND[act])])
+                self.dual_req_pairs[(int(t_slot), int(a), rid)] = (d0, d1)
 
     def _decay_pair(self, a: int, b: int, t_now: int):
         g = self.gamma_slot
@@ -151,13 +162,18 @@ class OnlinePeerAdapterV4:
 
             self.last_update_slot[a, b] = t_now
 
-            # Action-level Dual-CB correlation (never misclassify Dual's 2 packets as Single!)
+            # Action-level Dual-CB correlation (order-invariant by canonical dst pair & deduplicated by dst!)
             if req_mode == 2:
                 key = (origin_slot, a, req_id)
-                lst = self.pending_dual.setdefault(key, [])
-                lst.append((b, int(ok)))
-                if len(lst) == 2:
-                    o0, o1 = lst[0][1], lst[1][1]
+                rec = self.pending_dual.setdefault(key, {})
+                rec[int(b)] = int(ok)
+                if len(rec) == 2:
+                    pair_ord = self.dual_req_pairs.pop(key, None)
+                    if pair_ord is not None and pair_ord[0] in rec and pair_ord[1] in rec:
+                        d0, d1 = pair_ord
+                    else:
+                        d0, d1 = sorted(rec.keys())
+                    o0, o1 = rec[d0], rec[d1]
                     idx4 = (o0 << 1) | o1
                     self.dual_action_stats[a, idx4] += 1.0
                     del self.pending_dual[key]
@@ -284,51 +300,52 @@ class LocalBellmanTable:
     J(a) = q_hat_a(x) + V_H(min(C, c - b_a + B), h),   b_a <= c.
     Zero future-arrival leakage: estimated strictly from dev-set empirical (d1, d2) distributions per load bin `h`.
     """
-    def __init__(self, B: int, C: int = 104, unit: int = 25, horizon: int = 4, n_hbins: int = 4):
+    def __init__(self, B: int, C: int = 104, unit: int = 25, horizon: int = 4, n_hbins: int = 4, discount: float = 0.96):
         self.B = int(B)
         self.C = int(C)
         self.unit = int(unit)
         self.horizon = int(horizon)
         self.n_hbins = int(n_hbins)
+        self.discount = float(discount)
         self.V = np.zeros((self.n_hbins, self.C + 1), dtype=np.float64)
 
     def fit_from_samples(self, h_bins: np.ndarray, d1_arr: np.ndarray, d2_arr: np.ndarray,
-                         p_active_by_h: np.ndarray, discount: float = 0.96):
-        """Run exact backward DP over c in [0..C] for each local load bin h."""
+                         p_active_by_h: np.ndarray, discount: float = 0.96, single_only: bool = False):
+        """Run finite-horizon empirical backward DP over c in [0..C] for each local load bin h."""
+        self.discount = float(discount)
         V = np.zeros((self.n_hbins, self.C + 1), dtype=np.float64)
         c_grid = np.arange(self.C + 1, dtype=np.int32)
         nxt0 = np.minimum(self.C, c_grid + self.B)
         nxt1 = np.minimum(self.C, np.maximum(0, c_grid - self.unit) + self.B)
         nxt2 = np.minimum(self.C, np.maximum(0, c_grid - 2 * self.unit) + self.B)
 
-        # Subsample up to 4000 empirical draws per load bin for fast exact Monte-Carlo expectation
+        # Subsample up to 4000 empirical draws per load bin for fast empirical expectation
         rng = np.random.default_rng(12345)
         per_h = []
         for h in range(self.n_hbins):
-            ix = np.flatnonzero(h_bins == h)
+            ix = np.arange(len(d1_arr)) if self.n_hbins == 1 else np.flatnonzero(h_bins == h)
             if len(ix) < 50:
                 ix = np.arange(len(d1_arr))
             if len(ix) > 4000:
                 ix = rng.choice(ix, size=4000, replace=False)
-            per_h.append((d1_arr[ix].astype(np.float64), d2_arr[ix].astype(np.float64), float(p_active_by_h[h])))
+            p_h = float(np.mean(p_active_by_h)) if self.n_hbins == 1 else float(p_active_by_h[h])
+            per_h.append((d1_arr[ix].astype(np.float64), d2_arr[ix].astype(np.float64), p_h))
 
         for _ in range(self.horizon):
             V_new = np.zeros_like(V)
             for h in range(self.n_hbins):
                 d1, d2, p_act = per_h[h]
                 v_prev = V[h]
-                v0_next = discount * v_prev[nxt0]  # (C+1,)
-                v1_next = discount * v_prev[nxt1]
-                v2_next = discount * v_prev[nxt2]
+                v0_next = self.discount * v_prev[nxt0]  # (C+1,)
+                v1_next = self.discount * v_prev[nxt1]
+                v2_next = self.discount * v_prev[nxt2]
                 # For each c in 0..C, compute E[max_{a: b_a <= c} (delta_a + discount * V(T(c,a)))]
                 for c in range(self.C + 1):
-                    # When slot has no actionable request (prob 1 - p_act), forced a=0
                     val_idle = v0_next[c]
-                    # When slot has actionable request (prob p_act):
                     best = np.full(len(d1), v0_next[c], dtype=np.float64)
                     if c >= self.unit:
                         best = np.maximum(best, d1 + v1_next[c])
-                    if c >= 2 * self.unit:
+                    if (not single_only) and c >= 2 * self.unit:
                         best = np.maximum(best, d1 + d2 + v2_next[c])
                     V_new[h, c] = (1.0 - p_act) * val_idle + p_act * float(best.mean())
             V = V_new
@@ -339,23 +356,24 @@ class LocalBellmanTable:
         m = int(MODES[act])
         cost = 0 if m == 0 else (self.unit if m == 1 else 2 * self.unit)
         c_next = min(self.C, max(0, int(c) - cost) + self.B)
-        return float(self.V[int(h), c_next])
+        h_idx = 0 if self.n_hbins == 1 else int(h)
+        return float(self.V[h_idx, c_next])
 
     def marginal_costs(self, c: int, h: int):
-        """Return finite (opp_cost_1st_pkt, opp_cost_2nd_pkt) in crossing-probability units (mask handles affordability!)."""
+        """Return finite discounted (opp_cost_1st_pkt, opp_cost_2nd_pkt) matching backward recursion exactly."""
         v0 = self.next_value(c, 0, h)
         v1 = self.next_value(c, 1, h) if c >= self.unit else v0
         v2 = self.next_value(c, 4, h) if c >= 2 * self.unit else v1
-        return max(0.0, v0 - v1), max(0.0, v1 - v2)
+        return max(0.0, self.discount * (v0 - v1)), max(0.0, self.discount * (v1 - v2))
 
     def to_dict(self):
         return {
             "B": self.B, "C": self.C, "unit": self.unit, "horizon": self.horizon,
-            "n_hbins": self.n_hbins, "V": self.V.tolist(),
+            "n_hbins": self.n_hbins, "discount": self.discount, "V": self.V.tolist(),
         }
 
     @classmethod
     def from_dict(cls, d: dict):
-        obj = cls(d["B"], d["C"], d["unit"], d["horizon"], d["n_hbins"])
+        obj = cls(d["B"], d["C"], d["unit"], d["horizon"], d["n_hbins"], discount=d.get("discount", 0.96))
         obj.V = np.asarray(d["V"], dtype=np.float64)
         return obj

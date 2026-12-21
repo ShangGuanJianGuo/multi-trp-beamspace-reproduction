@@ -110,6 +110,8 @@ def new_metrics_acc():
         "n_local": 0, "n_single": 0, "n_dual": 0,
         "byst_slot_worst_all": [],
         "byst_slot_worst_vis": [],
+        "byst_slot_worst_constr": [],
+        "byst_slot_worst_vis_unconstr": [],
         "byst_slot_worst_invis": [],
         "byst_ue_all": [],
         "donor_ue_all": [],
@@ -193,9 +195,12 @@ def record_slot_v11(ls, res, se_loc, truth, actions, rcpt_bits: int, slot_idx: i
         donor_m = np.zeros(N, dtype=bool)
         req_m = np.zeros(N, dtype=bool)
         vis_by_any_donor = np.zeros(N, dtype=bool)
+        constr_by_any_donor = np.zeros(N, dtype=bool)
         for d in donors:
             donor_m[OWN[d]] = True
             vis_by_any_donor |= truth.visible_by_trp[d]
+            l_d = ls[d]
+            constr_by_any_donor |= (l_d.external & (l_d.x.beta >= 0.04))
         for s in requesters:
             req_m[OWN[s]] = True
         byst_m = ord_mask & (~donor_m) & (~req_m)
@@ -208,16 +213,24 @@ def record_slot_v11(ls, res, se_loc, truth, actions, rcpt_bits: int, slot_idx: i
             acc["byst_ue_all"].append(bvals)
             acc["byst_slot_worst_all"].append(float(bvals.max()))
             vis_m = byst_m & vis_by_any_donor
+            constr_m = byst_m & constr_by_any_donor
+            vis_unc_m = vis_m & (~constr_m)
             invis_m = byst_m & (~vis_by_any_donor)
             acc["byst_slot_worst_vis"].append(float(rel_drop[vis_m].max()) if vis_m.any() else 0.0)
+            acc["byst_slot_worst_constr"].append(float(rel_drop[constr_m].max()) if constr_m.any() else 0.0)
+            acc["byst_slot_worst_vis_unconstr"].append(float(rel_drop[vis_unc_m].max()) if vis_unc_m.any() else 0.0)
             acc["byst_slot_worst_invis"].append(float(rel_drop[invis_m].max()) if invis_m.any() else 0.0)
         else:
             acc["byst_slot_worst_all"].append(0.0)
             acc["byst_slot_worst_vis"].append(0.0)
+            acc["byst_slot_worst_constr"].append(0.0)
+            acc["byst_slot_worst_vis_unconstr"].append(0.0)
             acc["byst_slot_worst_invis"].append(0.0)
     else:
         acc["byst_slot_worst_all"].append(0.0)
         acc["byst_slot_worst_vis"].append(0.0)
+        acc["byst_slot_worst_constr"].append(0.0)
+        acc["byst_slot_worst_vis_unconstr"].append(0.0)
         acc["byst_slot_worst_invis"].append(0.0)
 
 
@@ -229,6 +242,8 @@ def finalize_metrics_v11(acc: dict) -> dict:
     tot_bits = float(acc["billed_bits_trp"].sum())
     byst_all = np.asarray(acc["byst_slot_worst_all"], dtype=np.float64)
     byst_vis = np.asarray(acc["byst_slot_worst_vis"], dtype=np.float64)
+    byst_con = np.asarray(acc["byst_slot_worst_constr"], dtype=np.float64)
+    byst_vun = np.asarray(acc["byst_slot_worst_vis_unconstr"], dtype=np.float64)
     byst_inv = np.asarray(acc["byst_slot_worst_invis"], dtype=np.float64)
     byst_ue = np.concatenate(acc["byst_ue_all"]) if acc["byst_ue_all"] else np.zeros(1)
     donor_ue = np.concatenate(acc["donor_ue_all"]) if acc["donor_ue_all"] else np.zeros(1)
@@ -258,6 +273,8 @@ def finalize_metrics_v11(acc: dict) -> dict:
         "n_dual": int(acc["n_dual"]),
         "byst_slot_p90_pct": 100.0 * float(np.percentile(byst_all, 90)),
         "byst_slot_vis_p90_pct": 100.0 * float(np.percentile(byst_vis, 90)),
+        "byst_slot_constr_p90_pct": 100.0 * float(np.percentile(byst_con, 90)),
+        "byst_slot_vis_unconstr_p90_pct": 100.0 * float(np.percentile(byst_vun, 90)),
         "byst_slot_invis_p90_pct": 100.0 * float(np.percentile(byst_inv, 90)),
         "byst_pool_p90_pct": 100.0 * float(np.percentile(byst_ue, 90)),
         "donor_pool_p90_pct": 100.0 * float(np.percentile(donor_ue, 90)),
@@ -316,6 +333,7 @@ def run_rule_v11(
             use_quality_scale=(rcpt_mode == "quality2"),
         )
         budget.charge(actions)
+        adapter.register_dual_sent(t_idx, actions, nbr_ids)
         fov = np.full(L, f_override, dtype=np.float32) if f_override > 0.0 else None
         sent = build_cb_frames(ls, actions, mk, f_overrides=fov)
         res = execute_cb(ls, truth, manual=sent, act_cache=slot_cache)

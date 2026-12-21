@@ -465,43 +465,125 @@ class BudgetPhysMoE(nn.Module):
         mac_gate_d = count_linear_macs(self.gate.d_fc1) + count_linear_macs(self.gate.d_head)
         mac_enc = count_linear_macs(self.encoder)
         mac_s_one = count_linear_macs(self.exp_single)
-        mac_d_one = count_linear_macs(self.exp_dual)
+        # DualCBMarginalExpert invokes e_proj TWICE per pair (for e_i and e_j)!
+        mac_d_one = count_linear_macs(self.exp_dual) + count_linear_macs(self.exp_dual.e_proj)
+        mac_priv = count_linear_macs(self.priv_head) if self.priv_head is not None else 0
 
         if force_full:
-            q_all, _, _, _ = self.forward_full(gx_aug, e_aug, pair_cues, mask)
-            q_np = q_all.cpu().numpy()
             mk_np = mask.cpu().numpy()
-            for b in range(B):
-                if not mk_np[b, 1:].any():
-                    continue
-                if self.stage_mode == "B1":
-                    cand = [0]
-                    if rule_s1[b] > 0 and mk_np[b, rule_s1[b]]:
-                        cand.append(int(rule_s1[b]))
-                    if rule_d12[b] >= 4 and mk_np[b, rule_d12[b]]:
-                        cand.append(int(rule_d12[b]))
-                    macs_vec[b] = mac_enc + (2 if len(cand) == 3 else 1) * mac_s_one + (mac_d_one if len(cand) == 3 else 0)
-                    tiers[b] = 2 if len(cand) == 3 else 1
+            act_rows = np.flatnonzero(mk_np[:, 1:].any(axis=1))
+            if len(act_rows) == 0:
+                return actions, q_chosen, tiers, macs_vec
+
+            if self.stage_mode == "B1":
+                act_t = torch.tensor(act_rows, dtype=torch.long, device=gx_aug.device)
+                z0_s, lq0_s = self.encoder(gx_aug[act_t], e_aug[act_t], mask[act_t])
+                ph_s = self.priv_head(z0_s) if self.priv_head is not None else None
+                lq0_eff = (lq0_s + ph_s[:, 0]) if ph_s is not None else lq0_s
+                q0_np = torch.sigmoid(lq0_eff).cpu().numpy()
+
+                e_idx_1 = torch.tensor([max(0, int(rule_s1[b]) - 1) for b in act_rows], dtype=torch.long, device=gx_aug.device)
+                e_sel = e_aug[act_t, e_idx_1].unsqueeze(1)
+                qS_1, lqS_1, lok_1, qSok_1 = self.exp_single.forward_edges(z0_s, lq0_s, e_sel)
+                if ph_s is not None:
+                    a_s_t = torch.tensor([max(1, int(rule_s1[b])) for b in act_rows], dtype=torch.long, device=gx_aug.device)
+                    qS_eff = torch.sigmoid(lqS_1[:, 0] + ph_s[torch.arange(len(act_rows), device=gx_aug.device), a_s_t])
+                    qS_np = qS_eff.cpu().numpy()
                 else:
-                    cand = np.flatnonzero(mk_np[b]).tolist()
-                    n_s = int(mk_np[b, 1:4].sum())
-                    n_d = int(mk_np[b, 4:7].sum())
-                    macs_vec[b] = mac_enc + n_s * mac_s_one + n_d * mac_d_one
-                    tiers[b] = 2 if n_d > 0 else 1
-                best_a, best_v = 0, float(q_np[b, 0])
+                    qS_np = qS_1[:, 0].cpu().numpy()
+
+                row_to_pos = {b: i for i, b in enumerate(act_rows)}
+                need_d_rows = []
+                for i, b in enumerate(act_rows):
+                    tiers[b] = 1
+                    macs_vec[b] = mac_enc + mac_priv + mac_s_one
+                    a_s = int(rule_s1[b])
+                    v0 = float(q0_np[i])
+                    v1 = float(qS_np[i]) - float(cost_1[b]) if (a_s > 0 and mk_np[b, a_s]) else -1e9
+                    if v1 > v0:
+                        actions[b] = a_s
+                        q_chosen[b] = float(qS_np[i])
+                    else:
+                        actions[b] = 0
+                        q_chosen[b] = v0
+                    if rule_d12[b] >= 4 and mk_np[b, rule_d12[b]]:
+                        need_d_rows.append(b)
+
+                if len(need_d_rows) > 0:
+                    pos_d = [row_to_pos[b] for b in need_d_rows]
+                    pos_t = torch.tensor(pos_d, dtype=torch.long, device=gx_aug.device)
+                    d_rows_t = torch.tensor(need_d_rows, dtype=torch.long, device=gx_aug.device)
+                    p_sel_idx = [int(rule_d12[b]) - 4 for b in need_d_rows]
+                    i0_list = [int(PAIR[p, 0]) for p in p_sel_idx]
+                    i1_list = [int(PAIR[p, 1]) for p in p_sel_idx]
+                    s1_list = [max(0, int(rule_s1[b]) - 1) for b in need_d_rows]
+                    i0_cached = [i0 == s1 for i0, s1 in zip(i0_list, s1_list)]
+                    sec_list = [i1 if c0 else i0 for i0, i1, c0 in zip(i0_list, i1_list, i0_cached)]
+
+                    i0_t = torch.tensor(i0_list, dtype=torch.long, device=gx_aug.device)
+                    i1_t = torch.tensor(i1_list, dtype=torch.long, device=gx_aug.device)
+                    sec_t = torch.tensor(sec_list, dtype=torch.long, device=gx_aug.device)
+                    p_t = torch.tensor(p_sel_idx, dtype=torch.long, device=gx_aug.device)
+                    c0_t = torch.tensor(i0_cached, dtype=torch.bool, device=gx_aug.device).unsqueeze(1)
+
+                    # Reuse cached 1st-neighbor SingleCBExpert output; evaluate ONLY the 2nd neighbor!
+                    e_sec = e_aug[d_rows_t, sec_t].unsqueeze(1)
+                    _, lqS_sec, lok_sec, qSok_sec = self.exp_single.forward_edges(z0_s[pos_t], lq0_s[pos_t], e_sec)
+                    lqS_c = lqS_1[pos_t]
+                    lok_c = lok_1[pos_t]
+                    qSok_c = qSok_1[pos_t]
+                    lqSi_d = torch.where(c0_t, lqS_c, lqS_sec)
+                    lqSj_d = torch.where(c0_t, lqS_sec, lqS_c)
+                    loki_d = torch.where(c0_t, lok_c, lok_sec)
+                    lokj_d = torch.where(c0_t, lok_sec, lok_c)
+                    qSi_ok_d = torch.where(c0_t, qSok_c, qSok_sec)
+                    qSj_ok_d = torch.where(c0_t, qSok_sec, qSok_c)
+
+                    e_i_d = e_aug[d_rows_t, i0_t].unsqueeze(1)
+                    e_j_d = e_aug[d_rows_t, i1_t].unsqueeze(1)
+                    pc_d = pair_cues[d_rows_t, p_t].unsqueeze(1)
+                    qD_1, lqD_1, _ = self.exp_dual.forward_pairs(
+                        z0_s[pos_t], lq0_s[pos_t], e_i_d, e_j_d, pc_d,
+                        lqSi_d, lqSj_d, loki_d, lokj_d, qSi_ok_d, qSj_ok_d,
+                    )
+                    if ph_s is not None:
+                        a_d_t = torch.tensor([int(rule_d12[b]) for b in need_d_rows], dtype=torch.long, device=gx_aug.device)
+                        qD_np = torch.sigmoid(lqD_1[:, 0] + ph_s[pos_t, a_d_t]).cpu().numpy()
+                    else:
+                        qD_np = qD_1[:, 0].cpu().numpy()
+                    for k_d, b in enumerate(need_d_rows):
+                        tiers[b] = 2
+                        macs_vec[b] += mac_s_one + mac_d_one
+                        i_pos = pos_d[k_d]
+                        v_best = float(q0_np[i_pos]) if actions[b] == 0 else (float(qS_np[i_pos]) - float(cost_1[b]))
+                        v_dual = float(qD_np[k_d]) - float(cost_1[b] + cost_2[b])
+                        if v_dual > v_best:
+                            actions[b] = int(rule_d12[b])
+                            q_chosen[b] = float(qD_np[k_d])
+                return actions, q_chosen, tiers, macs_vec
+
+            # Full B2 mode (evaluates all 3 Single + 3 Dual candidates on actionable rows)
+            act_t = torch.tensor(act_rows, dtype=torch.long, device=gx_aug.device)
+            q_all, _, _, _ = self.forward_full(gx_aug[act_t], e_aug[act_t], pair_cues[act_t], mask[act_t])
+            q_np = q_all.cpu().numpy()
+            for i, b in enumerate(act_rows):
+                cand = np.flatnonzero(mk_np[b]).tolist()
+                macs_vec[b] = mac_enc + mac_priv + 3 * mac_s_one + 3 * mac_d_one
+                tiers[b] = 2 if mk_np[b, 4:7].any() else 1
+                best_a, best_v = 0, float(q_np[i, 0])
                 for a in cand:
                     if a == 0:
-                        val = float(q_np[b, 0])
+                        val = float(q_np[i, 0])
                     elif a <= 3:
-                        bonus = b2_phys_bonus if (self.stage_mode == "B2" and a == int(rule_s1[b])) else 0.0
-                        val = float(q_np[b, a]) + bonus - float(cost_1[b])
+                        bonus = b2_phys_bonus if a == int(rule_s1[b]) else 0.0
+                        val = float(q_np[i, a]) + bonus - float(cost_1[b])
                     else:
-                        bonus = b2_phys_bonus if (self.stage_mode == "B2" and a == int(rule_d12[b])) else 0.0
-                        val = float(q_np[b, a]) + bonus - float(cost_1[b] + cost_2[b])
+                        bonus = b2_phys_bonus if a == int(rule_d12[b]) else 0.0
+                        val = float(q_np[i, a]) + bonus - float(cost_1[b] + cost_2[b])
                     if val > best_v:
                         best_v, best_a = val, a
                 actions[b] = best_a
-                q_chosen[b] = q_np[b, best_a]
+                q_chosen[b] = q_np[i, best_a]
             return actions, q_chosen, tiers, macs_vec
 
         # TRUE TWO-STAGE CASCADE SPARSE EXECUTION:
@@ -576,13 +658,33 @@ class BudgetPhysMoE(nn.Module):
                 pos_t = torch.tensor(pos_d, dtype=torch.long, device=gx_aug.device)
                 d_rows_t = torch.tensor(need_d_rows, dtype=torch.long, device=gx_aug.device)
                 p_sel_idx = [int(rule_d12[b]) - 4 for b in need_d_rows]
-                i0_t = torch.tensor([PAIR[p, 0] for p in p_sel_idx], dtype=torch.long, device=gx_aug.device)
-                i1_t = torch.tensor([PAIR[p, 1] for p in p_sel_idx], dtype=torch.long, device=gx_aug.device)
+                i0_list = [int(PAIR[p, 0]) for p in p_sel_idx]
+                i1_list = [int(PAIR[p, 1]) for p in p_sel_idx]
+                s1_list = [max(0, int(rule_s1[b]) - 1) for b in need_d_rows]
+                i0_cached = [i0 == s1 for i0, s1 in zip(i0_list, s1_list)]
+                sec_list = [i1 if c0 else i0 for i0, i1, c0 in zip(i0_list, i1_list, i0_cached)]
+
+                i0_t = torch.tensor(i0_list, dtype=torch.long, device=gx_aug.device)
+                i1_t = torch.tensor(i1_list, dtype=torch.long, device=gx_aug.device)
+                sec_t = torch.tensor(sec_list, dtype=torch.long, device=gx_aug.device)
                 p_t = torch.tensor(p_sel_idx, dtype=torch.long, device=gx_aug.device)
+                c0_t = torch.tensor(i0_cached, dtype=torch.bool, device=gx_aug.device).unsqueeze(1)
+
+                # Cache & reuse already-evaluated 1st neighbor; run SingleCBExpert ONLY ONCE on 2nd neighbor!
+                e_sec = e_aug[d_rows_t, sec_t].unsqueeze(1)
+                _, lqS_sec, lok_sec, qSok_sec = self.exp_single.forward_edges(z0_s[pos_t], lq0_s[pos_t], e_sec)
+                lqS_c = lqS_1[pos_t]
+                lok_c = lok_1[pos_t]
+                qSok_c = qSok_1[pos_t]
+                lqSi_d = torch.where(c0_t, lqS_c, lqS_sec)
+                lqSj_d = torch.where(c0_t, lqS_sec, lqS_c)
+                loki_d = torch.where(c0_t, lok_c, lok_sec)
+                lokj_d = torch.where(c0_t, lok_sec, lok_c)
+                qSi_ok_d = torch.where(c0_t, qSok_c, qSok_sec)
+                qSj_ok_d = torch.where(c0_t, qSok_sec, qSok_c)
+
                 e_i_d = e_aug[d_rows_t, i0_t].unsqueeze(1)
                 e_j_d = e_aug[d_rows_t, i1_t].unsqueeze(1)
-                _, lqSi_d, loki_d, qSi_ok_d = self.exp_single.forward_edges(z0_s[pos_t], lq0_s[pos_t], e_i_d)
-                _, lqSj_d, lokj_d, qSj_ok_d = self.exp_single.forward_edges(z0_s[pos_t], lq0_s[pos_t], e_j_d)
                 pc_d = pair_cues[d_rows_t, p_t].unsqueeze(1)
                 qD_1, _, _ = self.exp_dual.forward_pairs(
                     z0_s[pos_t], lq0_s[pos_t], e_i_d, e_j_d, pc_d,
@@ -754,3 +856,106 @@ def make_compute_matched_dense(target_macs: float) -> DenseCrossingNet:
                 best_diff = target_macs - macs
                 best = (h1, h2)
     return DenseCrossingNet(h1=best[0], h2=best[1])
+
+
+def _np_silu(x):
+    return x / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
+
+
+def _np_sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
+
+
+def extract_numpy_weights(moe: BudgetPhysMoE) -> dict:
+    """Extract float32 NumPy weight dictionary for canonical Two-Stage Cascade inference."""
+    return {k: v.detach().cpu().numpy().astype(np.float32) for k, v in moe.state_dict().items()}
+
+
+def numpy_cascade_infer_one(
+    sd: dict, gx1: np.ndarray, ea1: np.ndarray, pc1: np.ndarray, gf1: np.ndarray,
+    mk1: np.ndarray, rs1: int, rd12: int, c1: float, c2: float,
+    tau_c: float, tau_d: float, cred_n: float, dual_struct: str = "four_state",
+):
+    """Canonical single-TRP Two-Stage Cascade Sparse MoE inference in pure NumPy (matches PyTorch exactly)."""
+    if not mk1[1:].any():
+        return 0, 0
+    # Stage 1: Cheap pre-encoder binary early-exit gate (520 MACs)
+    h = _np_silu(gf1 @ sd["gate.c_fc1.weight"].T + sd["gate.c_fc1.bias"])
+    h = _np_silu(h @ sd["gate.c_fc2.weight"].T + sd["gate.c_fc2.bias"])
+    p_c = float(_np_sigmoid((h @ sd["gate.c_head.weight"].T + sd["gate.c_head.bias"])[0]))
+    if p_c < tau_c:
+        return 0, 0
+
+    # Shared state encoder
+    ef_m = mk1[1:4].astype(np.float32)
+    denom = max(1.0, float(ef_m.sum()))
+    esub = np.stack([ea1[:, 8], ea1[:, 14], ea1[:, 19]], axis=-1)
+    emean = (esub * ef_m[:, None]).sum(axis=0) / denom
+    emax = (esub - (1.0 - ef_m[:, None]) * 10.0).max(axis=0)
+    enc_in = np.concatenate([gx1, emean, emax])
+    z0 = _np_silu(_np_silu(enc_in @ sd["encoder.fc1.weight"].T + sd["encoder.fc1.bias"]) @ sd["encoder.fc2.weight"].T + sd["encoder.fc2.bias"])
+    lq0 = float(sd["encoder.z0_scale"] * gx1[14] + (z0 @ sd["encoder.q0_head.weight"].T + sd["encoder.q0_head.bias"])[0])
+    q0 = float(_np_sigmoid(lq0))
+
+    def _single_edge(idx_e: int):
+        ei = ea1[idx_e]
+        s_in = np.concatenate([z0, ei, np.array([lq0], dtype=np.float32)])
+        sh = _np_silu(_np_silu(s_in @ sd["exp_single.fc1.weight"].T + sd["exp_single.fc1.bias"]) @ sd["exp_single.fc2.weight"].T + sd["exp_single.fc2.bias"])
+        so = sh @ sd["exp_single.head.weight"].T + sd["exp_single.head.bias"]
+        pa = float(np.clip(ei[8], 0.02, 0.98))
+        lpe = float(np.log(pa / (1.0 - pa)) + so[1])
+        pe = float(_np_sigmoid(lpe))
+        ish = float(np.sqrt(max(0.0, ei[1]) + 1e-4))
+        sp = float(np.log1p(np.exp(np.clip(so[0] + 0.5, -20.0, 20.0))))
+        qok = float(_np_sigmoid(lq0 + ish * sp))
+        qs = float(np.clip((1.0 - pe) * q0 + pe * qok, 1e-5, 1.0 - 1e-5))
+        return qs, float(np.log(qs / (1.0 - qs))), lpe, qok
+
+    i_s = max(0, int(rs1) - 1)
+    qS, lqS, lpS, qSok = _single_edge(i_s)
+    act = int(rs1) if (rs1 > 0 and mk1[rs1] and (qS - c1 > q0)) else 0
+    best_v = (qS - c1) if act > 0 else q0
+
+    # Stage 2: Exact zero-miss upper bound + post-Single binary dual gate (156 MACs)
+    if rd12 >= 4 and mk1[rd12] and (1.0 - max(qS, q0 + c1)) > c2 + 1e-6:
+        p_idx = int(rd12) - 4
+        i0 = int(PAIR[p_idx, 0])
+        i1 = int(PAIR[p_idx, 1])
+        sec_e = i1 if i0 == i_s else i0
+        e2 = ea1[sec_e]
+        pc = pc1[p_idx]
+        df1 = np.array([q0, qS, max(0.0, 1.0 - qS), qS - q0, e2[8], e2[13], pc[0], pc[2], pc[8], pc[9], c2, cred_n], dtype=np.float32)
+        dhg = _np_silu(df1 @ sd["gate.d_fc1.weight"].T + sd["gate.d_fc1.bias"])
+        p_d = float(_np_sigmoid((dhg @ sd["gate.d_head.weight"].T + sd["gate.d_head.bias"])[0]))
+        if p_d >= tau_d:
+            qSi, lqSi, lpi, qSi_ok = (qS, lqS, lpS, qSok) if i0 == i_s else _single_edge(i0)
+            qSj, lqSj, lpj, qSj_ok = (qS, lqS, lpS, qSok) if i1 == i_s else _single_edge(i1)
+            hi = _np_silu(ea1[i0] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
+            hj = _np_silu(ea1[i1] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
+            d_in = np.concatenate([z0, hi + hj, np.abs(hi - hj), pc, np.array([lq0, lqSi, lqSj], dtype=np.float32)])
+            dh = _np_silu(_np_silu(d_in @ sd["exp_dual.fc1.weight"].T + sd["exp_dual.fc1.bias"]) @ sd["exp_dual.fc2.weight"].T + sd["exp_dual.fc2.bias"])
+            do = dh @ sd["exp_dual.head.weight"].T + sd["exp_dual.head.bias"]
+            lqSi_ok = float(np.log(np.clip(qSi_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSi_ok, 1e-5, 1.0 - 1e-5))))
+            lqSj_ok = float(np.log(np.clip(qSj_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSj_ok, 1e-5, 1.0 - 1e-5))))
+            if dual_struct == "four_state":
+                stl = np.array([0.0, lpi + do[0], lpj + do[1], lpi + lpj + do[2]], dtype=np.float64)
+                stl -= stl.max(); stp = np.exp(stl); stp /= stp.sum()
+                q10 = float(_np_sigmoid(lqSi_ok + 0.5 * np.tanh(do[3])))
+                q01 = float(_np_sigmoid(lqSj_ok + 0.5 * np.tanh(do[4])))
+                q11 = float(_np_sigmoid(max(lqSi_ok, lqSj_ok) + np.log1p(np.exp(np.clip(do[5] + 0.2, -20.0, 20.0)))))
+                qD = float(stp[0] * q0 + stp[1] * q10 + stp[2] * q01 + stp[3] * q11)
+            elif dual_struct == "indep_prod":
+                pi, pj = float(_np_sigmoid(lpi)), float(_np_sigmoid(lpj))
+                q10 = float(_np_sigmoid(lqSi_ok + 0.5 * np.tanh(do[0])))
+                q01 = float(_np_sigmoid(lqSj_ok + 0.5 * np.tanh(do[1])))
+                q11 = float(_np_sigmoid(max(lqSi_ok, lqSj_ok) + np.log1p(np.exp(np.clip(do[2] + 0.2, -20.0, 20.0)))))
+                qD = float((1.0 - pi) * (1.0 - pj) * q0 + pi * (1.0 - pj) * q10 + (1.0 - pi) * pj * q01 + pi * pj * q11)
+            else:
+                pi, pj = float(_np_sigmoid(lpi)), float(_np_sigmoid(lpj))
+                psec = pj if lqSi >= lqSj else pi
+                qD = float(_np_sigmoid(max(lqSi, lqSj) + psec * do[0]))
+            qD = float(np.clip(qD, 1e-5, 1.0 - 1e-5))
+            if qD - (c1 + c2) > best_v:
+                act = int(rd12)
+            return act, 2
+    return act, 1

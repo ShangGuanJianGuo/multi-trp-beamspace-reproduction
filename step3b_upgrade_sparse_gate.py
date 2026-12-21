@@ -30,6 +30,7 @@ from models_v11 import (
     BudgetPhysMoE, DenseCrossingNet, GroupEtaCalibrator,
     build_edge_and_pair_features_np, build_gate_features_np, build_post_single_dual_gate_feat,
     count_params, count_linear_macs, make_compute_matched_dense,
+    extract_numpy_weights, numpy_cascade_infer_one,
 )
 from train_and_eval_v11 import (
     prepare_fold_features, train_federated_sparse_gate_v11, train_federated_model_v11,
@@ -73,90 +74,10 @@ def _worker(args):
     return out
 
 
-def _np_silu(x):
-    return x / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _np_sigmoid(x):
-    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _numpy_cascade_infer_one(sd, gx1, ea1, pc1, gf1, mk1, rs1, rd12, c1, c2, tau_c, tau_d, cred_n):
-    if not mk1[1:].any():
-        return 0, 0
-    # Stage 1 coord gate (520 MACs)
-    h = _np_silu(gf1 @ sd["gate.c_fc1.weight"].T + sd["gate.c_fc1.bias"])
-    h = _np_silu(h @ sd["gate.c_fc2.weight"].T + sd["gate.c_fc2.bias"])
-    p_c = float(_np_sigmoid((h @ sd["gate.c_head.weight"].T + sd["gate.c_head.bias"])[0]))
-    if p_c < tau_c:
-        return 0, 0
-
-    # Shared encoder
-    ef_m = mk1[1:4].astype(np.float32)
-    denom = max(1.0, float(ef_m.sum()))
-    esub = np.stack([ea1[:, 8], ea1[:, 14], ea1[:, 19]], axis=-1)
-    emean = (esub * ef_m[:, None]).sum(axis=0) / denom
-    emax = (esub - (1.0 - ef_m[:, None]) * 10.0).max(axis=0)
-    enc_in = np.concatenate([gx1, emean, emax])
-    z0 = _np_silu(_np_silu(enc_in @ sd["encoder.fc1.weight"].T + sd["encoder.fc1.bias"]) @ sd["encoder.fc2.weight"].T + sd["encoder.fc2.bias"])
-    lq0 = float(sd["encoder.z0_scale"] * gx1[14] + (z0 @ sd["encoder.q0_head.weight"].T + sd["encoder.q0_head.bias"])[0])
-    q0 = float(_np_sigmoid(lq0))
-
-    def _single_edge(idx_e):
-        ei = ea1[idx_e]
-        s_in = np.concatenate([z0, ei, np.array([lq0], dtype=np.float32)])
-        sh = _np_silu(_np_silu(s_in @ sd["exp_single.fc1.weight"].T + sd["exp_single.fc1.bias"]) @ sd["exp_single.fc2.weight"].T + sd["exp_single.fc2.bias"])
-        so = sh @ sd["exp_single.head.weight"].T + sd["exp_single.head.bias"]
-        pa = float(np.clip(ei[8], 0.02, 0.98))
-        lpe = float(np.log(pa / (1.0 - pa)) + so[1])
-        pe = float(_np_sigmoid(lpe))
-        ish = float(np.sqrt(max(0.0, ei[1]) + 1e-4))
-        sp = float(np.log1p(np.exp(np.clip(so[0] + 0.5, -20.0, 20.0))))
-        qok = float(_np_sigmoid(lq0 + ish * sp))
-        qs = float(np.clip((1.0 - pe) * q0 + pe * qok, 1e-5, 1.0 - 1e-5))
-        return qs, float(np.log(qs / (1.0 - qs))), lpe, qok
-
-    i_s = max(0, int(rs1) - 1)
-    qS, lqS, lpS, qSok = _single_edge(i_s)
-    act = int(rs1) if (rs1 > 0 and mk1[rs1] and (qS - c1 > q0)) else 0
-    best_v = (qS - c1) if act > 0 else q0
-
-    # Stage 2: Exact zero-miss upper bound + post-Single binary dual gate (156 MACs)
-    if rd12 >= 4 and mk1[rd12] and (1.0 - max(qS, q0 + c1)) > c2 + 1e-6:
-        p_idx = int(rd12) - 4
-        i0 = 0 if p_idx < 2 else 1
-        i1 = 1 if p_idx == 0 else 2
-        sec_e = i1 if i0 == i_s else i0
-        e2 = ea1[sec_e]; pc = pc1[p_idx]
-        df1 = np.array([q0, qS, max(0.0, 1.0 - qS), qS - q0, e2[8], e2[13], pc[0], pc[2], pc[8], pc[9], c2, cred_n], dtype=np.float32)
-        dhg = _np_silu(df1 @ sd["gate.d_fc1.weight"].T + sd["gate.d_fc1.bias"])
-        p_d = float(_np_sigmoid((dhg @ sd["gate.d_head.weight"].T + sd["gate.d_head.bias"])[0]))
-        if p_d >= tau_d:
-            qSi, lqSi, lpi, qSi_ok = (qS, lqS, lpS, qSok) if i0 == i_s else _single_edge(i0)
-            qSj, lqSj, lpj, qSj_ok = (qS, lqS, lpS, qSok) if i1 == i_s else _single_edge(i1)
-            hi = _np_silu(ea1[i0] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
-            hj = _np_silu(ea1[i1] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
-            d_in = np.concatenate([z0, hi + hj, np.abs(hi - hj), pc, np.array([lq0, lqSi, lqSj], dtype=np.float32)])
-            dh = _np_silu(_np_silu(d_in @ sd["exp_dual.fc1.weight"].T + sd["exp_dual.fc1.bias"]) @ sd["exp_dual.fc2.weight"].T + sd["exp_dual.fc2.bias"])
-            do = dh @ sd["exp_dual.head.weight"].T + sd["exp_dual.head.bias"]
-            lqSi_ok = float(np.log(np.clip(qSi_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSi_ok, 1e-5, 1.0 - 1e-5))))
-            lqSj_ok = float(np.log(np.clip(qSj_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSj_ok, 1e-5, 1.0 - 1e-5))))
-            stl = np.array([0.0, lpi + do[0], lpj + do[1], lpi + lpj + do[2]], dtype=np.float64)
-            stl -= stl.max(); stp = np.exp(stl); stp /= stp.sum()
-            q10 = float(_np_sigmoid(lqSi_ok + 0.5 * np.tanh(do[3])))
-            q01 = float(_np_sigmoid(lqSj_ok + 0.5 * np.tanh(do[4])))
-            q11 = float(_np_sigmoid(max(lqSi_ok, lqSj_ok) + np.log1p(np.exp(np.clip(do[5] + 0.2, -20.0, 20.0)))))
-            qD = float(stp[0] * q0 + stp[1] * q10 + stp[2] * q01 + stp[3] * q11)
-            if qD - (c1 + c2) > best_v:
-                act = int(rd12)
-            return act, 2
-    return act, 1
-
-
 def main():
     t0 = time.time()
     res_dir = ROOT_V11 / "results"
-    ckpt_dir = res_dir / "checkpoints_v11_frozen"
+    ckpt_dir = res_dir / "checkpoints_v12_frozen"
     man_p = res_dir / "step3_ablations_and_frozen_manifest.json"
     manifest = json.loads(man_p.read_text(encoding="utf-8"))
     fc = manifest["frozen_config"]
@@ -175,6 +96,7 @@ def main():
     fold_moe, fold_etas, fold_bt, fold_tr = [], [], [], []
     gate_ledgers = []
     for f in range(4):
+        torch.manual_seed(FOLD_SEEDS[f])
         m = BudgetPhysMoE(dual_struct=dual_struct, stage_mode=stage_mode)
         old_sd = torch.load(ckpt_dir / f"fold{f}_moe_full.pt", map_location="cpu", weights_only=True)
         # Keep non-gate weights 100% identical!
@@ -264,7 +186,7 @@ def main():
     torch.set_num_threads(1)
     steps0 = precompute_steps_v11(block(220000, Config(block=80, hetero_latent=True, ext_slack=ext_slack)))
     ad0 = OnlinePeerAdapterV4(rcpt_mode="ack1")
-    sd_np = {k: v.detach().cpu().numpy().astype(np.float32) for k, v in fold_moe[0].state_dict().items()}
+    sd_np = extract_numpy_weights(fold_moe[0])
     bt14 = fold_bt[0]["B14_C104"]
     t_feat, t_np, t_pack, t_rx, t_e2e_tx = [], [], [], [], []
     for t_idx in range(20, 75):
@@ -286,7 +208,7 @@ def main():
             df_us = (time.perf_counter() - ts) * 1e6
 
             ts = time.perf_counter()
-            act_np, _ = _numpy_cascade_infer_one(sd_np, gxa1[0], ea1[0], pc1[0], gf1[0], mk1[0], rs1[0], rd12[0], c1v, c2v, tc_b, td_b, 0.58)
+            act_np, _ = numpy_cascade_infer_one(sd_np, gxa1[0], ea1[0], pc1[0], gf1[0], mk1[0], int(rs1[0]), int(rd12[0]), c1v, c2v, tc_b, td_b, 60.0 / 104.0, dual_struct=dual_struct)
             dn_us = (time.perf_counter() - ts) * 1e6
 
             ts = time.perf_counter()

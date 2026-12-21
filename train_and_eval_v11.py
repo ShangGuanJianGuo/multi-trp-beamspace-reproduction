@@ -464,6 +464,7 @@ def train_federated_sparse_gate_v11(
     Stage 2 (`dual_net`) : binary post-Single Dual gate on rows where exact bound `1 - qS1 > c2` holds, pos_weight=4.5!
     """
     rng = np.random.default_rng(seed + 555)
+    torch.manual_seed(seed + 777)
     n_f = len(fold_idx_arr)
     mk_f = data["mask"][fold_idx_arr]
     rs1 = data["rule_s1"][fold_idx_arr]
@@ -599,7 +600,10 @@ def audit_calibration_5bins(model_or_list, data: dict, val_idx: np.ndarray,
     p_sel = q_hat[np.arange(len(val_idx)), act]
     brier = float(np.mean((p_sel - y) ** 2))
     out = {"brier": brier, "overall_bias": float(np.mean(p_sel - y)), "bins": {}}
-    for lbl, lo, hi in [("deep", -1.0, 1.15), ("below", 1.15, 1.35), ("weak", 1.35, 1.50), ("at_risk", 1.50, 1.78), ("whole", 1.35, 1.78)]:
+    for lbl, lo, hi in [
+        ("deep", -1.0, 1.15), ("below", 1.15, 1.35), ("weak", 1.35, 1.50),
+        ("at_risk", 1.50, 1.78), ("marginal_135_178", 1.35, 1.78), ("whole_actionable", -1.0, 1.78),
+    ]:
         m_all = (r >= lo) & (r < hi)
         m_loc = m_all & (act == 0)
         m_s = m_all & (act >= 1) & (act <= 3)
@@ -615,7 +619,9 @@ def audit_calibration_5bins(model_or_list, data: dict, val_idx: np.ndarray,
 
 
 def fit_bellman_tables_from_fold(data: dict, fold_idx_arr: np.ndarray, q_oof: np.ndarray,
-                                 refills=(8, 14, 20, 26), caps=(52, 104, 208), unit: int = 25, horizon: int = 4):
+                                 refills=(8, 14, 20, 26), caps=(52, 104, 208), unit: int = 25,
+                                 horizon: int = 4, single_only: bool = False, credit_only: bool = False,
+                                 discount: float = 0.96):
     ar = np.arange(len(fold_idx_arr))
     rs1 = data["rule_s1"][fold_idx_arr]
     rd12 = data["rule_d12"][fold_idx_arr]
@@ -624,14 +630,15 @@ def fit_bellman_tables_from_fold(data: dict, fold_idx_arr: np.ndarray, q_oof: np
     qS = np.where(rs1 > 0, q_oof[ar, np.maximum(0, rs1)], q0)
     qD = np.where(rd12 >= 4, q_oof[ar, np.maximum(0, rd12)], qS)
     d1 = np.maximum(0.0, qS - q0)
-    d2 = np.maximum(0.0, qD - qS)
+    d2 = np.zeros_like(d1) if single_only else np.maximum(0.0, qD - qS)
     p_act = data["p_active_by_h"]
+    n_hb = 1 if credit_only else 4
 
     tables = {}
     for B in refills:
         for C in caps:
-            bt = LocalBellmanTable(B=B, C=C, unit=unit, horizon=horizon, n_hbins=4)
-            bt.fit_from_samples(h_b, d1, d2, p_act, discount=0.96)
+            bt = LocalBellmanTable(B=B, C=C, unit=unit, horizon=horizon, n_hbins=n_hb, discount=discount)
+            bt.fit_from_samples(h_b, d1, d2, p_act, discount=discount, single_only=single_only)
             tables[f"B{B}_C{C}"] = bt
     return tables
 
@@ -641,6 +648,7 @@ def run_neural_v11(
     model_or_list, eta_est: dict, pre_steps, *,
     stage_mode: str = "B1",
     lam_ctrl: float = 0.002,
+    lam_ctrl_2: float = None,
     bellman: LocalBellmanTable = None,
     bellman_scale: float = 1.0,
     rcpt_mode: str = "ack1",
@@ -652,6 +660,7 @@ def run_neural_v11(
     sparse_gate: bool = False,
     tau_coord: float = 0.22,
     tau_dual: float = 0.28,
+    single_only: bool = False,
     f_override: float = -1.0,
     b2_phys_bonus: float = 0.0,
     steady_start: int = 40,
@@ -693,6 +702,8 @@ def run_neural_v11(
         actionable = mk[:, 1:].any(axis=1)
         budget.update_load(actionable)
         eff_mk = budget.can_afford_mask(mk)
+        if single_only:
+            eff_mk[:, 4:7] = False
         pstats = adapter.query(nbr_ids, t_now=t_idx)
 
         if rcpt_mode == "quality2":
@@ -718,8 +729,9 @@ def run_neural_v11(
                 if eff_mk[a, da]:
                     rule_d12[a] = da
 
+        lam2 = lam_ctrl if lam_ctrl_2 is None else float(lam_ctrl_2)
         cost_1 = np.full(L, unit * lam_ctrl, dtype=np.float32)
-        cost_2 = np.full(L, unit * lam_ctrl, dtype=np.float32)
+        cost_2 = np.full(L, unit * lam2, dtype=np.float32)
         cred_n = np.ones(L, dtype=np.float32)
         if budget.enabled:
             cred_n = (budget.credit.astype(np.float32) / max(1.0, float(budget.C)))
@@ -727,7 +739,7 @@ def run_neural_v11(
                 for a in range(L):
                     c1, c2 = bellman.marginal_costs(int(budget.credit[a]), int(h_bins[a]))
                     cost_1[a] = float(bellman_scale * max(0.0, c1) + unit * lam_ctrl)
-                    cost_2[a] = float(bellman_scale * max(0.0, c2) + unit * lam_ctrl)
+                    cost_2[a] = float(bellman_scale * max(0.0, c2) + unit * lam2)
 
         xt = torch.tensor(gx_aug, dtype=torch.float32)
         et = torch.tensor(e_aug, dtype=torch.float32)
@@ -747,6 +759,21 @@ def run_neural_v11(
                 xt, et, pt, torch.tensor(gf, dtype=torch.float32), mt,
                 rule_s1, rule_d12, cost_1, cost_2, force_full=True, b2_phys_bonus=b2_phys_bonus,
             )
+        elif is_list and isinstance(model_or_list[0], BudgetPhysMoE):
+            actions = np.zeros(L, dtype=np.int64)
+            tiers = np.zeros(L, dtype=np.int64)
+            macs_v = np.zeros(L, dtype=np.float64)
+            gf_zero = torch.zeros((1, 24), dtype=torch.float32)
+            for a in range(L):
+                if not eff_mk[a, 1:].any():
+                    continue
+                model_or_list[a].stage_mode = stage_mode
+                aa, _, tt, mm = model_or_list[a].infer_sparse_batch(
+                    xt[a:a+1], et[a:a+1], pt[a:a+1], gf_zero, mt[a:a+1],
+                    rule_s1[a:a+1], rule_d12[a:a+1], cost_1[a:a+1], cost_2[a:a+1],
+                    force_full=True, b2_phys_bonus=b2_phys_bonus,
+                )
+                actions[a] = int(aa[0]); tiers[a] = int(tt[0]); macs_v[a] = float(mm[0])
         else:
             q_np = np.zeros((L, N_ACT), dtype=np.float32)
             macs_v = np.zeros(L, dtype=np.float64)
@@ -807,6 +834,7 @@ def run_neural_v11(
                     tier_counts[ti] += int(np.sum(tiers[f_rows] == ti))
 
         budget.charge(actions)
+        adapter.register_dual_sent(t_idx, actions, nbr_ids)
         fov = np.full(L, f_override, dtype=np.float32) if f_override > 0.0 else None
         sent = build_cb_frames(ls, actions, mk, f_overrides=fov)
         res = execute_cb(ls, truth, manual=sent, act_cache=slot_cache)

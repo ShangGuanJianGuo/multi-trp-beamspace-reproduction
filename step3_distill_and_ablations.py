@@ -39,6 +39,7 @@ from models_v11 import (
     BudgetPhysMoE, DenseCrossingNet, LogisticCrossingModel, GroupEtaCalibrator, EtaPredictorNet,
     build_edge_and_pair_features_np, build_gate_features_np,
     count_params, count_linear_macs, make_param_matched_dense, make_compute_matched_dense,
+    extract_numpy_weights, numpy_cascade_infer_one,
 )
 from train_and_eval_v11 import (
     fit_eta_estimator, prepare_fold_features, train_federated_model_v11,
@@ -195,116 +196,27 @@ def analyze_two_shock_dynamics(res_dict: dict, sw1: int = 90, sw2: int = 140):
     }
 
 
-def _np_silu(x):
-    return x / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _np_sigmoid(x):
-    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _extract_numpy_weights(moe: BudgetPhysMoE):
-    sd = {k: v.detach().cpu().numpy().astype(np.float32) for k, v in moe.state_dict().items()}
-    return sd
-
-
-def _numpy_sparse_infer_single_trp(sd, gx1, ea1, pc1, gf1, mk1, rs1, rd12, c1, c2, tau_c, tau_d, dual_struct="four_state"):
-    """Pure single-thread NumPy single-TRP sparse MoE forward pass (zero PyTorch overhead!)."""
-    if not mk1[1:].any():
-        return 0, 0
-    # 1. Cheap Gate
-    h = _np_silu(gf1 @ sd["gate.fc1.weight"].T + sd["gate.fc1.bias"])
-    h = _np_silu(h @ sd["gate.fc2.weight"].T + sd["gate.fc2.bias"])
-    gl = h @ sd["gate.head.weight"].T + sd["gate.head.bias"]
-    gl = gl - gl.max()
-    gp = np.exp(gl); gp = gp / gp.sum()
-    if (1.0 - gp[0]) < tau_c:
-        return 0, 0
-
-    # 2. Shared Encoder
-    ef_m = mk1[1:4].astype(np.float32)
-    denom = max(1.0, float(ef_m.sum()))
-    esub = np.stack([ea1[:, 8], ea1[:, 14], ea1[:, 19]], axis=-1)
-    emean = (esub * ef_m[:, None]).sum(axis=0) / denom
-    emax = (esub - (1.0 - ef_m[:, None]) * 10.0).max(axis=0)
-    enc_in = np.concatenate([gx1, emean, emax])
-    z0 = _np_silu(_np_silu(enc_in @ sd["encoder.fc1.weight"].T + sd["encoder.fc1.bias"]) @ sd["encoder.fc2.weight"].T + sd["encoder.fc2.bias"])
-    lq0 = float(sd["encoder.z0_scale"] * gx1[14] + (z0 @ sd["encoder.q0_head.weight"].T + sd["encoder.q0_head.bias"])[0])
-    q0 = float(_np_sigmoid(lq0))
-
-    # 3. Single-CB Expert (1 edge in B1!)
-    def _single_edge(idx_e):
-        ei = ea1[idx_e]
-        s_in = np.concatenate([z0, ei, np.array([lq0], dtype=np.float32)])
-        sh = _np_silu(_np_silu(s_in @ sd["exp_single.fc1.weight"].T + sd["exp_single.fc1.bias"]) @ sd["exp_single.fc2.weight"].T + sd["exp_single.fc2.bias"])
-        so = sh @ sd["exp_single.head.weight"].T + sd["exp_single.head.bias"]
-        pa = float(np.clip(ei[8], 0.02, 0.98))
-        lpe = float(np.log(pa / (1.0 - pa)) + so[1])
-        pe = float(_np_sigmoid(lpe))
-        ish = float(np.sqrt(max(0.0, ei[1]) + 1e-4))
-        sp = float(np.log1p(np.exp(np.clip(so[0] + 0.5, -20.0, 20.0))))
-        qok = float(_np_sigmoid(lq0 + ish * sp))
-        qs = float(np.clip((1.0 - pe) * q0 + pe * qok, 1e-5, 1.0 - 1e-5))
-        return qs, float(np.log(qs / (1.0 - qs))), lpe, qok
-
-    i_s = max(0, int(rs1) - 1)
-    qS, lqS, lpS, qSok = _single_edge(i_s)
-    act = int(rs1) if (rs1 > 0 and mk1[rs1] and (qS - c1 > q0)) else 0
-    best_v = (qS - c1) if act > 0 else q0
-
-    # 4. Conditional Dual-CB Expert
-    if rd12 >= 4 and mk1[rd12] and gp[2] >= tau_d:
-        p_idx = int(rd12) - 4
-        i0, i1 = int(pair_i0 := (0 if p_idx < 2 else 1)), int(pair_i1 := (1 if p_idx == 0 else 2))
-        qSi, lqSi, lpi, qSi_ok = (qS, lqS, lpS, qSok) if i0 == i_s else _single_edge(i0)
-        qSj, lqSj, lpj, qSj_ok = (qS, lqS, lpS, qSok) if i1 == i_s else _single_edge(i1)
-        hi = _np_silu(ea1[i0] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
-        hj = _np_silu(ea1[i1] @ sd["exp_dual.e_proj.weight"].T + sd["exp_dual.e_proj.bias"])
-        d_in = np.concatenate([z0, hi + hj, np.abs(hi - hj), pc1[p_idx], np.array([lq0, lqSi, lqSj], dtype=np.float32)])
-        dh = _np_silu(_np_silu(d_in @ sd["exp_dual.fc1.weight"].T + sd["exp_dual.fc1.bias"]) @ sd["exp_dual.fc2.weight"].T + sd["exp_dual.fc2.bias"])
-        do = dh @ sd["exp_dual.head.weight"].T + sd["exp_dual.head.bias"]
-        lqSi_ok = float(np.log(np.clip(qSi_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSi_ok, 1e-5, 1.0 - 1e-5))))
-        lqSj_ok = float(np.log(np.clip(qSj_ok, 1e-5, 1.0 - 1e-5) / (1.0 - np.clip(qSj_ok, 1e-5, 1.0 - 1e-5))))
-        anc = max(lqSi_ok, lqSj_ok)
-        if dual_struct == "four_state":
-            stl = np.array([0.0, lpi + do[0], lpj + do[1], lpi + lpj + do[2]], dtype=np.float64)
-            stl -= stl.max(); stp = np.exp(stl); stp /= stp.sum()
-            q10 = float(_np_sigmoid(lqSi_ok + 0.5 * np.tanh(do[3])))
-            q01 = float(_np_sigmoid(lqSj_ok + 0.5 * np.tanh(do[4])))
-            q11 = float(_np_sigmoid(anc + np.log1p(np.exp(np.clip(do[5] + 0.2, -20.0, 20.0)))))
-            qD = float(stp[0] * q0 + stp[1] * q10 + stp[2] * q01 + stp[3] * q11)
-        else:
-            pi, pj = float(_np_sigmoid(lpi)), float(_np_sigmoid(lpj))
-            psec = pj if lqSi >= lqSj else pi
-            qD = float(_np_sigmoid(max(lqSi, lqSj) + psec * do[0]))
-        if qD - (c1 + c2) > best_v:
-            act = int(rd12)
-        return act, 2
-    return act, 1
-
-
 def run_end_to_end_latency_benchmark(moe: BudgetPhysMoE, dense_p: DenseCrossingNet, dense_c: DenseCrossingNet,
                                      eta_est: dict, bellman: LocalBellmanTable, ext_slack: float,
                                      tau_c: float, tau_d: float):
-    """True sample-wise end-to-end latency benchmark with EXPLICIT `src_ids` fix (zero additive P95 cheating!)."""
+    """True sample-wise end-to-end latency benchmark with EXPLICIT `src_ids` and exact NumPy==PyTorch action parity."""
     torch.set_num_threads(1)
     steps = precompute_steps_v11(block(220000, Config(block=80, hetero_latent=True, ext_slack=ext_slack)))
     adapter = OnlinePeerAdapterV4(rcpt_mode="ack1")
-    sd_np = _extract_numpy_weights(moe)
+    sd_np = extract_numpy_weights(moe)
     ds = moe.dual_struct
     moe.eval(); dense_p.eval(); dense_c.eval()
 
-    t_feat, t_moe_pt, t_moe_np, t_dp_pt, t_dc_pt, t_pack, t_rx_act = [], [], [], [], [], [], []
-    t_joint_np_ms, t_joint_pt_ms, t_joint_with_bh_ms = [], [], []
+    t_feat, t_moe_pt, t_moe_np, t_dp_pt, t_dc_pt, t_pack, t_rx_tx = [], [], [], [], [], [], []
+    t_sender_np, t_joint_np_ms, t_joint_pt_ms, t_joint_with_bh_ms = [], [], [], []
+    n_parity_checked, n_parity_match = 0, 0
 
     for t_idx in range(20, 75):
         ls, truth, _ = steps[t_idx]
-        # Warm adapter on synthetic arrivals
         gx_all, ex_all, mk_all, nbr_all, raw_all = extract_features_v11(ls)
         for a in range(L):
             if not mk_all[a, 1:].any():
                 continue
-            # 1. Single-TRP Feature extraction + explicit src_ids=[a] adapter query!
             t0 = time.perf_counter()
             gx1, ex1, mk1, nb1, rw1 = extract_features_v11([ls[a]])
             ps1 = adapter.query(nb1, t_now=t_idx, src_ids=np.array([a], dtype=np.int32))
@@ -317,22 +229,26 @@ def run_end_to_end_latency_benchmark(moe: BudgetPhysMoE, dense_p: DenseCrossingN
             rs1 = np.array([(1 + a0) if (a0 >= 0 and mk1[0, 1 + a0]) else 0], dtype=np.int64)
             rd12 = np.array([pair_to_action(a0, a1) if (a0 >= 0 and a1 >= 0 and mk1[0, pair_to_action(a0, a1)]) else 0], dtype=np.int64)
             c1_v, c2_v = bellman.marginal_costs(60, 2)
-            gf1 = build_gate_features_np(gxa1, ea1, pc1, mk1, rs1, rd12, np.array([c1_v], np.float32), np.array([c2_v], np.float32), np.array([0.58], np.float32))
-            dt_feat = (time.perf_counter() - t0) * 1e6  # us
+            cred_n = 60.0 / 104.0
+            gf1 = build_gate_features_np(gxa1, ea1, pc1, mk1, rs1, rd12, np.array([c1_v], np.float32), np.array([c2_v], np.float32), np.array([cred_n], np.float32))
+            dt_feat = (time.perf_counter() - t0) * 1e6
 
-            # 2a. Sparse MoE pure NumPy
             t0 = time.perf_counter()
-            act_np, _ = _numpy_sparse_infer_single_trp(sd_np, gxa1[0], ea1[0], pc1[0], gf1[0], mk1[0], rs1[0], rd12[0], c1_v, c2_v, tau_c, tau_d, dual_struct=ds)
+            act_np, tier_np = numpy_cascade_infer_one(
+                sd_np, gxa1[0], ea1[0], pc1[0], gf1[0], mk1[0],
+                int(rs1[0]), int(rd12[0]), c1_v, c2_v, tau_c, tau_d, cred_n, dual_struct=ds,
+            )
             dt_np = (time.perf_counter() - t0) * 1e6
 
-            # 2b. Sparse MoE PyTorch
             xt = torch.from_numpy(gxa1); et = torch.from_numpy(ea1); pt = torch.from_numpy(pc1); gft = torch.from_numpy(gf1); mt = torch.from_numpy(mk1)
             t0 = time.perf_counter()
             with torch.no_grad():
-                moe.infer_sparse_batch(xt, et, pt, gft, mt, rs1, rd12, np.array([c1_v], np.float32), np.array([c2_v], np.float32), tau_coord=tau_c, tau_dual=tau_d, force_full=False)
+                act_pt, _, tier_pt, _ = moe.infer_sparse_batch(xt, et, pt, gft, mt, rs1, rd12, np.array([c1_v], np.float32), np.array([c2_v], np.float32), tau_coord=tau_c, tau_dual=tau_d, force_full=False)
             dt_pt = (time.perf_counter() - t0) * 1e6
+            n_parity_checked += 1
+            if int(act_np) == int(act_pt[0]) and int(tier_np) == int(tier_pt[0]):
+                n_parity_match += 1
 
-            # 2c. Dense ParamMatched & ComputeMatched PyTorch
             t0 = time.perf_counter()
             with torch.no_grad():
                 dense_p.forward_full(xt, et, pt, mt)
@@ -343,46 +259,50 @@ def run_end_to_end_latency_benchmark(moe: BudgetPhysMoE, dense_p: DenseCrossingN
                 dense_c.forward_full(xt, et, pt, mt)
             dt_dc = (time.perf_counter() - t0) * 1e6
 
-            # 3. Packet packing
             t0 = time.perf_counter()
             pkts = build_cb_frames([ls[a]], np.array([act_np]), mk1)
             dt_pack = (time.perf_counter() - t0) * 1e6
 
-            # 4. Receiver act_cb (spatial projection + coupled SINR LP) on destination helper(s)
-            dt_rx = 0.0
-            bh_ms = 0.0
             if len(pkts) > 0:
                 t0 = time.perf_counter()
+                bh_ms = 0.0
                 for p in pkts:
                     act_cb(ls[p.dst], [p])
                     bh_ms = max(bh_ms, float(truth.bh[p.src, p.dst]))
                 dt_rx = (time.perf_counter() - t0) * 1e6
+                t_rx_tx.append(dt_rx)
+                t_joint_np_ms.append((dt_feat + dt_np + dt_pack + dt_rx) / 1000.0)
+                t_joint_pt_ms.append((dt_feat + dt_pt + dt_pack + dt_rx) / 1000.0)
+                t_joint_with_bh_ms.append((dt_feat + dt_np + dt_pack + dt_rx) / 1000.0 + bh_ms)
 
             t_feat.append(dt_feat); t_moe_np.append(dt_np); t_moe_pt.append(dt_pt)
-            t_dp_pt.append(dt_dp); t_dc_pt.append(dt_dc); t_pack.append(dt_pack); t_rx_act.append(dt_rx)
-            t_joint_np_ms.append((dt_feat + dt_np + dt_pack + dt_rx) / 1000.0)
-            t_joint_pt_ms.append((dt_feat + dt_pt + dt_pack + dt_rx) / 1000.0)
-            if len(pkts) > 0:
-                t_joint_with_bh_ms.append((dt_feat + dt_np + dt_pack + dt_rx) / 1000.0 + bh_ms)
+            t_dp_pt.append(dt_dp); t_dc_pt.append(dt_dc); t_pack.append(dt_pack)
+            t_sender_np.append(dt_feat + dt_np + dt_pack)
+
+    assert n_parity_match == n_parity_checked, f"NumPy vs PyTorch cascade parity mismatch: {n_parity_match}/{n_parity_checked}"
 
     def _stats(arr):
         a = np.asarray(arr, dtype=np.float64)
+        if len(a) == 0:
+            return {"p50": 0.0, "p90": 0.0, "p95": 0.0, "mean": 0.0}
         return {"p50": float(np.percentile(a, 50)), "p90": float(np.percentile(a, 90)), "p95": float(np.percentile(a, 95)), "mean": float(a.mean())}
 
     return {
         "n_samples": len(t_feat),
-        "n_tx_samples": len(t_joint_with_bh_ms),
+        "n_tx_samples": len(t_rx_tx),
+        "numpy_pytorch_parity": f"{n_parity_match}/{n_parity_checked}",
         "feature_us": _stats(t_feat),
         "moe_sparse_numpy_us": _stats(t_moe_np),
         "moe_sparse_pytorch_us": _stats(t_moe_pt),
         "dense_param_pytorch_us": _stats(t_dp_pt),
         "dense_compute_pytorch_us": _stats(t_dc_pt),
         "pack_us": _stats(t_pack),
-        "rx_spatial_lp_us": _stats(t_rx_act),
-        "joint_compute_numpy_ms": _stats(t_joint_np_ms),
-        "joint_compute_pytorch_ms": _stats(t_joint_pt_ms),
-        "joint_e2e_incl_backhaul_ms": _stats(t_joint_with_bh_ms),
-        "pct_e2e_under_0_5ms": 100.0 * float(np.mean(np.asarray(t_joint_with_bh_ms) < 0.5)) if t_joint_with_bh_ms else 0.0,
+        "sender_total_numpy_us": _stats(t_sender_np),
+        "rx_spatial_lp_tx_only_us": _stats(t_rx_tx),
+        "joint_compute_tx_numpy_ms": _stats(t_joint_np_ms),
+        "joint_compute_tx_pytorch_ms": _stats(t_joint_pt_ms),
+        "joint_e2e_tx_incl_backhaul_ms": _stats(t_joint_with_bh_ms),
+        "pct_e2e_tx_under_0_5ms": 100.0 * float(np.mean(np.asarray(t_joint_with_bh_ms) < 0.5)) if t_joint_with_bh_ms else 0.0,
     }
 
 
