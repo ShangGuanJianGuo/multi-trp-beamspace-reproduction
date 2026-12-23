@@ -9,14 +9,14 @@ Includes ALL strong rule baselines on the exact same 7-action CB interface:
   - Rule_Status2 / Rule_Quality2 / Rule_NoRcpt0 : Receipt ablations on identical rule logic
 """
 import numpy as np
-from phy_world_v11 import L, K, N, OWN, R, PROC, EPS
-from power_v11 import local
-from exchange_v11 import execute_cb
-from frontend_v11 import (
+from phy_world_v15 import L, K, N, OWN, R, PROC, EPS
+from power_v15 import local
+from exchange_v15 import execute_cb
+from frontend_v15 import (
     MODES, FIRST, SECOND, PAIR, pair_to_action,
     extract_features_v11, build_cb_frames, extract_causal_feedback_v11, action_cost_bits,
 )
-from adapter_budget_v11 import AsyncFeedbackBusV11, OnlinePeerAdapterV4, PerTRPBudgetTracker
+from adapter_budget_v15 import AsyncFeedbackBusV11, OnlinePeerAdapterV4, PerTRPBudgetTracker
 
 
 def precompute_steps_v11(steps):

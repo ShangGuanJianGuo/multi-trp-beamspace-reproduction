@@ -7,3 +7,4 @@ results/dev_causal_train*.npz
 .DS_Store
 checkpoints_*/
 results/dev_causal_train_*.npz
+results/dev_*.npz

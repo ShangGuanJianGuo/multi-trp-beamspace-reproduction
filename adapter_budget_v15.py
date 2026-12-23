@@ -12,8 +12,8 @@ Fixes EVERY engineering & methodological flaw audited in V10.1:
 """
 import heapq
 import numpy as np
-from phy_world_v11 import L, K, PROC
-from frontend_v11 import MODES, FIRST, SECOND, action_cost_bits
+from phy_world_v15 import L, K, PROC
+from frontend_v15 import MODES, FIRST, SECOND, action_cost_bits
 
 
 class AsyncFeedbackBusV11:

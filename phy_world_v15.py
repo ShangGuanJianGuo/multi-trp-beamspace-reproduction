@@ -275,7 +275,7 @@ def block(seed: int, cfg: Config = Config(), latent_override=None):
     _psi0 = rng.uniform(-np.pi, np.pi, L)
     base_delay = np.maximum.outer(np.choose(zone, [0.24, 0.14, 0.08, 0.21]), np.choose(zone, [0.24, 0.14, 0.08, 0.21]))
 
-    from power_v11 import directions
+    from power_v15 import directions
     reports = []
     for rr, row in enumerate(ix):
         feedback_rng = np.random.default_rng(np.random.SeedSequence([seed, 882, rr + 4 - int(cfg.lead * 2)]))
