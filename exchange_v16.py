@@ -6,9 +6,9 @@ strictly for the 2-bit suppression-grade receipt ablation.
 """
 from dataclasses import dataclass
 import numpy as np
-from phy_world_v15 import L, K, M, NB, BS, R, EPS, PROC, sq, normcols, air_cb
-from power_v15 import protect
-from spatial_v15 import correct, projector
+from phy_world_v16 import L, K, M, NB, BS, R, EPS, PROC, sq, normcols, air_cb
+from power_v16 import protect
+from spatial_v16 import correct, projector
 
 # Exact zero-padding bit widths: CB = 24 bits (3 bytes)
 CB = (2, 6, 4, 8, 4)

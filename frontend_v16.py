@@ -12,8 +12,8 @@ Key Changes A upgrades (WCL_v11_plan.md):
    receipt metadata so Dual-CB's two packets are NEVER misclassified as two Single-CBs!
 """
 import numpy as np
-from phy_world_v15 import R, PROC, OWN, EPS, GAMMA, L
-from exchange_v15 import request_cb
+from phy_world_v16 import R, PROC, OWN, EPS, GAMMA, L
+from exchange_v16 import request_cb
 
 PAIR = np.array([[0, 1], [0, 2], [1, 2]], dtype=np.int64)
 MODES = np.array([0, 1, 1, 1, 2, 2, 2], dtype=np.int64)

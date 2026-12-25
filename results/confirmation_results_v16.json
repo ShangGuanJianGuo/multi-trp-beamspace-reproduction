@@ -1,0 +1,3986 @@
+{
+  "version": "v16_wcl_physics_moe",
+  "static_seeds": [
+    985000,
+    985031
+  ],
+  "dyn_seeds": [
+    995000,
+    995015
+  ],
+  "n_static_layouts": 32,
+  "n_dyn_layouts": 16,
+  "total_active_ue_slots": 240240,
+  "local_opt_outage_pct": 14.383076835281354,
+  "suite1_reg2": {
+    "B8_C104": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.809624995146674,
+          "net_resc_total": 1378.0,
+          "wire_bits": 5.521077473958333,
+          "billed_bits": 5.542805989583334,
+          "ok_pct": 71.95959552519189,
+          "n_dual_total": 1314.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 99.296875,
+          "donor_p90_pct": 2.4187151859258638,
+          "byst_p90_pct": 0.06168707935473681,
+          "byst_slot_worst_p90_pct": 0.7210540528895937,
+          "byst_gt1_layouts": 3
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.764247294294188,
+          "net_resc_total": 1487.0,
+          "wire_bits": 5.60048828125,
+          "billed_bits": 5.609944661458334,
+          "ok_pct": 78.19459852701824,
+          "n_dual_total": 1080.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 50.23046875,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 50.23046875,
+          "joint_ok_pct": 99.296875,
+          "donor_p90_pct": 2.4450978208945777,
+          "byst_p90_pct": 0.08000534149155258,
+          "byst_slot_worst_p90_pct": 0.8249688637333267,
+          "byst_gt1_layouts": 5
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.758701436169725,
+          "net_resc_total": 1500.25,
+          "wire_bits": 5.532279459635417,
+          "billed_bits": 5.615336100260417,
+          "ok_pct": 78.64707840482731,
+          "n_dual_total": 1083.25,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 50.350781250000004,
+          "helper_forecast_macs_slot": 155.2591796875,
+          "total_macs_slot": 205.6099609375,
+          "joint_ok_pct": 99.296875,
+          "donor_p90_pct": 2.444639599672575,
+          "byst_p90_pct": 0.08058836451249136,
+          "byst_slot_worst_p90_pct": 0.8247532419835992,
+          "byst_gt1_layouts": 5
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.709581422400507,
+          "net_resc_total": 1617.75,
+          "wire_bits": 5.55357666015625,
+          "billed_bits": 5.623779296875,
+          "ok_pct": 79.87891519316088,
+          "n_dual_total": 549.5,
+          "sender_macs_slot": 669.6720703125,
+          "helper_exec_macs_slot": 53.630664062499996,
+          "helper_forecast_macs_slot": 160.04707031249998,
+          "total_macs_slot": 883.3498046875001,
+          "joint_ok_pct": 99.20572916666666,
+          "donor_p90_pct": 2.4420586110205154,
+          "byst_p90_pct": 0.08541521925315343,
+          "byst_slot_worst_p90_pct": 0.8466133693276072,
+          "byst_gt1_layouts": 8
+        },
+        "FlatDense13": {
+          "outage_pct": 13.76430260481748,
+          "net_resc_total": 1486.25,
+          "wire_bits": 5.34505615234375,
+          "billed_bits": 5.48828125,
+          "ok_pct": 73.9381979497122,
+          "n_dual_total": 990.5,
+          "sender_macs_slot": 1064.36708984375,
+          "helper_exec_macs_slot": 147.4142578125,
+          "helper_forecast_macs_slot": 427.7888671875,
+          "total_macs_slot": 1639.57021484375,
+          "joint_ok_pct": 99.24479166666667,
+          "donor_p90_pct": 2.4397636972798438,
+          "byst_p90_pct": 0.08093640077110656,
+          "byst_slot_worst_p90_pct": 0.831298794702437,
+          "byst_gt1_layouts": 6
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.694081297082887,
+          "net_resc_total": 1656.0,
+          "wire_bits": 5.932674153645833,
+          "billed_bits": 6.017964680989583,
+          "ok_pct": 79.77289774734824,
+          "n_dual_total": 740.5,
+          "sender_macs_slot": 646.7421875,
+          "helper_exec_macs_slot": 56.2173828125,
+          "helper_forecast_macs_slot": 170.3638671875,
+          "total_macs_slot": 873.3234375,
+          "joint_ok_pct": 99.18619791666667,
+          "donor_p90_pct": 2.4417137521425647,
+          "byst_p90_pct": 0.08604845967520514,
+          "byst_slot_worst_p90_pct": 0.874314855397763,
+          "byst_gt1_layouts": 8
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 13.688542723835255,
+          "net_resc_total": 1669.0,
+          "wire_bits": 5.917386881510416,
+          "billed_bits": 5.998026529947916,
+          "ok_pct": 79.94698121604951,
+          "n_dual_total": 760.75,
+          "sender_macs_slot": 1888.3216796875001,
+          "helper_exec_macs_slot": 167.565234375,
+          "helper_forecast_macs_slot": 510.02519531250005,
+          "total_macs_slot": 2565.912109375,
+          "joint_ok_pct": 99.04296875,
+          "donor_p90_pct": 2.4424220386035644,
+          "byst_p90_pct": 0.0866933419016064,
+          "byst_slot_worst_p90_pct": 0.8685396514590271,
+          "byst_gt1_layouts": 7
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.694385410296134,
+          "net_resc_total": 1655.0,
+          "wire_bits": 5.924430338541667,
+          "billed_bits": 5.996500651041667,
+          "ok_pct": 80.21969020462794,
+          "n_dual_total": 709.75,
+          "sender_macs_slot": 647.0378255208334,
+          "helper_exec_macs_slot": 56.295312499999994,
+          "helper_forecast_macs_slot": 170.7958984375,
+          "total_macs_slot": 874.1290364583334,
+          "joint_ok_pct": 99.06901041666666,
+          "donor_p90_pct": 2.441215269464303,
+          "byst_p90_pct": 0.08652482620604005,
+          "byst_slot_worst_p90_pct": 0.8613073554220814,
+          "byst_gt1_layouts": 7
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.700769077675634,
+          "net_resc_total": 1639.5,
+          "wire_bits": 5.9132080078125,
+          "billed_bits": 5.99761962890625,
+          "ok_pct": 79.32301031145286,
+          "n_dual_total": 758.0,
+          "sender_macs_slot": 736.2104166666666,
+          "helper_exec_macs_slot": 55.8140625,
+          "helper_forecast_macs_slot": 168.7875,
+          "total_macs_slot": 960.8119791666667,
+          "joint_ok_pct": 99.140625,
+          "donor_p90_pct": 2.441554339130393,
+          "byst_p90_pct": 0.08613869935807883,
+          "byst_slot_worst_p90_pct": 0.8699504649248436,
+          "byst_gt1_layouts": 6
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.700660461434579,
+          "net_resc_total": 1639.75,
+          "wire_bits": 5.912186686197917,
+          "billed_bits": 5.996195475260417,
+          "ok_pct": 79.4097971008197,
+          "n_dual_total": 734.25,
+          "sender_macs_slot": 636.7882161458333,
+          "helper_exec_macs_slot": 55.81953125,
+          "helper_forecast_macs_slot": 168.9884765625,
+          "total_macs_slot": 861.5962239583333,
+          "joint_ok_pct": 99.13411458333333,
+          "donor_p90_pct": 2.441182856402305,
+          "byst_p90_pct": 0.08606939657285503,
+          "byst_slot_worst_p90_pct": 0.8707425689813137,
+          "byst_gt1_layouts": 6
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.690518165712852,
+          "net_resc_total": 1664.25,
+          "wire_bits": 5.894474283854167,
+          "billed_bits": 5.969950358072917,
+          "ok_pct": 79.99663404973752,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 538.6438151041666,
+          "helper_exec_macs_slot": 55.904296875,
+          "helper_forecast_macs_slot": 170.03164062500002,
+          "total_macs_slot": 764.5797526041666,
+          "joint_ok_pct": 99.08854166666667,
+          "donor_p90_pct": 2.443218536942913,
+          "byst_p90_pct": 0.08670502922167904,
+          "byst_slot_worst_p90_pct": 0.8611870609085714,
+          "byst_gt1_layouts": 6
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.10896453371209716,
+          "ci95": [
+            -0.13579026677206707,
+            -0.0820073453070394
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.0046870708465576e-08,
+          "wins_neg": 29,
+          "losses_pos": 2,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.06358683285960931,
+          "ci95": [
+            -0.0882586719412749,
+            -0.03867109704293642
+          ],
+          "p_perm": 7.999840003199936e-05,
+          "p_wilcoxon": 6.266403943300247e-05,
+          "wins_neg": 26,
+          "losses_pos": 5,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.05804097473514591,
+          "ci95": [
+            -0.08057625062323838,
+            -0.034443034408846857
+          ],
+          "p_perm": 7.999840003199936e-05,
+          "p_wilcoxon": 0.0002293074079487278,
+          "wins_neg": 26,
+          "losses_pos": 5,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.008920960965930091,
+          "ci95": [
+            -0.02341209394555481,
+            0.005550270508162973
+          ],
+          "p_perm": 0.24643507129857403,
+          "p_wilcoxon": 0.23285888749267536,
+          "wins_neg": 19,
+          "losses_pos": 11,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.49287014259714806
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.06364214338290394,
+          "ci95": [
+            -0.08428669203442467,
+            -0.04318465744000312
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.8952414393424988e-06,
+          "wins_neg": 27,
+          "losses_pos": 4,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": 0.006579164351690314,
+          "ci95": [
+            -0.00535275756777266,
+            0.01810538231771219
+          ],
+          "p_perm": 0.27635447291054177,
+          "p_wilcoxon": 0.18740188061478857,
+          "wins_neg": 10,
+          "losses_pos": 22,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": 0.012117737599321554,
+          "ci95": [
+            0.0034743425679654677,
+            0.02085896508217206
+          ],
+          "p_perm": 0.011719765604687906,
+          "p_wilcoxon": 0.013259394521126844,
+          "wins_neg": 9,
+          "losses_pos": 20,
+          "ties_zero": 3,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.05859882802343953
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": 0.006275051138444482,
+          "ci95": [
+            -0.006596695335194377,
+            0.01959518905500866
+          ],
+          "p_perm": 0.3627327453450931,
+          "p_wilcoxon": 0.41044307608479647,
+          "wins_neg": 12,
+          "losses_pos": 19,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": -0.00010861624105690248,
+          "ci95": [
+            -0.0012687492626236572,
+            0.0011183244416167594
+          ],
+          "p_perm": 0.8290434191316174,
+          "p_wilcoxon": 0.7113849780636847,
+          "wins_neg": 8,
+          "losses_pos": 7,
+          "ties_zero": 17,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": 0.010142295721726619,
+          "ci95": [
+            0.0011580148451122312,
+            0.019403861372300178
+          ],
+          "p_perm": 0.04105917881642367,
+          "p_wilcoxon": 0.06140458155913845,
+          "wins_neg": 9,
+          "losses_pos": 20,
+          "ties_zero": 3,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.1642367152656947
+        }
+      }
+    },
+    "B14_C52": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.608648635658186,
+          "net_resc_total": 1861.0,
+          "wire_bits": 7.178076171875,
+          "billed_bits": 7.200113932291666,
+          "ok_pct": 74.92305124129041,
+          "n_dual_total": 1671.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 98.95833333333334,
+          "donor_p90_pct": 2.4212196833123762,
+          "byst_p90_pct": 0.07426187306044407,
+          "byst_slot_worst_p90_pct": 0.7989927006019302,
+          "byst_gt1_layouts": 5
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.53210574317638,
+          "net_resc_total": 2045.0,
+          "wire_bits": 7.425862630208334,
+          "billed_bits": 7.435302734375,
+          "ok_pct": 79.92669750284921,
+          "n_dual_total": 1437.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 63.89140625,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 63.89140625,
+          "joint_ok_pct": 98.93229166666666,
+          "donor_p90_pct": 2.4423487316690133,
+          "byst_p90_pct": 0.09624652220867991,
+          "byst_slot_worst_p90_pct": 0.8903886791674354,
+          "byst_gt1_layouts": 7
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.518348287733385,
+          "net_resc_total": 2078.25,
+          "wire_bits": 7.3799479166666675,
+          "billed_bits": 7.464396158854167,
+          "ok_pct": 80.32599752120291,
+          "n_dual_total": 1438.75,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 64.2673828125,
+          "helper_forecast_macs_slot": 213.9634765625,
+          "total_macs_slot": 278.23085937499997,
+          "joint_ok_pct": 98.92578125,
+          "donor_p90_pct": 2.441101832109843,
+          "byst_p90_pct": 0.09710453113482719,
+          "byst_slot_worst_p90_pct": 0.8956066772398898,
+          "byst_gt1_layouts": 7
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.486525641965203,
+          "net_resc_total": 2153.75,
+          "wire_bits": 7.692805989583334,
+          "billed_bits": 7.754109700520833,
+          "ok_pct": 81.85910285121027,
+          "n_dual_total": 359.5,
+          "sender_macs_slot": 638.1439453125,
+          "helper_exec_macs_slot": 67.615625,
+          "helper_forecast_macs_slot": 228.99296875,
+          "total_macs_slot": 934.7525390625,
+          "joint_ok_pct": 98.88671875,
+          "donor_p90_pct": 2.441568108745069,
+          "byst_p90_pct": 0.10184037737714573,
+          "byst_slot_worst_p90_pct": 0.8976831989807759,
+          "byst_gt1_layouts": 9
+        },
+        "FlatDense13": {
+          "outage_pct": 13.561267945556338,
+          "net_resc_total": 1974.5,
+          "wire_bits": 6.933610026041666,
+          "billed_bits": 7.081705729166667,
+          "ok_pct": 76.48186908358772,
+          "n_dual_total": 753.25,
+          "sender_macs_slot": 1114.3193359375,
+          "helper_exec_macs_slot": 181.9248046875,
+          "helper_forecast_macs_slot": 574.883203125,
+          "total_macs_slot": 1871.12734375,
+          "joint_ok_pct": 98.96484375,
+          "donor_p90_pct": 2.4421003338181686,
+          "byst_p90_pct": 0.09421691847602948,
+          "byst_slot_worst_p90_pct": 0.8985567987657312,
+          "byst_gt1_layouts": 9
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.453411890484034,
+          "net_resc_total": 2234.0,
+          "wire_bits": 8.435343424479166,
+          "billed_bits": 8.514811197916668,
+          "ok_pct": 81.49415270390935,
+          "n_dual_total": 346.75,
+          "sender_macs_slot": 629.2921223958333,
+          "helper_exec_macs_slot": 71.599609375,
+          "helper_forecast_macs_slot": 248.73378906250002,
+          "total_macs_slot": 949.6255208333333,
+          "joint_ok_pct": 98.58723958333334,
+          "donor_p90_pct": 2.4422628620828286,
+          "byst_p90_pct": 0.10686590171390645,
+          "byst_slot_worst_p90_pct": 0.9157452492260129,
+          "byst_gt1_layouts": 10
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 13.449943520096156,
+          "net_resc_total": 2242.25,
+          "wire_bits": 8.384452311197915,
+          "billed_bits": 8.459269205729168,
+          "ok_pct": 81.43851100477227,
+          "n_dual_total": 366.0,
+          "sender_macs_slot": 1872.4091796875,
+          "helper_exec_macs_slot": 213.1828125,
+          "helper_forecast_macs_slot": 741.4189453125,
+          "total_macs_slot": 2827.0109375,
+          "joint_ok_pct": 98.69791666666666,
+          "donor_p90_pct": 2.441591697200434,
+          "byst_p90_pct": 0.10766863630899273,
+          "byst_slot_worst_p90_pct": 0.9193573883270496,
+          "byst_gt1_layouts": 9
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.46146001898118,
+          "net_resc_total": 2214.25,
+          "wire_bits": 8.424515787760416,
+          "billed_bits": 8.489481608072918,
+          "ok_pct": 81.7295909578544,
+          "n_dual_total": 324.5,
+          "sender_macs_slot": 630.2025390624999,
+          "helper_exec_macs_slot": 71.43828125,
+          "helper_forecast_macs_slot": 249.84531250000003,
+          "total_macs_slot": 951.4861328125,
+          "joint_ok_pct": 98.78255208333334,
+          "donor_p90_pct": 2.442812354002569,
+          "byst_p90_pct": 0.10772456123371565,
+          "byst_slot_worst_p90_pct": 0.9138368008347963,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.44764637014661,
+          "net_resc_total": 2247.25,
+          "wire_bits": 8.385530598958333,
+          "billed_bits": 8.463643391927082,
+          "ok_pct": 81.30682841319674,
+          "n_dual_total": 370.25,
+          "sender_macs_slot": 690.7551432291666,
+          "helper_exec_macs_slot": 71.2154296875,
+          "helper_forecast_macs_slot": 246.3193359375,
+          "total_macs_slot": 1008.2899088541667,
+          "joint_ok_pct": 98.79557291666666,
+          "donor_p90_pct": 2.4400388565500197,
+          "byst_p90_pct": 0.10793279866426858,
+          "byst_slot_worst_p90_pct": 0.9293863459903882,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.448161340604718,
+          "net_resc_total": 2246.0,
+          "wire_bits": 8.382938639322916,
+          "billed_bits": 8.460795084635418,
+          "ok_pct": 81.33142278325265,
+          "n_dual_total": 359.25,
+          "sender_macs_slot": 629.4306640625,
+          "helper_exec_macs_slot": 71.2373046875,
+          "helper_forecast_macs_slot": 246.290625,
+          "total_macs_slot": 946.9585937500001,
+          "joint_ok_pct": 98.79557291666666,
+          "donor_p90_pct": 2.4400655592790796,
+          "byst_p90_pct": 0.10792789821810195,
+          "byst_slot_worst_p90_pct": 0.929711590160043,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.441196843757396,
+          "net_resc_total": 2262.5,
+          "wire_bits": 8.3406005859375,
+          "billed_bits": 8.41278076171875,
+          "ok_pct": 81.49943959028191,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 580.7728515625,
+          "helper_exec_macs_slot": 71.2208984375,
+          "helper_forecast_macs_slot": 246.2373046875,
+          "total_macs_slot": 898.2310546875,
+          "joint_ok_pct": 98.828125,
+          "donor_p90_pct": 2.4398557683938273,
+          "byst_p90_pct": 0.10847403509211959,
+          "byst_slot_worst_p90_pct": 0.9242323790070349,
+          "byst_gt1_layouts": 10
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.16048729505346646,
+          "ci95": [
+            -0.18731400636081152,
+            -0.13546071575459234
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.944094101300401e-07,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.08394440257166136,
+          "ci95": [
+            -0.11180280782163983,
+            -0.056945507435119044
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.4847386609958469e-05,
+          "wins_neg": 27,
+          "losses_pos": 4,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.07018694712866569,
+          "ci95": [
+            -0.09657655591238504,
+            -0.04519726901347794
+          ],
+          "p_perm": 3.999920001599968e-05,
+          "p_wilcoxon": 4.596542567014694e-06,
+          "wins_neg": 25,
+          "losses_pos": 7,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.0383643013604843,
+          "ci95": [
+            -0.0549049705440869,
+            -0.021757911293948398
+          ],
+          "p_perm": 9.99980000399992e-05,
+          "p_wilcoxon": 0.0003069431234458273,
+          "wins_neg": 26,
+          "losses_pos": 6,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0005999880002399952
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.11310660495161798,
+          "ci95": [
+            -0.138310960474091,
+            -0.08842691343377208
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.3283064365386963e-09,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": -0.005250549879315419,
+          "ci95": [
+            -0.01636283400351157,
+            0.006310484637448124
+          ],
+          "p_perm": 0.376192476150477,
+          "p_wilcoxon": 0.21333754074075673,
+          "wins_neg": 20,
+          "losses_pos": 11,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": -0.0017821794914356093,
+          "ci95": [
+            -0.012318139130070333,
+            0.008142431949962625
+          ],
+          "p_perm": 0.7397652046959061,
+          "p_wilcoxon": 0.9835882610349587,
+          "wins_neg": 15,
+          "losses_pos": 15,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": -0.013298678376460482,
+          "ci95": [
+            -0.02392561012691878,
+            -0.0023872180910427263
+          ],
+          "p_perm": 0.022939541209175816,
+          "p_wilcoxon": 0.020674009861758845,
+          "wins_neg": 23,
+          "losses_pos": 6,
+          "ties_zero": 3,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.13763724725505488
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": 0.0005149704581094428,
+          "ci95": [
+            -0.00041747281200997516,
+            0.0015486303623434283
+          ],
+          "p_perm": 0.3664326713465731,
+          "p_wilcoxon": 0.3828125,
+          "wins_neg": 3,
+          "losses_pos": 5,
+          "ties_zero": 24,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": 0.006964496847322338,
+          "ci95": [
+            0.0017900227747490985,
+            0.012400286219199648
+          ],
+          "p_perm": 0.0125197496050079,
+          "p_wilcoxon": 0.015641994507479006,
+          "wins_neg": 8,
+          "losses_pos": 22,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0625987480250395
+        }
+      }
+    },
+    "B14_C104": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.544182845855325,
+          "net_resc_total": 2016.0,
+          "wire_bits": 8.075634765625,
+          "billed_bits": 8.098958333333332,
+          "ok_pct": 75.23299220936819,
+          "n_dual_total": 2513.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 98.93229166666667,
+          "donor_p90_pct": 2.4177775206415166,
+          "byst_p90_pct": 0.0772964097272327,
+          "byst_slot_worst_p90_pct": 0.799290224732019,
+          "byst_gt1_layouts": 5
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.444209864181701,
+          "net_resc_total": 2256.0,
+          "wire_bits": 8.370377604166666,
+          "billed_bits": 8.380533854166668,
+          "ok_pct": 79.76734247166759,
+          "n_dual_total": 2166.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 68.91718750000001,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 68.91718750000001,
+          "joint_ok_pct": 98.984375,
+          "donor_p90_pct": 2.4450865163924496,
+          "byst_p90_pct": 0.1012843870449987,
+          "byst_slot_worst_p90_pct": 0.9051058616275611,
+          "byst_gt1_layouts": 9
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.439380059670397,
+          "net_resc_total": 2267.75,
+          "wire_bits": 8.306587727864583,
+          "billed_bits": 8.395284016927084,
+          "ok_pct": 80.20480017061587,
+          "n_dual_total": 2185.25,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 69.1564453125,
+          "helper_forecast_macs_slot": 239.99199218750002,
+          "total_macs_slot": 309.1484375,
+          "joint_ok_pct": 99.04947916666667,
+          "donor_p90_pct": 2.446012331719788,
+          "byst_p90_pct": 0.10312688947109148,
+          "byst_slot_worst_p90_pct": 0.9005334703511709,
+          "byst_gt1_layouts": 8
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.388553810309933,
+          "net_resc_total": 2389.0,
+          "wire_bits": 9.237109375,
+          "billed_bits": 9.3499755859375,
+          "ok_pct": 79.3133240701505,
+          "n_dual_total": 1323.75,
+          "sender_macs_slot": 781.0805989583334,
+          "helper_exec_macs_slot": 74.9615234375,
+          "helper_forecast_macs_slot": 267.9783203125,
+          "total_macs_slot": 1124.0204427083333,
+          "joint_ok_pct": 98.62630208333334,
+          "donor_p90_pct": 2.442584715822932,
+          "byst_p90_pct": 0.10940511942567731,
+          "byst_slot_worst_p90_pct": 0.9283477070194779,
+          "byst_gt1_layouts": 10
+        },
+        "FlatDense13": {
+          "outage_pct": 13.47582037868454,
+          "net_resc_total": 2179.5,
+          "wire_bits": 8.833622233072916,
+          "billed_bits": 9.074808756510418,
+          "ok_pct": 73.2417278046504,
+          "n_dual_total": 2271.75,
+          "sender_macs_slot": 1198.4679036458333,
+          "helper_exec_macs_slot": 208.5439453125,
+          "helper_forecast_macs_slot": 704.2751953125,
+          "total_macs_slot": 2111.2870442708336,
+          "joint_ok_pct": 98.87369791666667,
+          "donor_p90_pct": 2.443689945432304,
+          "byst_p90_pct": 0.10430551857707808,
+          "byst_slot_worst_p90_pct": 0.9173068112863815,
+          "byst_gt1_layouts": 10
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.380502121620362,
+          "net_resc_total": 2408.25,
+          "wire_bits": 9.876590983072916,
+          "billed_bits": 10.023295084635416,
+          "ok_pct": 79.36076624134553,
+          "n_dual_total": 1511.0,
+          "sender_macs_slot": 730.6736979166667,
+          "helper_exec_macs_slot": 78.0486328125,
+          "helper_forecast_macs_slot": 283.7529296875,
+          "total_macs_slot": 1092.4752604166665,
+          "joint_ok_pct": 98.61979166666667,
+          "donor_p90_pct": 2.445941657727854,
+          "byst_p90_pct": 0.11354075770075196,
+          "byst_slot_worst_p90_pct": 0.9464975576680119,
+          "byst_gt1_layouts": 11
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 13.381266204874404,
+          "net_resc_total": 2407.25,
+          "wire_bits": 9.8266845703125,
+          "billed_bits": 9.9627685546875,
+          "ok_pct": 79.30105364696068,
+          "n_dual_total": 1615.75,
+          "sender_macs_slot": 2162.1369140625,
+          "helper_exec_macs_slot": 231.56191406250002,
+          "helper_forecast_macs_slot": 848.047265625,
+          "total_macs_slot": 3241.74609375,
+          "joint_ok_pct": 98.5546875,
+          "donor_p90_pct": 2.4455609013000963,
+          "byst_p90_pct": 0.11286658163241346,
+          "byst_slot_worst_p90_pct": 0.9376612967323197,
+          "byst_gt1_layouts": 11
+        },
+        "Dense24_Full": {
+          "outage_pct": 13.381198820268075,
+          "net_resc_total": 2407.5,
+          "wire_bits": 9.837150065104167,
+          "billed_bits": 9.972025553385418,
+          "ok_pct": 79.1837896381898,
+          "n_dual_total": 1666.75,
+          "sender_macs_slot": 2459.9025390625,
+          "helper_exec_macs_slot": 231.4716796875,
+          "helper_forecast_macs_slot": 847.3582031249999,
+          "total_macs_slot": 3538.732421875,
+          "joint_ok_pct": 98.56119791666666,
+          "donor_p90_pct": 2.445594809286217,
+          "byst_p90_pct": 0.11281292272173027,
+          "byst_slot_worst_p90_pct": 0.9349765640298235,
+          "byst_gt1_layouts": 10
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.380182440673494,
+          "net_resc_total": 2409.25,
+          "wire_bits": 9.868656412760416,
+          "billed_bits": 9.985148111979166,
+          "ok_pct": 79.64549883376478,
+          "n_dual_total": 1532.0,
+          "sender_macs_slot": 731.1647786458334,
+          "helper_exec_macs_slot": 77.6248046875,
+          "helper_forecast_macs_slot": 285.4810546875,
+          "total_macs_slot": 1094.2706380208333,
+          "joint_ok_pct": 98.60026041666667,
+          "donor_p90_pct": 2.448359320258134,
+          "byst_p90_pct": 0.11364335837468786,
+          "byst_slot_worst_p90_pct": 0.9378358224057761,
+          "byst_gt1_layouts": 11
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.374104994779845,
+          "net_resc_total": 2424.25,
+          "wire_bits": 9.84588623046875,
+          "billed_bits": 9.9786376953125,
+          "ok_pct": 78.79380972180803,
+          "n_dual_total": 1652.0,
+          "sender_macs_slot": 830.2307291666666,
+          "helper_exec_macs_slot": 77.593359375,
+          "helper_forecast_macs_slot": 281.59550781250005,
+          "total_macs_slot": 1189.4195963541667,
+          "joint_ok_pct": 98.73046875,
+          "donor_p90_pct": 2.4461914515078007,
+          "byst_p90_pct": 0.11300627857660268,
+          "byst_slot_worst_p90_pct": 0.9477846023939792,
+          "byst_gt1_layouts": 11
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.373767738549827,
+          "net_resc_total": 2425.0,
+          "wire_bits": 9.832804361979168,
+          "billed_bits": 9.966837565104166,
+          "ok_pct": 78.93147872507373,
+          "n_dual_total": 1579.25,
+          "sender_macs_slot": 727.5837239583334,
+          "helper_exec_macs_slot": 77.6083984375,
+          "helper_forecast_macs_slot": 281.7158203125,
+          "total_macs_slot": 1086.9079427083334,
+          "joint_ok_pct": 98.7109375,
+          "donor_p90_pct": 2.4459262747504216,
+          "byst_p90_pct": 0.11291222186552033,
+          "byst_slot_worst_p90_pct": 0.9437121513700185,
+          "byst_gt1_layouts": 11
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.381752766746281,
+          "net_resc_total": 2405.25,
+          "wire_bits": 9.834729003906249,
+          "billed_bits": 9.97161865234375,
+          "ok_pct": 78.66638975568038,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 612.9442057291667,
+          "helper_exec_macs_slot": 77.3390625,
+          "helper_forecast_macs_slot": 282.7193359375,
+          "total_macs_slot": 973.0026041666666,
+          "joint_ok_pct": 98.61979166666667,
+          "donor_p90_pct": 2.4471367909024124,
+          "byst_p90_pct": 0.11367951297917517,
+          "byst_slot_worst_p90_pct": 0.9384229159566573,
+          "byst_gt1_layouts": 11
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.17041510730549858,
+          "ci95": [
+            -0.1945943574843526,
+            -0.14714010069463587
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.656612873077393e-10,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.07044212563187469,
+          "ci95": [
+            -0.09225380708631264,
+            -0.04776527770488497
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.9908189033962768e-05,
+          "wins_neg": 25,
+          "losses_pos": 6,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.06561232112057008,
+          "ci95": [
+            -0.08700796235213666,
+            -0.04424934812820913
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.312939614057541e-06,
+          "wins_neg": 27,
+          "losses_pos": 5,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.014786071760107156,
+          "ci95": [
+            -0.03450573932274763,
+            0.002565274667833509
+          ],
+          "p_perm": 0.13511729765404693,
+          "p_wilcoxon": 0.3672963491025991,
+          "wins_neg": 16,
+          "losses_pos": 15,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.4053518929621408
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.10205264013471385,
+          "ci95": [
+            -0.12648465989157748,
+            -0.07906870051380695
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.4293650105963859e-06,
+          "wins_neg": 30,
+          "losses_pos": 1,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": -0.006734383070535949,
+          "ci95": [
+            -0.01771533599428555,
+            0.004027289054892279
+          ],
+          "p_perm": 0.24301513969720606,
+          "p_wilcoxon": 0.27111718039804755,
+          "wins_neg": 17,
+          "losses_pos": 13,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": -0.007498466324578151,
+          "ci95": [
+            -0.018538736092718337,
+            0.0035898837691570504
+          ],
+          "p_perm": 0.20241595168096638,
+          "p_wilcoxon": 0.1846102680688625,
+          "wins_neg": 17,
+          "losses_pos": 13,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.6072478550428991
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": -0.0064147021236675705,
+          "ci95": [
+            -0.014421450461006761,
+            0.0010431895321007505
+          ],
+          "p_perm": 0.12103757924841503,
+          "p_wilcoxon": 0.185870696666378,
+          "wins_neg": 17,
+          "losses_pos": 14,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.500889982200356
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": -0.0003372562300183457,
+          "ci95": [
+            -0.002708724027288416,
+            0.0020325074899297663
+          ],
+          "p_perm": 0.755404891902162,
+          "p_wilcoxon": 0.5872090932649697,
+          "wins_neg": 11,
+          "losses_pos": 13,
+          "ties_zero": 8,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": -0.007985028196454441,
+          "ci95": [
+            -0.01988423378034064,
+            0.004520969483738201
+          ],
+          "p_perm": 0.21665566688666227,
+          "p_wilcoxon": 0.15883346526380315,
+          "wins_neg": 20,
+          "losses_pos": 10,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.3497930041399172
+        }
+      }
+    },
+    "B14_C208": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.51744429629974,
+          "net_resc_total": 2080.0,
+          "wire_bits": 8.501822916666665,
+          "billed_bits": 8.525390625,
+          "ok_pct": 75.39836906179355,
+          "n_dual_total": 3099.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 98.984375,
+          "donor_p90_pct": 2.421290538466467,
+          "byst_p90_pct": 0.07938256682627823,
+          "byst_slot_worst_p90_pct": 0.8111702755585113,
+          "byst_gt1_layouts": 5
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.429681346068127,
+          "net_resc_total": 2291.0,
+          "wire_bits": 8.81650390625,
+          "billed_bits": 8.826904296875,
+          "ok_pct": 79.84057350911303,
+          "n_dual_total": 2615.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 70.01640625,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 70.01640625,
+          "joint_ok_pct": 98.90625,
+          "donor_p90_pct": 2.4473857963258587,
+          "byst_p90_pct": 0.10341185273477611,
+          "byst_slot_worst_p90_pct": 0.8912477656300092,
+          "byst_gt1_layouts": 8
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.428476044329392,
+          "net_resc_total": 2293.75,
+          "wire_bits": 8.748343912760419,
+          "billed_bits": 8.840738932291668,
+          "ok_pct": 80.1888183037905,
+          "n_dual_total": 2648.75,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 69.953515625,
+          "helper_forecast_macs_slot": 251.9412109375,
+          "total_macs_slot": 321.8947265625,
+          "joint_ok_pct": 98.9453125,
+          "donor_p90_pct": 2.4488250266471936,
+          "byst_p90_pct": 0.10459866389724314,
+          "byst_slot_worst_p90_pct": 0.9034451764565842,
+          "byst_gt1_layouts": 9
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.362176192428116,
+          "net_resc_total": 2453.25,
+          "wire_bits": 10.0814697265625,
+          "billed_bits": 10.24139404296875,
+          "ok_pct": 77.48287907165604,
+          "n_dual_total": 2235.0,
+          "sender_macs_slot": 826.0002604166666,
+          "helper_exec_macs_slot": 77.1462890625,
+          "helper_forecast_macs_slot": 286.0703125,
+          "total_macs_slot": 1189.2168619791667,
+          "joint_ok_pct": 98.47005208333334,
+          "donor_p90_pct": 2.4452808944088638,
+          "byst_p90_pct": 0.1138455991392445,
+          "byst_slot_worst_p90_pct": 0.9292809277407239,
+          "byst_gt1_layouts": 9
+        },
+        "FlatDense13": {
+          "outage_pct": 13.438364799732197,
+          "net_resc_total": 2269.25,
+          "wire_bits": 9.938899739583333,
+          "billed_bits": 10.254720052083334,
+          "ok_pct": 70.50889636177419,
+          "n_dual_total": 3888.75,
+          "sender_macs_slot": 1210.38134765625,
+          "helper_exec_macs_slot": 218.89218749999998,
+          "helper_forecast_macs_slot": 768.2349609375,
+          "total_macs_slot": 2197.5084960937497,
+          "joint_ok_pct": 98.73697916666667,
+          "donor_p90_pct": 2.444091682591501,
+          "byst_p90_pct": 0.1081079151317772,
+          "byst_slot_worst_p90_pct": 0.9235051706599369,
+          "byst_gt1_layouts": 10
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.366760744290858,
+          "net_resc_total": 2442.0,
+          "wire_bits": 10.501717122395833,
+          "billed_bits": 10.694783528645834,
+          "ok_pct": 78.03110237154351,
+          "n_dual_total": 2334.25,
+          "sender_macs_slot": 764.8749348958333,
+          "helper_exec_macs_slot": 79.14921875,
+          "helper_forecast_macs_slot": 297.26894531249997,
+          "total_macs_slot": 1141.2930989583333,
+          "joint_ok_pct": 98.46354166666666,
+          "donor_p90_pct": 2.4463147902976585,
+          "byst_p90_pct": 0.1147200866536297,
+          "byst_slot_worst_p90_pct": 0.9335261184991769,
+          "byst_gt1_layouts": 12
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 13.36124680086407,
+          "net_resc_total": 2455.5,
+          "wire_bits": 10.496964518229166,
+          "billed_bits": 10.682779947916666,
+          "ok_pct": 77.9821377142257,
+          "n_dual_total": 2449.25,
+          "sender_macs_slot": 2270.2958984375,
+          "helper_exec_macs_slot": 235.34355468750002,
+          "helper_forecast_macs_slot": 890.859375,
+          "total_macs_slot": 3396.498828125,
+          "joint_ok_pct": 98.48958333333334,
+          "donor_p90_pct": 2.446310135348752,
+          "byst_p90_pct": 0.11599284683655636,
+          "byst_slot_worst_p90_pct": 0.9425884241226941,
+          "byst_gt1_layouts": 11
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.361722440640943,
+          "net_resc_total": 2454.25,
+          "wire_bits": 10.517032877604166,
+          "billed_bits": 10.683695475260418,
+          "ok_pct": 78.12339182251213,
+          "n_dual_total": 2354.75,
+          "sender_macs_slot": 766.8194661458333,
+          "helper_exec_macs_slot": 78.949609375,
+          "helper_forecast_macs_slot": 298.4884765625,
+          "total_macs_slot": 1144.2575520833334,
+          "joint_ok_pct": 98.515625,
+          "donor_p90_pct": 2.4492740522996197,
+          "byst_p90_pct": 0.11545484234946782,
+          "byst_slot_worst_p90_pct": 0.9424948757127718,
+          "byst_gt1_layouts": 13
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.362484209536321,
+          "net_resc_total": 2452.25,
+          "wire_bits": 10.540401204427084,
+          "billed_bits": 10.717976888020832,
+          "ok_pct": 77.182238278934,
+          "n_dual_total": 2577.5,
+          "sender_macs_slot": 858.7591796874999,
+          "helper_exec_macs_slot": 78.6775390625,
+          "helper_forecast_macs_slot": 295.3015625,
+          "total_macs_slot": 1232.73828125,
+          "joint_ok_pct": 98.58723958333334,
+          "donor_p90_pct": 2.4491984235390354,
+          "byst_p90_pct": 0.11461069466492488,
+          "byst_slot_worst_p90_pct": 0.9352479420446899,
+          "byst_gt1_layouts": 11
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.360475690978284,
+          "net_resc_total": 2457.0,
+          "wire_bits": 10.511328124999999,
+          "billed_bits": 10.69183349609375,
+          "ok_pct": 77.53315323799657,
+          "n_dual_total": 2443.75,
+          "sender_macs_slot": 762.4455078125,
+          "helper_exec_macs_slot": 78.7294921875,
+          "helper_forecast_macs_slot": 295.81015625,
+          "total_macs_slot": 1136.98515625,
+          "joint_ok_pct": 98.59375,
+          "donor_p90_pct": 2.4490630083061338,
+          "byst_p90_pct": 0.11476540986884018,
+          "byst_slot_worst_p90_pct": 0.9325267420567774,
+          "byst_gt1_layouts": 11
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.36924134161709,
+          "net_resc_total": 2435.75,
+          "wire_bits": 10.254777018229166,
+          "billed_bits": 10.412394205729168,
+          "ok_pct": 77.90160820297366,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 619.5348307291665,
+          "helper_exec_macs_slot": 78.45332031250001,
+          "helper_forecast_macs_slot": 291.79609375,
+          "total_macs_slot": 989.7842447916667,
+          "joint_ok_pct": 98.4765625,
+          "donor_p90_pct": 2.4481917823315356,
+          "byst_p90_pct": 0.11592895989241694,
+          "byst_slot_worst_p90_pct": 0.9401345399991862,
+          "byst_gt1_layouts": 11
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.15696860532145748,
+          "ci95": [
+            -0.18531329102045496,
+            -0.13120478169101157
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.94848809569633e-07,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.06920565508984544,
+          "ci95": [
+            -0.0899587010103391,
+            -0.04870484471147858
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.4959444999694824e-07,
+          "wins_neg": 27,
+          "losses_pos": 5,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.06800035335110857,
+          "ci95": [
+            -0.0899342432964918,
+            -0.04736650004363141
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.209578037261963e-07,
+          "wins_neg": 28,
+          "losses_pos": 4,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.0017005014498333304,
+          "ci95": [
+            -0.016663879333352224,
+            0.012296217910772057
+          ],
+          "p_perm": 0.8217435651286974,
+          "p_wilcoxon": 0.8241792023181915,
+          "wins_neg": 13,
+          "losses_pos": 18,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.8217435651286974
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.0778891087539138,
+          "ci95": [
+            -0.1018708239701665,
+            -0.05541061642545462
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 3.527536677913512e-06,
+          "wins_neg": 29,
+          "losses_pos": 3,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": -0.00628505331257459,
+          "ci95": [
+            -0.016390005739738905,
+            0.004147227166903329
+          ],
+          "p_perm": 0.24249515009699807,
+          "p_wilcoxon": 0.20621644754928647,
+          "wins_neg": 19,
+          "losses_pos": 12,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": -0.0007711098857874632,
+          "ci95": [
+            -0.010712474285171018,
+            0.009537116315969152
+          ],
+          "p_perm": 0.8836223275534489,
+          "p_wilcoxon": 0.6806568522514224,
+          "wins_neg": 17,
+          "losses_pos": 14,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": -0.0012467496626604735,
+          "ci95": [
+            -0.00961416884605603,
+            0.00739272897908723
+          ],
+          "p_perm": 0.7773644527109458,
+          "p_wilcoxon": 0.6653858265216857,
+          "wins_neg": 16,
+          "losses_pos": 13,
+          "ties_zero": 3,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": -0.0020085185580384635,
+          "ci95": [
+            -0.005159640514124336,
+            0.0007212896820068337
+          ],
+          "p_perm": 0.21451570968580627,
+          "p_wilcoxon": 0.3947481741426033,
+          "wins_neg": 13,
+          "losses_pos": 13,
+          "ties_zero": 6,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": -0.008765650638808603,
+          "ci95": [
+            -0.019484353514975045,
+            0.0012971476822605476
+          ],
+          "p_perm": 0.11659766804663907,
+          "p_wilcoxon": 0.3080887866172056,
+          "wins_neg": 15,
+          "losses_pos": 16,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.3497930041399172
+        }
+      }
+    },
+    "B20_C104": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.36026557633096,
+          "net_resc_total": 2458.0,
+          "wire_bits": 9.790218098958333,
+          "billed_bits": 9.813639322916668,
+          "ok_pct": 76.5574299584805,
+          "n_dual_total": 3735.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 98.75,
+          "donor_p90_pct": 2.421495748442651,
+          "byst_p90_pct": 0.08833294912575412,
+          "byst_slot_worst_p90_pct": 0.8592976244781778,
+          "byst_gt1_layouts": 8
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.264209537119463,
+          "net_resc_total": 2690.0,
+          "wire_bits": 10.255387369791666,
+          "billed_bits": 10.265706380208334,
+          "ok_pct": 80.61970685023368,
+          "n_dual_total": 3367.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 78.04453125,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 78.04453125,
+          "joint_ok_pct": 98.61979166666666,
+          "donor_p90_pct": 2.4467957695966245,
+          "byst_p90_pct": 0.11592231724887103,
+          "byst_slot_worst_p90_pct": 0.9542263864676711,
+          "byst_gt1_layouts": 10
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.265676846587724,
+          "net_resc_total": 2686.25,
+          "wire_bits": 10.197766113281249,
+          "billed_bits": 10.28961181640625,
+          "ok_pct": 80.8518660947425,
+          "n_dual_total": 3410.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 78.0869140625,
+          "helper_forecast_macs_slot": 297.2333984375,
+          "total_macs_slot": 375.3203125,
+          "joint_ok_pct": 98.61979166666667,
+          "donor_p90_pct": 2.447968975452323,
+          "byst_p90_pct": 0.11678708510885827,
+          "byst_slot_worst_p90_pct": 0.9545836164228645,
+          "byst_gt1_layouts": 9
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.174292102258104,
+          "net_resc_total": 2905.0,
+          "wire_bits": 11.879772949218749,
+          "billed_bits": 12.0428466796875,
+          "ok_pct": 78.50439121738884,
+          "n_dual_total": 2534.75,
+          "sender_macs_slot": 889.140625,
+          "helper_exec_macs_slot": 83.734765625,
+          "helper_forecast_macs_slot": 343.724609375,
+          "total_macs_slot": 1316.6,
+          "joint_ok_pct": 98.30729166666666,
+          "donor_p90_pct": 2.447729887182275,
+          "byst_p90_pct": 0.1258973481223662,
+          "byst_slot_worst_p90_pct": 0.9382330372603684,
+          "byst_gt1_layouts": 10
+        },
+        "FlatDense13": {
+          "outage_pct": 13.289277231647683,
+          "net_resc_total": 2628.0,
+          "wire_bits": 11.27410888671875,
+          "billed_bits": 11.58721923828125,
+          "ok_pct": 72.39299177644376,
+          "n_dual_total": 3966.75,
+          "sender_macs_slot": 1264.4831217447918,
+          "helper_exec_macs_slot": 236.47968749999998,
+          "helper_forecast_macs_slot": 895.756640625,
+          "total_macs_slot": 2396.719449869792,
+          "joint_ok_pct": 98.68489583333334,
+          "donor_p90_pct": 2.447172909211614,
+          "byst_p90_pct": 0.1166491669946481,
+          "byst_slot_worst_p90_pct": 0.9430723056799759,
+          "byst_gt1_layouts": 12
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.154176782446752,
+          "net_resc_total": 2953.5,
+          "wire_bits": 12.80169677734375,
+          "billed_bits": 12.97637939453125,
+          "ok_pct": 79.05322072600441,
+          "n_dual_total": 2785.0,
+          "sender_macs_slot": 828.5150390625,
+          "helper_exec_macs_slot": 86.7275390625,
+          "helper_forecast_macs_slot": 370.740234375,
+          "total_macs_slot": 1285.9828125,
+          "joint_ok_pct": 98.04036458333334,
+          "donor_p90_pct": 2.4473978113637562,
+          "byst_p90_pct": 0.1295537080255348,
+          "byst_slot_worst_p90_pct": 0.947170805877751,
+          "byst_gt1_layouts": 12
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 13.146777116256743,
+          "net_resc_total": 2971.5,
+          "wire_bits": 12.768461100260417,
+          "billed_bits": 12.935892740885418,
+          "ok_pct": 79.0313154998262,
+          "n_dual_total": 2998.5,
+          "sender_macs_slot": 2469.5955078125,
+          "helper_exec_macs_slot": 256.7373046875,
+          "helper_forecast_macs_slot": 1106.3308593750003,
+          "total_macs_slot": 3832.663671875,
+          "joint_ok_pct": 98.046875,
+          "donor_p90_pct": 2.4498563010531127,
+          "byst_p90_pct": 0.1292513498532224,
+          "byst_slot_worst_p90_pct": 0.9580579633320588,
+          "byst_gt1_layouts": 10
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.15257851747661,
+          "net_resc_total": 2957.25,
+          "wire_bits": 12.830973307291666,
+          "billed_bits": 12.980753580729168,
+          "ok_pct": 79.25462289056594,
+          "n_dual_total": 2836.5,
+          "sender_macs_slot": 829.8497395833333,
+          "helper_exec_macs_slot": 86.5333984375,
+          "helper_forecast_macs_slot": 372.222265625,
+          "total_macs_slot": 1288.6054036458333,
+          "joint_ok_pct": 98.09895833333334,
+          "donor_p90_pct": 2.4505986756547946,
+          "byst_p90_pct": 0.1292797319950209,
+          "byst_slot_worst_p90_pct": 0.9659405981264537,
+          "byst_gt1_layouts": 13
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.158110790243443,
+          "net_resc_total": 2944.25,
+          "wire_bits": 12.79810791015625,
+          "billed_bits": 12.969970703125,
+          "ok_pct": 78.2839612364983,
+          "n_dual_total": 3126.0,
+          "sender_macs_slot": 911.5336588541667,
+          "helper_exec_macs_slot": 86.03300781249999,
+          "helper_forecast_macs_slot": 366.25175781250005,
+          "total_macs_slot": 1363.8184244791669,
+          "joint_ok_pct": 98.07291666666667,
+          "donor_p90_pct": 2.44917046664702,
+          "byst_p90_pct": 0.1294532864764505,
+          "byst_slot_worst_p90_pct": 0.9636542172559228,
+          "byst_gt1_layouts": 12
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.15811974845257,
+          "net_resc_total": 2944.25,
+          "wire_bits": 12.76595458984375,
+          "billed_bits": 12.9388427734375,
+          "ok_pct": 78.52636771104994,
+          "n_dual_total": 3000.5,
+          "sender_macs_slot": 825.7219401041667,
+          "helper_exec_macs_slot": 85.9810546875,
+          "helper_forecast_macs_slot": 366.474609375,
+          "total_macs_slot": 1278.1776041666667,
+          "joint_ok_pct": 98.05989583333333,
+          "donor_p90_pct": 2.4495412679905186,
+          "byst_p90_pct": 0.12940946025808298,
+          "byst_slot_worst_p90_pct": 0.9620190515771595,
+          "byst_gt1_layouts": 12
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.168297413614585,
+          "net_resc_total": 2919.25,
+          "wire_bits": 13.084370930989584,
+          "billed_bits": 13.305562337239584,
+          "ok_pct": 76.64607208788863,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 669.5817708333333,
+          "helper_exec_macs_slot": 86.031640625,
+          "helper_forecast_macs_slot": 370.9958984375,
+          "total_macs_slot": 1126.6093098958333,
+          "joint_ok_pct": 97.92317708333334,
+          "donor_p90_pct": 2.4491794757201935,
+          "byst_p90_pct": 0.131363696230766,
+          "byst_slot_worst_p90_pct": 0.9394573081145651,
+          "byst_gt1_layouts": 12
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.2021458278783905,
+          "ci95": [
+            -0.23504345246760416,
+            -0.17184748536475516
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.94848809569633e-07,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.10608978866689231,
+          "ci95": [
+            -0.13614282826652122,
+            -0.07695225018308287
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.0378461994791273e-06,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.10755709813515513,
+          "ci95": [
+            -0.13756979313650156,
+            -0.07816948924160845
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.8160601985064667e-06,
+          "wins_neg": 29,
+          "losses_pos": 2,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.016172353805534417,
+          "ci95": [
+            -0.030970974124925825,
+            -0.0008742569929560989
+          ],
+          "p_perm": 0.049839003219935604,
+          "p_wilcoxon": 0.05317770705773188,
+          "wins_neg": 19,
+          "losses_pos": 11,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.22409551808963818
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.13115748319511408,
+          "ci95": [
+            -0.15790792870334014,
+            -0.10583629612124303
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 1,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": 0.003942966005816756,
+          "ci95": [
+            -0.008678669844110018,
+            0.016902266142102402
+          ],
+          "p_perm": 0.5542289154216916,
+          "p_wilcoxon": 0.6103689595022217,
+          "wins_neg": 15,
+          "losses_pos": 16,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": 0.011342632195826291,
+          "ci95": [
+            -0.0012214754077434107,
+            0.023691941302043433
+          ],
+          "p_perm": 0.08785824283514329,
+          "p_wilcoxon": 0.08461088130125013,
+          "wins_neg": 10,
+          "losses_pos": 21,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.35143297134057316
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": 0.0055412309759593215,
+          "ci95": [
+            -0.0053035003411171485,
+            0.016232540579321258
+          ],
+          "p_perm": 0.3376532469350613,
+          "p_wilcoxon": 0.37639639330114816,
+          "wins_neg": 15,
+          "losses_pos": 15,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": 8.958209126913586e-06,
+          "ci95": [
+            -0.0022715017847951186,
+            0.0024803295599532035
+          ],
+          "p_perm": 0.9849603007939841,
+          "p_wilcoxon": 0.9677956299727826,
+          "wins_neg": 14,
+          "losses_pos": 11,
+          "ties_zero": 7,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": -0.010177665162016902,
+          "ci95": [
+            -0.02446130711666118,
+            0.003756712826467498
+          ],
+          "p_perm": 0.17287654246915063,
+          "p_wilcoxon": 0.2386409710161388,
+          "wins_neg": 19,
+          "losses_pos": 13,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.3497930041399172
+        }
+      }
+    },
+    "B26_C104": {
+      "methods": {
+        "Local_Opt": {
+          "outage_pct": 14.383076835281354,
+          "net_resc_total": 0.0,
+          "wire_bits": 0.0,
+          "billed_bits": 0.0,
+          "ok_pct": 0.0,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 100.0,
+          "donor_p90_pct": 0.0,
+          "byst_p90_pct": 0.0,
+          "byst_slot_worst_p90_pct": 0.0,
+          "byst_gt1_layouts": 0
+        },
+        "Rule_V12_24+1b": {
+          "outage_pct": 13.228864647476366,
+          "net_resc_total": 2774.0,
+          "wire_bits": 11.001009114583333,
+          "billed_bits": 11.024576822916668,
+          "ok_pct": 77.18559427404844,
+          "n_dual_total": 5160.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 0.0,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 0.0,
+          "joint_ok_pct": 98.671875,
+          "donor_p90_pct": 2.423224635698655,
+          "byst_p90_pct": 0.09205034984052576,
+          "byst_slot_worst_p90_pct": 0.8767104867592383,
+          "byst_gt1_layouts": 8
+        },
+        "Rule_MultiUE_24+1b": {
+          "outage_pct": 13.127073296254913,
+          "net_resc_total": 3020.0,
+          "wire_bits": 11.658463541666666,
+          "billed_bits": 11.669108072916668,
+          "ok_pct": 80.78663445366473,
+          "n_dual_total": 4702.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 83.0484375,
+          "helper_forecast_macs_slot": 0.0,
+          "total_macs_slot": 83.0484375,
+          "joint_ok_pct": 98.56770833333334,
+          "donor_p90_pct": 2.447317209885922,
+          "byst_p90_pct": 0.12324317715988514,
+          "byst_slot_worst_p90_pct": 0.9445819668986908,
+          "byst_gt1_layouts": 14
+        },
+        "Rule_MultiUE_16+9b": {
+          "outage_pct": 13.124231902254754,
+          "net_resc_total": 3026.25,
+          "wire_bits": 11.61549072265625,
+          "billed_bits": 11.71356201171875,
+          "ok_pct": 80.90620403221811,
+          "n_dual_total": 4783.0,
+          "sender_macs_slot": 0.0,
+          "helper_exec_macs_slot": 83.2671875,
+          "helper_forecast_macs_slot": 340.547265625,
+          "total_macs_slot": 423.814453125,
+          "joint_ok_pct": 98.50260416666666,
+          "donor_p90_pct": 2.4474511471722256,
+          "byst_p90_pct": 0.12429904352338025,
+          "byst_slot_worst_p90_pct": 0.9548206731845164,
+          "byst_gt1_layouts": 12
+        },
+        "V15_Original_Bandit": {
+          "outage_pct": 13.03192061600975,
+          "net_resc_total": 3246.75,
+          "wire_bits": 15.710160319010416,
+          "billed_bits": 16.045939127604164,
+          "ok_pct": 73.67504281227701,
+          "n_dual_total": 4899.75,
+          "sender_macs_slot": 965.860546875,
+          "helper_exec_macs_slot": 91.451171875,
+          "helper_forecast_macs_slot": 433.8427734375,
+          "total_macs_slot": 1491.1544921875002,
+          "joint_ok_pct": 97.99479166666667,
+          "donor_p90_pct": 2.448280892685122,
+          "byst_p90_pct": 0.1361960641704027,
+          "byst_slot_worst_p90_pct": 0.9257400472649469,
+          "byst_gt1_layouts": 8
+        },
+        "FlatDense13": {
+          "outage_pct": 13.129171851680596,
+          "net_resc_total": 3012.5,
+          "wire_bits": 15.789481608072915,
+          "billed_bits": 16.397501627604164,
+          "ok_pct": 66.77147569337355,
+          "n_dual_total": 6982.75,
+          "sender_macs_slot": 1306.4082682291664,
+          "helper_exec_macs_slot": 266.4703125,
+          "helper_forecast_macs_slot": 1186.7419921875,
+          "total_macs_slot": 2759.620572916667,
+          "joint_ok_pct": 98.0859375,
+          "donor_p90_pct": 2.447859707460743,
+          "byst_p90_pct": 0.1328171409055946,
+          "byst_slot_worst_p90_pct": 0.9596793871784755,
+          "byst_gt1_layouts": 13
+        },
+        "Dense8_Pruned": {
+          "outage_pct": 13.00198789427569,
+          "net_resc_total": 3318.75,
+          "wire_bits": 16.206026204427083,
+          "billed_bits": 16.609700520833332,
+          "ok_pct": 75.01134216458783,
+          "n_dual_total": 4985.5,
+          "sender_macs_slot": 903.5638020833333,
+          "helper_exec_macs_slot": 92.4287109375,
+          "helper_forecast_macs_slot": 452.97929687499993,
+          "total_macs_slot": 1448.9718098958333,
+          "joint_ok_pct": 97.70833333333333,
+          "donor_p90_pct": 2.449794004500997,
+          "byst_p90_pct": 0.13916691126328215,
+          "byst_slot_worst_p90_pct": 0.9268154857383661,
+          "byst_gt1_layouts": 10
+        },
+        "Dense24_Pruned": {
+          "outage_pct": 12.999129470413155,
+          "net_resc_total": 3326.0,
+          "wire_bits": 16.287923177083332,
+          "billed_bits": 16.685078938802086,
+          "ok_pct": 74.79833704400825,
+          "n_dual_total": 5303.0,
+          "sender_macs_slot": 2672.63203125,
+          "helper_exec_macs_slot": 276.1048828125,
+          "helper_forecast_macs_slot": 1363.1912109374998,
+          "total_macs_slot": 4311.928124999999,
+          "joint_ok_pct": 97.83854166666666,
+          "donor_p90_pct": 2.451948444306457,
+          "byst_p90_pct": 0.13941031290639788,
+          "byst_slot_worst_p90_pct": 0.9344620060254434,
+          "byst_gt1_layouts": 11
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "outage_pct": 13.00500190595022,
+          "net_resc_total": 3311.75,
+          "wire_bits": 16.30931803385417,
+          "billed_bits": 16.640116373697918,
+          "ok_pct": 75.16681665846745,
+          "n_dual_total": 5034.5,
+          "sender_macs_slot": 898.544140625,
+          "helper_exec_macs_slot": 92.44375,
+          "helper_forecast_macs_slot": 455.7806640625,
+          "total_macs_slot": 1446.7685546875,
+          "joint_ok_pct": 97.78645833333333,
+          "donor_p90_pct": 2.450648689418206,
+          "byst_p90_pct": 0.14030649168281342,
+          "byst_slot_worst_p90_pct": 0.928145273226221,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_Full": {
+          "outage_pct": 13.016219631754335,
+          "net_resc_total": 3284.75,
+          "wire_bits": 16.403474934895833,
+          "billed_bits": 16.760457356770836,
+          "ok_pct": 74.02643276380557,
+          "n_dual_total": 5630.5,
+          "sender_macs_slot": 1004.0436197916667,
+          "helper_exec_macs_slot": 92.03496093750002,
+          "helper_forecast_macs_slot": 451.9935546875,
+          "total_macs_slot": 1548.0721354166667,
+          "joint_ok_pct": 97.83203125,
+          "donor_p90_pct": 2.450424011764982,
+          "byst_p90_pct": 0.13899483675121876,
+          "byst_slot_worst_p90_pct": 0.9156373854922321,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_Sparse": {
+          "outage_pct": 13.015715234362801,
+          "net_resc_total": 3286.0,
+          "wire_bits": 16.31267496744792,
+          "billed_bits": 16.672770182291664,
+          "ok_pct": 74.53234695873576,
+          "n_dual_total": 5348.0,
+          "sender_macs_slot": 896.8977213541666,
+          "helper_exec_macs_slot": 92.02128906249999,
+          "helper_forecast_macs_slot": 452.36269531249997,
+          "total_macs_slot": 1441.2817057291668,
+          "joint_ok_pct": 97.87760416666666,
+          "donor_p90_pct": 2.4507407953219777,
+          "byst_p90_pct": 0.13894719244901693,
+          "byst_slot_worst_p90_pct": 0.9142404536913883,
+          "byst_gt1_layouts": 10
+        },
+        "V16_PhyMoE_SingleOnly": {
+          "outage_pct": 13.049927612401438,
+          "net_resc_total": 3203.75,
+          "wire_bits": 14.872578938802082,
+          "billed_bits": 15.148518880208332,
+          "ok_pct": 75.91191259071313,
+          "n_dual_total": 0.0,
+          "sender_macs_slot": 708.4142578125,
+          "helper_exec_macs_slot": 90.4162109375,
+          "helper_forecast_macs_slot": 419.598046875,
+          "total_macs_slot": 1218.428515625,
+          "joint_ok_pct": 97.79296875,
+          "donor_p90_pct": 2.4495258739441303,
+          "byst_p90_pct": 0.13813949328503441,
+          "byst_slot_worst_p90_pct": 0.9115923382781516,
+          "byst_gt1_layouts": 10
+        }
+      },
+      "tests": {
+        "V16PhyMoE_minus_Rule_V12_24+1b": {
+          "mean": -0.2131494131135644,
+          "ci95": [
+            -0.24128053506387473,
+            -0.18631818017894922
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.94848809569633e-07,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_24+1b": {
+          "mean": -0.11135806189211159,
+          "ci95": [
+            -0.14287254283631276,
+            -0.08047147316352407
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.853314675473622e-06,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Rule_MultiUE_16+9b": {
+          "mean": -0.10851666789195089,
+          "ci95": [
+            -0.13733298624711757,
+            -0.08028998389035384
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.639188647270203e-08,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_V15_Original_Bandit": {
+          "mean": -0.016205381646948624,
+          "ci95": [
+            -0.03131684570145079,
+            -0.001499623292867644
+          ],
+          "p_perm": 0.04481910361792764,
+          "p_wilcoxon": 0.07877889242861358,
+          "wins_neg": 21,
+          "losses_pos": 11,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.22409551808963818
+        },
+        "V16PhyMoE_minus_FlatDense13": {
+          "mean": -0.11345661731779338,
+          "ci95": [
+            -0.13692802866594428,
+            -0.09090182753595116
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.656612873077393e-10,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        },
+        "V16PhyMoE_minus_Dense8_Pruned": {
+          "mean": 0.013727340087113765,
+          "ci95": [
+            0.003723684898434089,
+            0.024103908050009483
+          ],
+          "p_perm": 0.012999740005199895,
+          "p_wilcoxon": 0.019034598532438433,
+          "wins_neg": 10,
+          "losses_pos": 20,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.07799844003119938
+        },
+        "V16PhyMoE_minus_Dense24_Pruned": {
+          "mean": 0.016585763949646254,
+          "ci95": [
+            0.005829244372913055,
+            0.0285243968634687
+          ],
+          "p_perm": 0.005699886002279954,
+          "p_wilcoxon": 0.009141517067794667,
+          "wins_neg": 8,
+          "losses_pos": 23,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.034199316013679724
+        },
+        "V16PhyMoE_minus_EpistMoE_Upgraded_Sparse": {
+          "mean": 0.010713328412581602,
+          "ci95": [
+            -0.0014781221057911672,
+            0.02281770891175159
+          ],
+          "p_perm": 0.1001779964400712,
+          "p_wilcoxon": 0.05477055814709804,
+          "wins_neg": 11,
+          "losses_pos": 20,
+          "ties_zero": 1,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.500889982200356
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_Full": {
+          "mean": -0.0005043973915330457,
+          "ci95": [
+            -0.002799951770747395,
+            0.0018173886305588639
+          ],
+          "p_perm": 0.6905261894762105,
+          "p_wilcoxon": 0.7149691035683771,
+          "wins_neg": 12,
+          "losses_pos": 11,
+          "ties_zero": 9,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 1.0
+        },
+        "V16PhyMoE_minus_V16_PhyMoE_SingleOnly": {
+          "mean": -0.03421237803863772,
+          "ci95": [
+            -0.04663884182588332,
+            -0.022223689030375967
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.8580240703559236e-05,
+          "wins_neg": 26,
+          "losses_pos": 4,
+          "ties_zero": 2,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00011999760004799905
+        }
+      }
+    }
+  },
+  "suite2_reg1_matched_wire": {
+    "b5.5": {
+      "methods": {
+        "Rule_V12_24+1b": {
+          "mean_out_pct": 13.588811215956415,
+          "mean_total_macs_slot": 0.0,
+          "n_valid": 32
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean_out_pct": 13.521425521945424,
+          "mean_total_macs_slot": 218.92687685523543,
+          "n_valid": 32
+        },
+        "V15_Original_Bandit": {
+          "mean_out_pct": 13.489755164084528,
+          "mean_total_macs_slot": 1124.2890942770782,
+          "n_valid": 32
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean_out_pct": 13.47587970822429,
+          "mean_total_macs_slot": 1151.4762289244713,
+          "n_valid": 32
+        },
+        "Dense8_Pruned": {
+          "mean_out_pct": 13.460986553165773,
+          "mean_total_macs_slot": 1209.4197820125682,
+          "n_valid": 32
+        },
+        "Dense24_Pruned": {
+          "mean_out_pct": 13.436686399571453,
+          "mean_total_macs_slot": 3620.259540230805,
+          "n_valid": 32
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean_out_pct": 13.432234759184016,
+          "mean_total_macs_slot": 1189.7742022588423,
+          "n_valid": 32
+        },
+        "Route_Random": {
+          "mean_out_pct": 13.456576112527305,
+          "mean_total_macs_slot": 1203.8956377669895,
+          "n_valid": 32
+        },
+        "Misrouted_PhyMoE": {
+          "mean_out_pct": 13.714359855031093,
+          "mean_total_macs_slot": 1081.2779044669128,
+          "n_valid": 32
+        },
+        "V16_PhyMoE_Sparse": {
+          "mean_out_pct": 13.429508053354855,
+          "mean_total_macs_slot": 1207.405177594786,
+          "n_valid": 32
+        }
+      },
+      "tests": {
+        "Rule_V12_24+1b": {
+          "mean": -0.1593031626015579,
+          "ci95": [
+            -0.18607432804258,
+            -0.13209672906152115
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 1,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean": -0.0919174685905699,
+          "ci95": [
+            -0.11499613311225945,
+            -0.06857233655686885
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.4295801520347595e-07,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "V15_Original_Bandit": {
+          "mean": -0.06024711072967301,
+          "ci95": [
+            -0.07815326349545192,
+            -0.04234442483549092
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 6.905756890773773e-07,
+          "wins_neg": 28,
+          "losses_pos": 4,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean": -0.046371654869434537,
+          "ci95": [
+            -0.062194657083985465,
+            -0.02973882690320817
+          ],
+          "p_perm": 3.999920001599968e-05,
+          "p_wilcoxon": 6.794929504394531e-06,
+          "wins_neg": 29,
+          "losses_pos": 3,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0001999960000799984
+        },
+        "Dense8_Pruned": {
+          "mean": -0.031478499810918936,
+          "ci95": [
+            -0.04490560111824765,
+            -0.018002548758797893
+          ],
+          "p_perm": 0.00011999760004799904,
+          "p_wilcoxon": 0.00021386053413152695,
+          "wins_neg": 24,
+          "losses_pos": 8,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00047999040019199615
+        },
+        "Dense24_Pruned": {
+          "mean": -0.007178346216598158,
+          "ci95": [
+            -0.016064096419433144,
+            0.0023278890897233816
+          ],
+          "p_perm": 0.1381172376552469,
+          "p_wilcoxon": 0.09081820072606206,
+          "wins_neg": 22,
+          "losses_pos": 10,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.2762344753104938
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean": -0.002726705829160403,
+          "ci95": [
+            -0.01240311167143059,
+            0.007354840985029225
+          ],
+          "p_perm": 0.5935481290374193,
+          "p_wilcoxon": 0.5360624515451491,
+          "wins_neg": 19,
+          "losses_pos": 13,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.5935481290374193
+        },
+        "Route_Random": {
+          "mean": -0.027068059172449976,
+          "ci95": [
+            -0.0419389160348944,
+            -0.012641712911974022
+          ],
+          "p_perm": 0.00125997480050399,
+          "p_wilcoxon": 0.0023907003924250603,
+          "wins_neg": 23,
+          "losses_pos": 9,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00377992440151197
+        },
+        "Misrouted_PhyMoE": {
+          "mean": -0.2848518016762385,
+          "ci95": [
+            -0.3169159963149752,
+            -0.2519699812260008
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.656612873077393e-10,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        }
+      }
+    },
+    "b7.0": {
+      "methods": {
+        "Rule_V12_24+1b": {
+          "mean_out_pct": 13.461070336284399,
+          "mean_total_macs_slot": 0.0,
+          "n_valid": 32
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean_out_pct": 13.386592901142137,
+          "mean_total_macs_slot": 274.22067644430115,
+          "n_valid": 32
+        },
+        "V15_Original_Bandit": {
+          "mean_out_pct": 13.367947025391123,
+          "mean_total_macs_slot": 1191.9603514252756,
+          "n_valid": 32
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean_out_pct": 13.351879469481648,
+          "mean_total_macs_slot": 1202.5194622046765,
+          "n_valid": 32
+        },
+        "Dense8_Pruned": {
+          "mean_out_pct": 13.33198514742167,
+          "mean_total_macs_slot": 1263.7215601723692,
+          "n_valid": 32
+        },
+        "Dense24_Pruned": {
+          "mean_out_pct": 13.30732860624984,
+          "mean_total_macs_slot": 3782.154717075992,
+          "n_valid": 32
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean_out_pct": 13.30975938253357,
+          "mean_total_macs_slot": 1251.1202484680457,
+          "n_valid": 32
+        },
+        "Route_Random": {
+          "mean_out_pct": 13.326743107444747,
+          "mean_total_macs_slot": 1255.0279170922495,
+          "n_valid": 32
+        },
+        "Misrouted_PhyMoE": {
+          "mean_out_pct": 13.61836655725221,
+          "mean_total_macs_slot": 1138.4196803735335,
+          "n_valid": 32
+        },
+        "V16_PhyMoE_Sparse": {
+          "mean_out_pct": 13.300586501685917,
+          "mean_total_macs_slot": 1265.5424689172728,
+          "n_valid": 32
+        }
+      },
+      "tests": {
+        "Rule_V12_24+1b": {
+          "mean": -0.1604838345984837,
+          "ci95": [
+            -0.18506702953757795,
+            -0.13573741236074352
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.656612873077393e-10,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean": -0.0860063994562214,
+          "ci95": [
+            -0.11547985542371582,
+            -0.05737102629526598
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.476207196712494e-07,
+          "wins_neg": 26,
+          "losses_pos": 6,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "V15_Original_Bandit": {
+          "mean": -0.06736052370520795,
+          "ci95": [
+            -0.08513010646224167,
+            -0.05028995472417376
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.561137080192566e-08,
+          "wins_neg": 29,
+          "losses_pos": 3,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean": -0.051292967795733,
+          "ci95": [
+            -0.0689541759830156,
+            -0.03390894445395262
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.596542567014694e-06,
+          "wins_neg": 26,
+          "losses_pos": 6,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Dense8_Pruned": {
+          "mean": -0.03139864573575518,
+          "ci95": [
+            -0.04542329458884436,
+            -0.017870053010552715
+          ],
+          "p_perm": 0.0001399972000559989,
+          "p_wilcoxon": 0.00021386053413152695,
+          "wins_neg": 23,
+          "losses_pos": 9,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0005599888002239956
+        },
+        "Dense24_Pruned": {
+          "mean": -0.00674210456392399,
+          "ci95": [
+            -0.02090676449569272,
+            0.007512038963681161
+          ],
+          "p_perm": 0.3667726645467091,
+          "p_wilcoxon": 0.5000474993139505,
+          "wins_neg": 19,
+          "losses_pos": 13,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.3667726645467091
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean": -0.009172880847656106,
+          "ci95": [
+            -0.019496232878596646,
+            0.0010510215728317725
+          ],
+          "p_perm": 0.09311813763724726,
+          "p_wilcoxon": 0.12404650263488293,
+          "wins_neg": 19,
+          "losses_pos": 13,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.18623627527449452
+        },
+        "Route_Random": {
+          "mean": -0.026156605758830886,
+          "ci95": [
+            -0.04020119610056905,
+            -0.012043737707892431
+          ],
+          "p_perm": 0.001119977600447991,
+          "p_wilcoxon": 0.0013326280750334263,
+          "wins_neg": 24,
+          "losses_pos": 8,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0033599328013439733
+        },
+        "Misrouted_PhyMoE": {
+          "mean": -0.3177800555662941,
+          "ci95": [
+            -0.3480821414876719,
+            -0.28747024155513334
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 4.656612873077393e-10,
+          "wins_neg": 32,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        }
+      }
+    },
+    "b8.5": {
+      "methods": {
+        "Rule_V12_24+1b": {
+          "mean_out_pct": 13.563066976011743,
+          "mean_total_macs_slot": 0.0,
+          "n_valid": 31
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean_out_pct": 13.477435665167135,
+          "mean_total_macs_slot": 324.97087308095166,
+          "n_valid": 31
+        },
+        "V15_Original_Bandit": {
+          "mean_out_pct": 13.272383256401962,
+          "mean_total_macs_slot": 1263.0007462853387,
+          "n_valid": 32
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean_out_pct": 13.25302344100533,
+          "mean_total_macs_slot": 1250.452194902424,
+          "n_valid": 32
+        },
+        "Dense8_Pruned": {
+          "mean_out_pct": 13.230209883597311,
+          "mean_total_macs_slot": 1313.115229915337,
+          "n_valid": 32
+        },
+        "Dense24_Pruned": {
+          "mean_out_pct": 13.207357278664967,
+          "mean_total_macs_slot": 3937.615698331614,
+          "n_valid": 32
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean_out_pct": 13.214801229879242,
+          "mean_total_macs_slot": 1305.4555514720116,
+          "n_valid": 32
+        },
+        "Route_Random": {
+          "mean_out_pct": 13.231179928346016,
+          "mean_total_macs_slot": 1301.8387665122034,
+          "n_valid": 32
+        },
+        "Misrouted_PhyMoE": {
+          "mean_out_pct": 14.164686839802389,
+          "mean_total_macs_slot": 1246.8886337651643,
+          "n_valid": 28
+        },
+        "V16_PhyMoE_Sparse": {
+          "mean_out_pct": 13.202124033316668,
+          "mean_total_macs_slot": 1315.4252614216034,
+          "n_valid": 32
+        }
+      },
+      "tests": {
+        "Rule_V12_24+1b": {
+          "mean": -0.171835731490341,
+          "ci95": [
+            -0.19991306209792267,
+            -0.1450916248971046
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 31,
+          "n_excluded": 1,
+          "p_holm": 0.00017999640007199856
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean": -0.08620442064573326,
+          "ci95": [
+            -0.11646890148546242,
+            -0.057256382792993235
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.6195699572563171e-06,
+          "wins_neg": 25,
+          "losses_pos": 6,
+          "ties_zero": 0,
+          "n_layouts": 31,
+          "n_excluded": 1,
+          "p_holm": 0.00017999640007199856
+        },
+        "V15_Original_Bandit": {
+          "mean": -0.07025922308529536,
+          "ci95": [
+            -0.08849961692886628,
+            -0.05333081230599556
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 2.3283064365386963e-09,
+          "wins_neg": 30,
+          "losses_pos": 2,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean": -0.05089940768866391,
+          "ci95": [
+            -0.06843795412726103,
+            -0.033452262948026605
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.802295446395874e-05,
+          "wins_neg": 24,
+          "losses_pos": 8,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.00017999640007199856
+        },
+        "Dense8_Pruned": {
+          "mean": -0.028085850280645114,
+          "ci95": [
+            -0.04094809618613457,
+            -0.016164631095669468
+          ],
+          "p_perm": 0.0001399972000559989,
+          "p_wilcoxon": 0.0001338697038590908,
+          "wins_neg": 23,
+          "losses_pos": 9,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0005599888002239956
+        },
+        "Dense24_Pruned": {
+          "mean": -0.00523324534830058,
+          "ci95": [
+            -0.019308294137536486,
+            0.008548361761417931
+          ],
+          "p_perm": 0.4660306793864123,
+          "p_wilcoxon": 0.5859751221723855,
+          "wins_neg": 18,
+          "losses_pos": 14,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.4660306793864123
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean": -0.012677196562575349,
+          "ci95": [
+            -0.0228995977593414,
+            -0.002325674965478271
+          ],
+          "p_perm": 0.024199516009679806,
+          "p_wilcoxon": 0.022786711808294058,
+          "wins_neg": 21,
+          "losses_pos": 11,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.04839903201935961
+        },
+        "Route_Random": {
+          "mean": -0.029055895029349105,
+          "ci95": [
+            -0.04198915750959272,
+            -0.01633526914425075
+          ],
+          "p_perm": 0.00021999560008799824,
+          "p_wilcoxon": 0.0001777801662683487,
+          "wins_neg": 25,
+          "losses_pos": 7,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0006599868002639947
+        },
+        "Misrouted_PhyMoE": {
+          "mean": -0.33188227699688067,
+          "ci95": [
+            -0.3643557946402351,
+            -0.29895128540820637
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 7.450580596923828e-09,
+          "wins_neg": 28,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 28,
+          "n_excluded": 4,
+          "p_holm": 0.00017999640007199856
+        }
+      }
+    },
+    "b10.0": {
+      "methods": {
+        "Rule_V12_24+1b": {
+          "mean_out_pct": 13.480243047200453,
+          "mean_total_macs_slot": 0.0,
+          "n_valid": 31
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean_out_pct": 13.508859451344543,
+          "mean_total_macs_slot": 372.6784933882825,
+          "n_valid": 30
+        },
+        "V15_Original_Bandit": {
+          "mean_out_pct": 13.383095448285879,
+          "mean_total_macs_slot": 1342.852737860692,
+          "n_valid": 31
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean_out_pct": 13.177564276233042,
+          "mean_total_macs_slot": 1298.8192150992886,
+          "n_valid": 32
+        },
+        "Dense8_Pruned": {
+          "mean_out_pct": 13.145347402248058,
+          "mean_total_macs_slot": 1359.8567496562116,
+          "n_valid": 32
+        },
+        "Dense24_Pruned": {
+          "mean_out_pct": 13.12628414929725,
+          "mean_total_macs_slot": 4072.969530947427,
+          "n_valid": 32
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean_out_pct": 13.139646194645128,
+          "mean_total_macs_slot": 1357.9017512060332,
+          "n_valid": 32
+        },
+        "Route_Random": {
+          "mean_out_pct": 13.154289257648774,
+          "mean_total_macs_slot": 1341.3015024254553,
+          "n_valid": 32
+        },
+        "Misrouted_PhyMoE": {
+          "mean_out_pct": 14.658589664253647,
+          "mean_total_macs_slot": 1364.474863605464,
+          "n_valid": 24
+        },
+        "V16_PhyMoE_Sparse": {
+          "mean_out_pct": 13.129095561900366,
+          "mean_total_macs_slot": 1359.8311590121777,
+          "n_valid": 32
+        }
+      },
+      "tests": {
+        "Rule_V12_24+1b": {
+          "mean": -0.16467958706196575,
+          "ci95": [
+            -0.19019738260125635,
+            -0.13922268007653346
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.313225746154785e-10,
+          "wins_neg": 31,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 31,
+          "n_excluded": 1,
+          "p_holm": 0.00017999640007199856
+        },
+        "Rule_MultiUE_16+9b": {
+          "mean": -0.08167491643247914,
+          "ci95": [
+            -0.10770793990666724,
+            -0.05650981990788897
+          ],
+          "p_perm": 3.999920001599968e-05,
+          "p_wilcoxon": 1.1920928955078125e-06,
+          "wins_neg": 25,
+          "losses_pos": 5,
+          "ties_zero": 0,
+          "n_layouts": 30,
+          "n_excluded": 2,
+          "p_holm": 0.0002399952000959981
+        },
+        "V15_Original_Bandit": {
+          "mean": -0.06753198814739125,
+          "ci95": [
+            -0.09042402901964751,
+            -0.04565626994098036
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 9.955838322639465e-07,
+          "wins_neg": 26,
+          "losses_pos": 5,
+          "ties_zero": 0,
+          "n_layouts": 31,
+          "n_excluded": 1,
+          "p_holm": 0.00017999640007199856
+        },
+        "Bandit_Phy_SameSlot": {
+          "mean": -0.04846871433267477,
+          "ci95": [
+            -0.06715498810536369,
+            -0.030025839937287847
+          ],
+          "p_perm": 7.999840003199936e-05,
+          "p_wilcoxon": 4.397472366690636e-05,
+          "wins_neg": 25,
+          "losses_pos": 7,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0003999920001599968
+        },
+        "Dense8_Pruned": {
+          "mean": -0.0162518403476917,
+          "ci95": [
+            -0.029113748359297854,
+            -0.00412064219394563
+          ],
+          "p_perm": 0.016439671206575867,
+          "p_wilcoxon": 0.02400159277021885,
+          "wins_neg": 21,
+          "losses_pos": 11,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.0493190136197276
+        },
+        "Dense24_Pruned": {
+          "mean": 0.0028114126031161535,
+          "ci95": [
+            -0.010290290495959732,
+            0.01602816150849445
+          ],
+          "p_perm": 0.6818863622727546,
+          "p_wilcoxon": 0.5607573566958308,
+          "wins_neg": 14,
+          "losses_pos": 18,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.6818863622727546
+        },
+        "EpistMoE_Upgraded_Sparse": {
+          "mean": -0.010550632744760396,
+          "ci95": [
+            -0.021479322997539706,
+            -0.0004548658386879685
+          ],
+          "p_perm": 0.06027879442411152,
+          "p_wilcoxon": 0.11498490627855062,
+          "wins_neg": 19,
+          "losses_pos": 13,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.12055758884822304
+        },
+        "Route_Random": {
+          "mean": -0.025193695748407574,
+          "ci95": [
+            -0.03914171470878454,
+            -0.011757117083668472
+          ],
+          "p_perm": 0.0013799724005519889,
+          "p_wilcoxon": 0.0015479698777198792,
+          "wins_neg": 23,
+          "losses_pos": 9,
+          "ties_zero": 0,
+          "n_layouts": 32,
+          "n_excluded": 0,
+          "p_holm": 0.005519889602207955
+        },
+        "Misrouted_PhyMoE": {
+          "mean": -0.35622919856735563,
+          "ci95": [
+            -0.3933937202813368,
+            -0.31970541923674417
+          ],
+          "p_perm": 1.999960000799984e-05,
+          "p_wilcoxon": 1.1920928955078125e-07,
+          "wins_neg": 24,
+          "losses_pos": 0,
+          "ties_zero": 0,
+          "n_layouts": 24,
+          "n_excluded": 8,
+          "p_holm": 0.00017999640007199856
+        }
+      }
+    }
+  },
+  "suite3_helper": {
+    "Legacy_5Step": {
+      "outage_pct": 13.473221359011285,
+      "net_resc_per_layout": 68.3125,
+      "solves_per_layout": 2024.28125,
+      "helper_macs_event": 0.0,
+      "helper_total_macs_slot": 0.0
+    },
+    "Dev4Grid_Rule": {
+      "outage_pct": 13.481952147289931,
+      "net_resc_per_layout": 67.65625,
+      "solves_per_layout": 1806.28125,
+      "helper_macs_event": 0.0,
+      "helper_total_macs_slot": 0.0
+    },
+    "Helper_MoE_Misrouted": {
+      "outage_pct": 13.467383698142376,
+      "net_resc_per_layout": 68.7421875,
+      "solves_per_layout": 1827.03125,
+      "helper_macs_event": 328.39414193245244,
+      "helper_total_macs_slot": 311.27578124999997
+    },
+    "Helper_Dense8": {
+      "outage_pct": 13.445397136599016,
+      "net_resc_per_layout": 70.3984375,
+      "solves_per_layout": 1720.9921875,
+      "helper_macs_event": 328.39414193245244,
+      "helper_total_macs_slot": 311.27578124999997
+    },
+    "Helper_Dense24": {
+      "outage_pct": 13.446342698081654,
+      "net_resc_per_layout": 70.328125,
+      "solves_per_layout": 1717.640625,
+      "helper_macs_event": 985.1824257973574,
+      "helper_total_macs_slot": 933.82734375
+    },
+    "Proposed_Helper_MoE": {
+      "outage_pct": 13.444870833662595,
+      "net_resc_per_layout": 70.4375,
+      "solves_per_layout": 1713.671875,
+      "helper_macs_event": 328.39414193245244,
+      "helper_total_macs_slot": 311.27578124999997
+    }
+  },
+  "suite3_helper_tests": {
+    "Legacy_5Step": {
+      "out_diff": {
+        "mean": -0.02835052534869098,
+        "ci95": [
+          -0.04172884849967171,
+          -0.015584663016732754
+        ],
+        "p_perm": 0.00015999680006399873,
+        "p_wilcoxon": 0.0007424977143829657,
+        "wins_neg": 22,
+        "losses_pos": 8,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.0004799904001919962
+      },
+      "resc_diff": {
+        "mean": 2.125,
+        "ci95": [
+          1.1640625,
+          3.125195312499997
+        ],
+        "p_perm": 0.00017999640007199856,
+        "p_wilcoxon": 0.0006582499471688975,
+        "wins_neg": 8,
+        "losses_pos": 22,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0
+      }
+    },
+    "Dev4Grid_Rule": {
+      "out_diff": {
+        "mean": -0.037081313627337575,
+        "ci95": [
+          -0.04852947881293388,
+          -0.025634950415800977
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 1.2980082051476175e-05,
+        "wins_neg": 27,
+        "losses_pos": 4,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 9.99980000399992e-05
+      },
+      "resc_diff": {
+        "mean": 2.78125,
+        "ci95": [
+          1.9140625,
+          3.6484375
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 1.1740441152709484e-05,
+        "wins_neg": 4,
+        "losses_pos": 27,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0
+      }
+    },
+    "Helper_MoE_Misrouted": {
+      "out_diff": {
+        "mean": -0.02251286447978204,
+        "ci95": [
+          -0.030301817667304585,
+          -0.014988458327624283
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.186542217302034e-05,
+        "wins_neg": 28,
+        "losses_pos": 4,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 9.99980000399992e-05
+      },
+      "resc_diff": {
+        "mean": 1.6953125,
+        "ci95": [
+          1.125,
+          2.28125
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.6429803704441466e-05,
+        "wins_neg": 4,
+        "losses_pos": 28,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0
+      }
+    },
+    "Helper_Dense8": {
+      "out_diff": {
+        "mean": -0.0005263029364209193,
+        "ci95": [
+          -0.0043334827337148454,
+          0.003440035073939365
+        ],
+        "p_perm": 0.8005639887202256,
+        "p_wilcoxon": 0.6280778762455845,
+        "wins_neg": 14,
+        "losses_pos": 11,
+        "ties_zero": 7,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 1.0
+      },
+      "resc_diff": {
+        "mean": 0.0390625,
+        "ci95": [
+          -0.2578125,
+          0.328125
+        ],
+        "p_perm": 0.8434831303373933,
+        "p_wilcoxon": 0.7051880127824803,
+        "wins_neg": 11,
+        "losses_pos": 14,
+        "ties_zero": 7,
+        "n_layouts": 32,
+        "n_excluded": 0
+      }
+    },
+    "Helper_Dense24": {
+      "out_diff": {
+        "mean": -0.0014718644190597485,
+        "ci95": [
+          -0.0064175955231778594,
+          0.0035102927429694255
+        ],
+        "p_perm": 0.5695086098278035,
+        "p_wilcoxon": 0.540042972791406,
+        "wins_neg": 15,
+        "losses_pos": 12,
+        "ties_zero": 5,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 1.0
+      },
+      "resc_diff": {
+        "mean": 0.109375,
+        "ci95": [
+          -0.265625,
+          0.484375
+        ],
+        "p_perm": 0.6010279794404112,
+        "p_wilcoxon": 0.5875260140960374,
+        "wins_neg": 12,
+        "losses_pos": 15,
+        "ties_zero": 5,
+        "n_layouts": 32,
+        "n_excluded": 0
+      }
+    }
+  },
+  "suite4_b14_ablations": {
+    "DropExp0_SingleRescue": {
+      "outage_pct": 13.389939651492886,
+      "net_resc_total": 2385.5,
+      "wire_bits": 9.895222981770832,
+      "ok_pct": 78.40977174854757,
+      "total_macs_slot": 1072.2896484375,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.01617191294306014,
+        "ci95": [
+          -0.028295102348299114,
+          -0.0034471069947450356
+        ],
+        "p_perm": 0.018099638007239856,
+        "p_wilcoxon": 0.014694239329820225,
+        "wins_neg": 21,
+        "losses_pos": 10,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.08969820603587927
+      }
+    },
+    "DropExp1_JointMultiSrc": {
+      "outage_pct": 13.427560958482013,
+      "net_resc_total": 2295.25,
+      "wire_bits": 9.969775390625,
+      "ok_pct": 78.8893329333275,
+      "total_macs_slot": 1033.9479817708332,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.05379321993218675,
+        "ci95": [
+          -0.0697038428982541,
+          -0.039248251700310786
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 2.036800493173276e-06,
+        "wins_neg": 29,
+        "losses_pos": 3,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    },
+    "DropExp2_RobustUnc": {
+      "outage_pct": 13.74248282949373,
+      "net_resc_total": 1538.75,
+      "wire_bits": 6.613028971354167,
+      "ok_pct": 64.37296885349764,
+      "total_macs_slot": 987.6983723958333,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.36871509094390253,
+        "ci95": [
+          -0.3985045434898956,
+          -0.3391199359165528
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 4.656612873077393e-10,
+        "wins_neg": 32,
+        "losses_pos": 0,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    },
+    "Misrouted_PhyMoE": {
+      "outage_pct": 13.746325972610926,
+      "net_resc_total": 1529.25,
+      "wire_bits": 6.710982259114584,
+      "ok_pct": 64.55983174606311,
+      "total_macs_slot": 977.48515625,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.3725582340611004,
+        "ci95": [
+          -0.40554815926195603,
+          -0.34010107675663714
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 4.656612873077393e-10,
+        "wins_neg": 32,
+        "losses_pos": 0,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    },
+    "Route_Random": {
+      "outage_pct": 13.39591383682711,
+      "net_resc_total": 2371.75,
+      "wire_bits": 9.863533528645833,
+      "ok_pct": 78.76810991404423,
+      "total_macs_slot": 1086.3954427083336,
+      "role_hist_total": [
+        49237.25,
+        49276.5,
+        48432.0
+      ],
+      "V16PhyMoE_minus_x": {
+        "mean": -0.022146098277283338,
+        "ci95": [
+          -0.035550926732158844,
+          -0.00894905739998168
+        ],
+        "p_perm": 0.0029799404011919763,
+        "p_wilcoxon": 0.004833329214214509,
+        "wins_neg": 23,
+        "losses_pos": 7,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.020859582808343834
+      }
+    },
+    "Loss_CF_PureBCE": {
+      "outage_pct": 13.385969729275093,
+      "net_resc_total": 2395.75,
+      "wire_bits": 9.764229329427083,
+      "ok_pct": 78.85610836887281,
+      "total_macs_slot": 1082.8798828125,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.012201990725266898,
+        "ci95": [
+          -0.021629343364700994,
+          -0.002856603923347207
+        ],
+        "p_perm": 0.017939641207175856,
+        "p_wilcoxon": 0.016374662026503912,
+        "wins_neg": 21,
+        "losses_pos": 8,
+        "ties_zero": 3,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.08969820603587927
+      }
+    },
+    "Sup_PureLocalBandit": {
+      "outage_pct": 13.398427923115893,
+      "net_resc_total": 2365.75,
+      "wire_bits": 9.209753417968749,
+      "ok_pct": 77.94869182551406,
+      "total_macs_slot": 1116.4033854166667,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.02466018456606639,
+        "ci95": [
+          -0.04082629621448277,
+          -0.008756155277716053
+        ],
+        "p_perm": 0.005939881202375952,
+        "p_wilcoxon": 0.00909243072448965,
+        "wins_neg": 22,
+        "losses_pos": 10,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.035639287214255716
+      }
+    },
+    "Bellman_LegacyRand": {
+      "outage_pct": 13.360063188071312,
+      "net_resc_total": 2458.0,
+      "wire_bits": 9.307344563802083,
+      "ok_pct": 80.66384570148587,
+      "total_macs_slot": 1111.6585286458335,
+      "V16PhyMoE_minus_x": {
+        "mean": 0.013704550478513905,
+        "ci95": [
+          0.0060114196196701586,
+          0.021155046128035065
+        ],
+        "p_perm": 0.001979960400791984,
+        "p_wilcoxon": 0.002762407466545288,
+        "wins_neg": 10,
+        "losses_pos": 20,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.015839683206335872
+      }
+    },
+    "Pricing_Greedy0": {
+      "outage_pct": 13.49249368907605,
+      "net_resc_total": 2139.75,
+      "wire_bits": 10.383866373697916,
+      "ok_pct": 73.7189623316148,
+      "total_macs_slot": 840.1245442708333,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.11872595052622248,
+        "ci95": [
+          -0.14269770666278955,
+          -0.09442201560164605
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 3.259629011154175e-09,
+        "wins_neg": 30,
+        "losses_pos": 2,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    },
+    "Pricing_Fixed1P": {
+      "outage_pct": 13.41802866899354,
+      "net_resc_total": 2318.25,
+      "wire_bits": 8.025740559895834,
+      "ok_pct": 82.45031914302308,
+      "total_macs_slot": 959.2110026041667,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.04426093044371368,
+        "ci95": [
+          -0.06318413261811934,
+          -0.025315463087477137
+        ],
+        "p_perm": 0.00021999560008799824,
+        "p_wilcoxon": 0.0002776211272860767,
+        "wins_neg": 25,
+        "losses_pos": 6,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.001979960400791984
+      }
+    },
+    "Pricing_Fixed2P": {
+      "outage_pct": 13.41866646590509,
+      "net_resc_total": 2317.0,
+      "wire_bits": 7.8659912109375005,
+      "ok_pct": 82.77362170378518,
+      "total_macs_slot": 975.8350911458333,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.04489872735526479,
+        "ci95": [
+          -0.06335637568833828,
+          -0.02624296215621987
+        ],
+        "p_perm": 0.00017999640007199856,
+        "p_wilcoxon": 7.910653948783875e-05,
+        "wins_neg": 24,
+        "losses_pos": 6,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.0017999640007199855
+      }
+    },
+    "Pricing_CreditOnly": {
+      "outage_pct": 13.38601691211037,
+      "net_resc_total": 2395.5,
+      "wire_bits": 9.830061848958334,
+      "ok_pct": 79.93173704360947,
+      "total_macs_slot": 1042.4704427083334,
+      "V16PhyMoE_minus_x": {
+        "mean": -0.012249173560542337,
+        "ci95": [
+          -0.022704865557923476,
+          -0.0018710361678324662
+        ],
+        "p_perm": 0.030679386412271754,
+        "p_wilcoxon": 0.054793825488457605,
+        "wins_neg": 17,
+        "losses_pos": 14,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.09203815923681527
+      }
+    },
+    "Proto_Old24_1b": {
+      "outage_pct": 13.388175749532703,
+      "net_resc_total": 2391.0,
+      "wire_bits": 9.975333658854167,
+      "ok_pct": 77.9440394853612,
+      "total_macs_slot": 838.219140625,
+      "role_hist_total": [
+        68556.0,
+        68505.5,
+        16770.25
+      ],
+      "V16PhyMoE_minus_x": {
+        "mean": -0.014408010982875252,
+        "ci95": [
+          -0.028663901435877742,
+          0.00040674676758778173
+        ],
+        "p_perm": 0.06103877922441551,
+        "p_wilcoxon": 0.028883918458224064,
+        "wins_neg": 21,
+        "losses_pos": 10,
+        "ties_zero": 1,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.12207755844883102
+      }
+    },
+    "Proto_NoRcpt_0b": {
+      "outage_pct": 13.527409395444245,
+      "net_resc_total": 2055.25,
+      "wire_bits": 10.033984375,
+      "ok_pct": 52.57366559040747,
+      "total_macs_slot": 838.2087239583334,
+      "role_hist_total": [
+        69533.5,
+        70783.0,
+        16506.75
+      ],
+      "V16PhyMoE_minus_x": {
+        "mean": -0.1536416568944197,
+        "ci95": [
+          -0.1856467440429195,
+          -0.1212690805935102
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 1.7732617826385742e-06,
+        "wins_neg": 30,
+        "losses_pos": 2,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    },
+    "Dense8_Old24_1b": {
+      "outage_pct": 13.385859354255874,
+      "net_resc_total": 2396.0,
+      "wire_bits": 10.050004069010416,
+      "ok_pct": 77.66920197935826,
+      "total_macs_slot": 838.0270833333333,
+      "role_hist_total": [
+        68497.0,
+        68336.5,
+        16889.25
+      ],
+      "V16PhyMoE_minus_x": {
+        "mean": -0.012091615706046582,
+        "ci95": [
+          -0.02693259191837784,
+          0.003276232092487224
+        ],
+        "p_perm": 0.13055738885222296,
+        "p_wilcoxon": 0.12541825262679368,
+        "wins_neg": 19,
+        "losses_pos": 11,
+        "ties_zero": 2,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.13055738885222296
+      }
+    },
+    "Dense8_NoRcpt_0b": {
+      "outage_pct": 13.53321910662218,
+      "net_resc_total": 2041.75,
+      "wire_bits": 10.0626953125,
+      "ok_pct": 52.653329174025934,
+      "total_macs_slot": 836.25703125,
+      "role_hist_total": [
+        69174.5,
+        70698.75,
+        16549.75
+      ],
+      "V16PhyMoE_minus_x": {
+        "mean": -0.15945136807235366,
+        "ci95": [
+          -0.191827440753227,
+          -0.1271233390554579
+        ],
+        "p_perm": 1.999960000799984e-05,
+        "p_wilcoxon": 1.2780880376660913e-06,
+        "wins_neg": 30,
+        "losses_pos": 2,
+        "ties_zero": 0,
+        "n_layouts": 32,
+        "n_excluded": 0,
+        "p_holm": 0.00031999360012799745
+      }
+    }
+  },
+  "suite5_fl_scarcity": {
+    "StdFedAvg_100": {
+      "outage_pct": 13.376830921786176,
+      "net_resc_total": 2417.5,
+      "total_macs_slot": 1087.5034505208332
+    },
+    "LocalPriv_PhyMoE_100": {
+      "outage_pct": 13.42120503513003,
+      "net_resc_total": 2311.25,
+      "total_macs_slot": 1071.0380208333336
+    },
+    "FedPhyMoE_50": {
+      "outage_pct": 13.390020126038692,
+      "net_resc_total": 2386.25,
+      "total_macs_slot": 1091.76875
+    },
+    "FedDense24_50": {
+      "outage_pct": 13.38233387543858,
+      "net_resc_total": 2404.75,
+      "total_macs_slot": 3273.47734375
+    },
+    "LocalPriv_PhyMoE_50": {
+      "outage_pct": 13.439764874639621,
+      "net_resc_total": 2266.0,
+      "total_macs_slot": 1079.5703125
+    },
+    "FedPhyMoE_25": {
+      "outage_pct": 13.393826503543998,
+      "net_resc_total": 2377.25,
+      "total_macs_slot": 1097.5257161458335
+    },
+    "FedDense24_25": {
+      "outage_pct": 13.38836106866598,
+      "net_resc_total": 2389.75,
+      "total_macs_slot": 3306.2640625000004
+    },
+    "LocalPriv_PhyMoE_25": {
+      "outage_pct": 13.482764345659671,
+      "net_resc_total": 2162.5,
+      "total_macs_slot": 1075.9704427083334
+    },
+    "FedPhyMoE_10": {
+      "outage_pct": 13.469556611483513,
+      "net_resc_total": 2193.75,
+      "total_macs_slot": 1101.1511067708334
+    },
+    "FedDense24_10": {
+      "outage_pct": 13.395843400622308,
+      "net_resc_total": 2371.75,
+      "total_macs_slot": 3339.3470703125
+    },
+    "LocalPriv_PhyMoE_10": {
+      "outage_pct": 13.655494618536434,
+      "net_resc_total": 1748.0,
+      "total_macs_slot": 1037.052734375
+    }
+  },
+  "suite5_fl_tests": {
+    "FedPhyMoE100_vs_LocalPriv100": {
+      "mean": -0.047437296580201765,
+      "ci95": [
+        -0.06595015072919887,
+        -0.030302957935764926
+      ],
+      "p_perm": 3.999920001599968e-05,
+      "p_wilcoxon": 4.8580240703559236e-05,
+      "wins_neg": 25,
+      "losses_pos": 5,
+      "ties_zero": 2,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 0.00011999760004799905
+    },
+    "FedPhyMoE100_vs_StdFedAvg100": {
+      "mean": -0.0030631832363505196,
+      "ci95": [
+        -0.007408480994730897,
+        0.0012289452124315775
+      ],
+      "p_perm": 0.18335633287334252,
+      "p_wilcoxon": 0.11545309793510215,
+      "wins_neg": 17,
+      "losses_pos": 10,
+      "ties_zero": 5,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 0.18335633287334252
+    },
+    "FedPhyMoE50_vs_LocalPriv50": {
+      "mean": -0.049744748600930144,
+      "ci95": [
+        -0.07251892138087965,
+        -0.028573833465880688
+      ],
+      "p_perm": 5.999880002399952e-05,
+      "p_wilcoxon": 5.433475598692894e-05,
+      "wins_neg": 26,
+      "losses_pos": 6,
+      "ties_zero": 0,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 0.00011999760004799905
+    },
+    "FedPhyMoE25_vs_LocalPriv25": {
+      "mean": -0.08893784211567146,
+      "ci95": [
+        -0.11134324514865393,
+        -0.06816769378182544
+      ],
+      "p_perm": 1.999960000799984e-05,
+      "p_wilcoxon": 9.313225746154785e-09,
+      "wins_neg": 29,
+      "losses_pos": 2,
+      "ties_zero": 1,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 9.99980000399992e-05
+    },
+    "FedPhyMoE10_vs_LocalPriv10": {
+      "mean": -0.18593800705291993,
+      "ci95": [
+        -0.21357971229008804,
+        -0.15829677265910375
+      ],
+      "p_perm": 1.999960000799984e-05,
+      "p_wilcoxon": 4.656612873077393e-10,
+      "wins_neg": 32,
+      "losses_pos": 0,
+      "ties_zero": 0,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 9.99980000399992e-05
+    }
+  },
+  "suite5_four_zones": {
+    "Highway-HighMob": {
+      "expert_activation_pct": [
+        19.69,
+        20.39,
+        59.91
+      ],
+      "Local_Opt_out_pct": 15.022538442460318,
+      "Rule_MultiUE_16+9b_out_pct": 14.12637183779762,
+      "Dense8_Pruned_out_pct": 14.03984142485119,
+      "LocalPriv_10_out_pct": 14.235998728918648,
+      "FedPhyMoE_10_out_pct": 14.112250434027779,
+      "LocalPriv_100_out_pct": 14.097028459821429,
+      "V16_PhyMoE_Sparse_out_pct": 14.030905102926587,
+      "V16_PhyMoE_Sparse_net_resc": 599.5
+    },
+    "Dense-Coupled": {
+      "expert_activation_pct": [
+        21.71,
+        18.6,
+        59.69
+      ],
+      "Local_Opt_out_pct": 10.629413013202075,
+      "Rule_MultiUE_16+9b_out_pct": 9.741198119371948,
+      "Dense8_Pruned_out_pct": 9.686500186011903,
+      "LocalPriv_10_out_pct": 9.827271253052501,
+      "FedPhyMoE_10_out_pct": 9.770122672466423,
+      "LocalPriv_100_out_pct": 9.739175239907663,
+      "V16_PhyMoE_Sparse_out_pct": 9.677032955109127,
+      "V16_PhyMoE_Sparse_net_resc": 567.75
+    },
+    "O2I-FiberEdge": {
+      "expert_activation_pct": [
+        17.56,
+        22.52,
+        59.92
+      ],
+      "Local_Opt_out_pct": 17.54100131639194,
+      "Rule_MultiUE_16+9b_out_pct": 16.432310446714745,
+      "Dense8_Pruned_out_pct": 16.389658870860043,
+      "LocalPriv_10_out_pct": 16.71241188282204,
+      "FedPhyMoE_10_out_pct": 16.49765130160638,
+      "LocalPriv_100_out_pct": 16.440372751163768,
+      "V16_PhyMoE_Sparse_out_pct": 16.389388199690934,
+      "V16_PhyMoE_Sparse_net_resc": 688.75
+    },
+    "Tight-Backhaul": {
+      "expert_activation_pct": [
+        22.19,
+        18.86,
+        58.95
+      ],
+      "Local_Opt_out_pct": 14.344742063492063,
+      "Rule_MultiUE_16+9b_out_pct": 13.469005766369047,
+      "Dense8_Pruned_out_pct": 13.414884052579364,
+      "LocalPriv_10_out_pct": 13.848512679811508,
+      "FedPhyMoE_10_out_pct": 13.509540860615079,
+      "LocalPriv_100_out_pct": 13.416658916170636,
+      "V16_PhyMoE_Sparse_out_pct": 13.405777219742063,
+      "V16_PhyMoE_Sparse_net_resc": 569.0
+    }
+  },
+  "suite6_dynamic": {
+    "shock1_90_140": {
+      "V16_16+9b_PerSlot": {
+        "outage_pct": 13.089948461158212,
+        "wire_bits": 9.756953124999999,
+        "ok_pct": 69.08294504882639
+      },
+      "V16_Stationary": {
+        "outage_pct": 13.193747723675587,
+        "wire_bits": 9.367578125,
+        "ok_pct": 64.02168262168738
+      },
+      "V15_Orig_PerSlot": {
+        "outage_pct": 13.11318287866318,
+        "wire_bits": 8.9998046875,
+        "ok_pct": 68.21998732113451
+      },
+      "Old24+1b_PerSlot": {
+        "outage_pct": 13.115460249764883,
+        "wire_bits": 10.217031250000002,
+        "ok_pct": 66.45748378074225
+      },
+      "Old24+1b_Stationary": {
+        "outage_pct": 13.222990505236984,
+        "wire_bits": 10.0709765625,
+        "ok_pct": 62.66497142575896
+      },
+      "Rule_MultiUE_16+9b_PerSlot": {
+        "outage_pct": 13.145897123700902,
+        "wire_bits": 8.7917578125,
+        "ok_pct": 66.30578389866504
+      }
+    },
+    "shock2_140_200": {
+      "V16_16+9b_PerSlot": {
+        "outage_pct": 14.17761390825058,
+        "wire_bits": 9.664973958333334,
+        "ok_pct": 65.99129777406176
+      },
+      "V16_Stationary": {
+        "outage_pct": 14.247853825214237,
+        "wire_bits": 9.381852213541666,
+        "ok_pct": 60.92591122841027
+      },
+      "V15_Orig_PerSlot": {
+        "outage_pct": 14.179311493974229,
+        "wire_bits": 8.877539062499999,
+        "ok_pct": 67.25888617327229
+      },
+      "Old24+1b_PerSlot": {
+        "outage_pct": 14.216587162733667,
+        "wire_bits": 10.132291666666667,
+        "ok_pct": 59.603229345490675
+      },
+      "Old24+1b_Stationary": {
+        "outage_pct": 14.350737031458273,
+        "wire_bits": 10.158447265625,
+        "ok_pct": 46.991194184465854
+      },
+      "Rule_MultiUE_16+9b_PerSlot": {
+        "outage_pct": 14.290501214058821,
+        "wire_bits": 8.187418619791668,
+        "ok_pct": 59.08729145378185
+      }
+    }
+  },
+  "suite6_dynamic_tests": {
+    "shock1_90_140_V16PerSlot_minus_V16_Stationary": {
+      "mean": -0.10379926251737548,
+      "ci95": [
+        -0.1491018182622902,
+        -0.06576085839224229
+      ],
+      "p_perm": 9.1552734375e-05,
+      "p_wilcoxon": 9.1552734375e-05,
+      "wins_neg": 15,
+      "losses_pos": 1,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.000732421875
+    },
+    "shock1_90_140_V16PerSlot_minus_V15_Orig_PerSlot": {
+      "mean": -0.023234417504967464,
+      "ci95": [
+        -0.05317345246017816,
+        0.004482638772318752
+      ],
+      "p_perm": 0.15142822265625,
+      "p_wilcoxon": 0.18723798581492834,
+      "wins_neg": 10,
+      "losses_pos": 6,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.5230712890625
+    },
+    "shock1_90_140_V16PerSlot_minus_Old24+1b_PerSlot": {
+      "mean": -0.025511788606671026,
+      "ci95": [
+        -0.06229183612775435,
+        0.009813510431033364
+      ],
+      "p_perm": 0.199493408203125,
+      "p_wilcoxon": 0.21142578125,
+      "wins_neg": 10,
+      "losses_pos": 6,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.5230712890625
+    },
+    "shock1_90_140_V16PerSlot_minus_Old24+1b_Stationary": {
+      "mean": -0.13304204407877396,
+      "ci95": [
+        -0.18626698193554753,
+        -0.08677547726224064
+      ],
+      "p_perm": 3.0517578125e-05,
+      "p_wilcoxon": 3.0517578125e-05,
+      "wins_neg": 16,
+      "losses_pos": 0,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.00030517578125
+    },
+    "shock1_90_140_V16PerSlot_minus_Rule_MultiUE_16+9b_PerSlot": {
+      "mean": -0.05594866254268849,
+      "ci95": [
+        -0.11608542659095254,
+        0.010434373610888515
+      ],
+      "p_perm": 0.11346435546875,
+      "p_wilcoxon": 0.05535888671875,
+      "wins_neg": 11,
+      "losses_pos": 4,
+      "ties_zero": 1,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.5230712890625
+    },
+    "shock2_140_200_V16PerSlot_minus_V16_Stationary": {
+      "mean": -0.0702399169636575,
+      "ci95": [
+        -0.11511822882382294,
+        -0.028548167031826305
+      ],
+      "p_perm": 0.0072021484375,
+      "p_wilcoxon": 0.02154541015625,
+      "wins_neg": 11,
+      "losses_pos": 4,
+      "ties_zero": 1,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.043212890625
+    },
+    "shock2_140_200_V16PerSlot_minus_V15_Orig_PerSlot": {
+      "mean": -0.0016975857236497527,
+      "ci95": [
+        -0.031735949964245454,
+        0.028194785280871756
+      ],
+      "p_perm": 0.915069580078125,
+      "p_wilcoxon": 0.9381652397905107,
+      "wins_neg": 10,
+      "losses_pos": 6,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.915069580078125
+    },
+    "shock2_140_200_V16PerSlot_minus_Old24+1b_PerSlot": {
+      "mean": -0.03897325448308875,
+      "ci95": [
+        -0.0815869317365157,
+        0.0030283573327524547
+      ],
+      "p_perm": 0.1046142578125,
+      "p_wilcoxon": 0.04791259765625,
+      "wins_neg": 12,
+      "losses_pos": 3,
+      "ties_zero": 1,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.5230712890625
+    },
+    "shock2_140_200_V16PerSlot_minus_Old24+1b_Stationary": {
+      "mean": -0.17312312320769307,
+      "ci95": [
+        -0.24005207304833687,
+        -0.11376864626603482
+      ],
+      "p_perm": 3.0517578125e-05,
+      "p_wilcoxon": 3.0517578125e-05,
+      "wins_neg": 16,
+      "losses_pos": 0,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.00030517578125
+    },
+    "shock2_140_200_V16PerSlot_minus_Rule_MultiUE_16+9b_PerSlot": {
+      "mean": -0.11288730580824213,
+      "ci95": [
+        -0.17019305426191692,
+        -0.053325711397560545
+      ],
+      "p_perm": 0.0035400390625,
+      "p_wilcoxon": 0.005157470703125,
+      "wins_neg": 13,
+      "losses_pos": 3,
+      "ties_zero": 0,
+      "n_layouts": 16,
+      "n_excluded": 0,
+      "p_holm": 0.0247802734375
+    }
+  },
+  "suite4_pure_protocol_dense8_tests": {
+    "Dense8_16+9b_minus_Dense8_Old24_1b": {
+      "mean": -0.005357232635510634,
+      "ci95": [
+        -0.021559575799149435,
+        0.011859973904148976
+      ],
+      "p_perm": 0.5361892762144758,
+      "p_wilcoxon": 0.31757172010838985,
+      "wins_neg": 17,
+      "losses_pos": 14,
+      "ties_zero": 1,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 0.5361892762144758
+    },
+    "Dense8_16+9b_minus_Dense8_NoRcpt_0b": {
+      "mean": -0.1527169850018177,
+      "ci95": [
+        -0.18485988279340473,
+        -0.12023926857768108
+      ],
+      "p_perm": 1.999960000799984e-05,
+      "p_wilcoxon": 1.91612681359325e-06,
+      "wins_neg": 29,
+      "losses_pos": 2,
+      "ties_zero": 1,
+      "n_layouts": 32,
+      "n_excluded": 0,
+      "p_holm": 3.999920001599968e-05
+    }
+  }
+}

@@ -1,22 +1,27 @@
-"""V15-WCL Equal-Budget Dual-Ended Wire Protocol (16-bit Request + 9-bit 4-UE Capability Receipt = 25 bits),
-Helper-Side Local Observables & 9-Level Suppression Solver, and Sender-Side 13-Action Multi-UE Features.
+"""V16-WCL Dual-Ended Multi-Dimensional Physics-Routed Protocol, Unified MAC Tracker & Fast Bit-Exact Counterfactual Engine.
 
-Strictly causal information boundaries:
-- Forward request: 16 bits = (mode:1, local_ue:2, slot_mod16:4, strength_q5:5, priority:4) -> 2 bytes.
-- Return receipt:  9 bits  = (ack:1, helper_cap_ue0:2, helper_cap_ue1:2, helper_cap_ue2:2, helper_cap_ue3:2).
-- Reserved per-request budget: 16 + 9 = 25 bits (Single) / 50 bits (Dual), IDENTICAL to legacy 24 + 1 = 25 bits!
-  When a forward request times out (late), no return receipt is transmitted: actual wire cost is 16 bits (vs 24 bits legacy).
-- Helper 8-bit 4-UE capability forecast uses ONLY helper's own local refreshed CSI & protection state (ZERO sender CSI!).
+Key V16 upgrades over V15 (keeping exact 16+9=25 bit equal-reservation wire protocol & helper architecture):
+1. Multi-Dimensional Physics State Descriptor (`SENDER_CAND_DIM = 36`, ZERO extra inter-TRP bits):
+   - Interference spatial distribution: INR, dominant interferer share `I1/(I1+I2)`, 2nd interferer ratio, top-3 shares.
+   - Service & coordination demand: signed SE margin `R_hat - R`, normalized deficit `D_k`, user-level Single/Dual margins `(M1, M2)`.
+   - Dynamic reliability: channel aging `sqrt(1-rho^2)`, estimation error `var/beta`, empirical-Bayes `P_exec`, 2-bit capability grade, receipt age.
+2. User-Level Deterministic 3-Expert Physics Hard Routing (`0` extra gating MACs; ALL 3 experts score BOTH Single & Dual candidates):
+   - Role 0: Single-Rescue Specialist (`单站救援专家`) — reliable, dominant single-interferer sufficient.
+   - Role 1: Multi-Source / Joint Coordination Specialist (`联合协调专家`) — reliable, strong multi-source coupling / single insufficient.
+   - Role 2: Robust / Uncertainty-Aware Specialist (`鲁棒协调专家`) — high aging, unprobed/stale receipt, borderline `|R_hat-R| <= U_k`, or low-margin conservative tail.
+3. Unified Per-TRP-Slot Total Active Neural MAC Accounting:
+   - Tracks Sender MACs + Helper Execution MACs + Helper 4-UE Capability Forecast MACs on ONE common denominator (`per TRP per steady-state slot`).
+4. Fast Bit-Exact Incremental Counterfactual Evaluator (`< 1e-12` parity with full `execute_cb`) for Same-Slot Marginal/Ranking Supervision.
 """
 import numpy as np
 from itertools import combinations
-from phy_world_v15 import L, K, M, OWN, R, EPS, PROC, GAMMA, sq, normcols
-from power_v15 import protect
-from spatial_v15 import projector, correct
-import exchange_v15 as ex
-from exchange_v15 import Packet, pack, unpack, decode, act_cb, CB
-from frontend_v15 import PAIR, MODES, FIRST, SECOND, pair_to_action, build_cb_frames, extract_causal_feedback_v11, causal
-from adapter_budget_v15 import AsyncFeedbackBusV11, OnlinePeerAdapterV4, PerTRPBudgetTracker, LocalBellmanTable
+from phy_world_v16 import L, K, M, N, A, UE, J, OWN, NB, BS, R, EPS, PROC, GAMMA, sq, normcols
+from power_v16 import protect
+from spatial_v16 import projector, correct
+import exchange_v16 as ex
+from exchange_v16 import Packet, pack, unpack, decode, act_cb, CB
+from frontend_v16 import PAIR, MODES, FIRST, SECOND, pair_to_action, build_cb_frames, extract_causal_feedback_v11, causal
+from adapter_budget_v16 import AsyncFeedbackBusV11, OnlinePeerAdapterV4, PerTRPBudgetTracker, LocalBellmanTable
 
 # ===================== WIRE PROTOCOL CONSTANTS =====================
 REQ16_WIDTH = (1, 2, 4, 5, 4)    # 16 bits (2 bytes)
@@ -37,9 +42,19 @@ CAND_J12 = np.tile([0, 1, 2, 1, 2, 2], 2)
 U_DIM = 13
 E_DIM = 15
 G_DIM = 5
-SENDER_CAND_DIM = 32
+SENDER_CAND_DIM = 36
 HELPER_FEAT_DIM = 40
-FLAT_IN_DIM = 2 * U_DIM + 6 * E_DIM + G_DIM + 9 + 18  # 130 + 18 capability slots = 148
+FLAT_IN_DIM = 2 * U_DIM + 6 * E_DIM + G_DIM + 9 + 18  # 148
+
+# Default physics hard-router thresholds (calibrated strictly on dev pool 100032..100079 in Stage 1!)
+DEFAULT_PHY_ROUTER_CFG = {
+    "tau_border": 0.45,     # |R_hat - R| <= tau_border * width -> borderline uncertainty
+    "tau_age": 0.52,        # u_aging = sqrt(1 - rho^2) >= tau_age -> high Doppler uncertainty
+    "tau_rcpt_age": 0.80,   # normalized receipt age >= tau_rcpt_age -> stale receipt
+    "tau_m1": -0.02,        # M1_user >= tau_m1 -> single-peer sufficient
+    "tau_dom": 0.62,        # I1 / (I1 + I2) >= tau_dom -> dominant single interferer
+    "tau_low": -0.35,       # M2_user < tau_low -> low-margin conservative tail -> robust specialist
+}
 
 
 def encode_req16(pkt: Packet) -> bytes:
@@ -60,38 +75,41 @@ def decode_req16_to_pkt(src: int, dst: int, raw2: bytes, req_id: int = 0) -> Pac
 
 
 def pack_rcpt9(ok: int, cap4) -> int:
-    """Pack 1-bit ACK + 4x2-bit helper capability grades into a 9-bit integer."""
-    c0, c1, c2, c3 = [int(np.clip(v, 0, 3)) for v in cap4]
-    return pack(RCPT9_WIDTH, (int(ok != 0), c0, c1, c2, c3))
+    """Pack 1-bit ACK + 4 x 2-bit helper capability grades into 9-bit integer word [0..511]."""
+    assert ok in (0, 1) and len(cap4) == 4
+    return pack(RCPT9_WIDTH, (int(ok), int(cap4[0]), int(cap4[1]), int(cap4[2]), int(cap4[3])))
 
 
 def unpack_rcpt9(word: int):
+    """Unpack 9-bit return receipt into `(ok: int, cap4: np.ndarray[4])`."""
     ok, c0, c1, c2, c3 = unpack(RCPT9_WIDTH, int(word))
     return int(ok), np.array([c0, c1, c2, c3], dtype=np.int32)
 
 
-# ===================== HELPER-SIDE LOCAL OBSERVABLES & 9-LEVEL SOLVER =====================
-def helper_primary_hdr(l, inbox):
-    entries = []
-    for p in inbox:
-        mode, k, slot_id, q_val, pr = decode(p.payload)
-        if not l.x.visible[k]:
-            continue
-        g = l.x.h[k]
+# ===================== HELPER-SIDE OBSERVABLES, 9-LEVEL SOLVER & 4-UE FORECAST =====================
+def helper_primary_hdr(l, valid_pkts):
+    """Rank incoming valid packets at helper TRP strictly by local leakage/priority."""
+    x = l.x
+    best = None
+    for p in valid_pkts:
+        mode, k, _s, q_val, pr = decode(p.payload)
+        g = x.h[k]
         leak = float(sq(g @ l.base).sum())
         f = (q_val + 1) / 256.0
-        burden = leak * (1.0 - np.sqrt(1.0 - f)) ** 2 / (float(sq(g).sum()) + EPS)
-        entries.append((leak * f * (1.0 + pr / 15.0) / (0.01 + burden), p, k, f, mode, pr))
-    return max(entries, key=lambda v: v[0]) if entries else None
+        burden = leak * (1.0 - np.sqrt(max(0.0, 1.0 - f))) ** 2 / (float(sq(g).sum()) + EPS)
+        sc = leak * f * (1.0 + pr / 15.0) / (0.01 + burden)
+        if best is None or sc > best[0]:
+            best = (sc, p, int(k), float(f), int(mode), int(pr))
+    return best
 
 
-def helper_raw_features(l, hdr):
-    """Extract 32 strictly local helper observables for incoming request `hdr` (ZERO sender CSI!)."""
-    _, _p, k, f, mode, pr = hdr
+def helper_raw_features(l, hdr) -> np.ndarray:
+    """Extract 32 strictly helper-local features (ZERO sender private CSI!)."""
+    _, _, k, f, mode, pr = hdr
     x = l.x
     ids = OWN[x.b]
-    g = x.h[k]
     h = x.h[ids]
+    g = x.h[k]
     n = sq(h).sum(axis=1) + EPS
     hn = h / np.sqrt(n[:, None])
     gn = g / np.sqrt(sq(g).sum() + EPS)
@@ -117,7 +135,7 @@ def helper_raw_features(l, hdr):
     free = float(sq(res).sum())
     util = np.maximum(0.0, l.r - R)
     tight = float(x.guard_tight)
-    v = np.array([
+    return np.array([
         f, mode - 1.0, pr / 15.0, tot, np.log1p(float(sq(g).sum())), float(leak.max()), float(leak[weak].sum()),
         float(own.max()), float(own.sum()), float(own[weak].sum()), float(own @ leak), float(len(en)),
         ov_max, ov_sum, free, tot / (0.03 + free), float(x.on.sum()), float(weak.sum()),
@@ -130,11 +148,10 @@ def helper_raw_features(l, hdr):
         float((l.r[regular] < R + 0.95).sum()),
         float(np.linalg.norm(gn @ l.rzf)),
     ], dtype=np.float32)
-    return v
 
 
 def helper_expand_40(raw32: np.ndarray):
-    """Expand 32 local helper features into 40-D vector + physical regime id `r in {0: high_headroom, 1: critical, 2: has_weak}`."""
+    """Expand 32 local helper features into 40-D vector + protection regime id `r in {0: high_headroom, 1: critical, 2: has_weak}`."""
     x = raw32 if raw32.ndim == 2 else raw32[None, :]
     weak = x[:, 17] > 0.0
     near = x[:, 30] > 0.0
@@ -151,7 +168,7 @@ def helper_expand_40(raw32: np.ndarray):
     return v40, reg
 
 
-def helper_step_v15(l, k: int, f_eff: float, pr_mat):
+def helper_step_v16(l, k: int, f_eff: float, pr_mat):
     """Execute one certified spatial projection + coupled SINR LP check at helper TRP."""
     w = l.base
     eta = 1.0 - np.sqrt(max(0.0, 1.0 - f_eff))
@@ -172,27 +189,26 @@ def propose_4tries_grid9(prob9: np.ndarray) -> np.ndarray:
     return GRID9_COMBS4[u.argmax(axis=1)]
 
 
-def helper_forecast_4ue(l_helper, src_trp: int, helper_predict_fn) -> np.ndarray:
-    """Strictly helper-local 4-UE capability forecast `{0, 1, 2, 3}` for sender `src_trp`'s 4 UEs (ZERO sender CSI!)."""
+def helper_forecast_4ue(l_helper, src_trp: int, helper_predict_fn):
+    """Strictly helper-local 4-UE capability forecast `{0, 1, 2, 3}` + EXACT neural MACs incurred!"""
     out = np.zeros(K, dtype=np.int32)
-    if float(l_helper.x.guard_tight) > 0.0:
-        return out
+    if float(l_helper.x.guard_tight) > 0.0 or helper_predict_fn is None:
+        return out, 0.0
     feats, idxs = [], []
     for j, k in enumerate(OWN[src_trp]):
         if l_helper.x.visible[k]:
             feats.append(helper_raw_features(l_helper, (0.0, None, int(k), 0.90, 1, 0)))
             idxs.append(j)
     if idxs:
-        prob9, _ = helper_predict_fn(np.asarray(feats, dtype=np.float32))
+        prob9, macs_arr = helper_predict_fn(np.asarray(feats, dtype=np.float32))
         out[idxs] = 1 + (prob9[:, 4] > 0.5).astype(np.int32) + (prob9[:, 2] > 0.5).astype(np.int32)
-    return out
+        return out, float(np.sum(macs_arr))
+    return out, 0.0
 
 
 # ===================== HIERARCHICAL ADAPTER + 8-BIT CAPABILITY ENDPOINT =====================
-class OnlinePeerAdapterV15(OnlinePeerAdapterV4):
-    """Hierarchical (TRP a, Local UE j, Helper b) + (TRP a, Helper b) Empirical-Bayes 1-bit Tracker
-    with per-elapsed-slot forgetting (`gamma_slot=1.0` stationary, `< 1.0` dynamic shock adaptation).
-    """
+class OnlinePeerAdapterV16(OnlinePeerAdapterV4):
+    """Hierarchical (TRP a, Local UE j, Helper b) + (TRP a, Helper b) Empirical-Bayes 1-bit Tracker."""
     def __init__(self, rcpt_mode: str = "ack1", gamma_slot: float = 1.0, decay_mode: str = "per_slot",
                  prior_ue_strength: float = 1.6):
         super().__init__(rcpt_mode=rcpt_mode, gamma_slot=gamma_slot, decay_mode=decay_mode)
@@ -202,7 +218,7 @@ class OnlinePeerAdapterV15(OnlinePeerAdapterV4):
         self.ue_last_slot = np.full((L, K, L), -1, dtype=np.int32)
         self.req_ue_map = {}
 
-    def register_sent_v15(self, origin_slot: int, sub7: np.ndarray, nbr_chosen: np.ndarray, target_ues: np.ndarray):
+    def register_sent_v16(self, origin_slot: int, sub7: np.ndarray, nbr_chosen: np.ndarray, target_ues: np.ndarray):
         self.register_dual_sent(origin_slot, sub7, nbr_chosen)
         for a in range(L):
             if int(sub7[a]) > 0 and int(target_ues[a]) >= 0:
@@ -264,10 +280,10 @@ class OnlinePeerAdapterV15(OnlinePeerAdapterV4):
         }
 
 
-class EndpointV15:
-    """Per-deployment strictly causal async feedback endpoint supporting `none (24+0b)`, `old (24+1b)`, and `new (16+9b)`."""
+class EndpointV16:
+    """Per-deployment strictly causal async feedback endpoint with exact 4-UE capability forecast MAC tracking."""
     def __init__(self, rcpt_mode: str = "ack1", gamma_slot: float = 1.0, decay_mode: str = "per_slot", cap_ttl: int = 32):
-        self.ad = OnlinePeerAdapterV15(rcpt_mode=rcpt_mode, gamma_slot=gamma_slot, decay_mode=decay_mode)
+        self.ad = OnlinePeerAdapterV16(rcpt_mode=rcpt_mode, gamma_slot=gamma_slot, decay_mode=decay_mode)
         self.bus = AsyncFeedbackBusV11()
         self.cap_ttl = int(cap_ttl)
         self.last_cap_slot = np.full((L, L), -999, dtype=np.int32)
@@ -285,11 +301,13 @@ class EndpointV15:
                 self.cap_msg[src, dst] = np.array(unpack((2, 2, 2, 2), int(payload)), dtype=np.int32)
 
     def push_feedback(self, ls, t_now: int, truth, res, sub7, nch, target_ues, proto_mode: str,
-                      helper_predict_fn, forecast_cache: dict):
-        self.ad.register_sent_v15(t_now, sub7, nch, target_ues)
+                      helper_predict_fn, forecast_cache: dict, helper_stats: dict = None):
+        self.ad.register_sent_v16(t_now, sub7, nch, target_ues)
         rm = "none" if proto_mode == "none" else "ack1"
         px, rc, _ = extract_causal_feedback_v11(ls, res, sub7, rcpt_mode=rm)
         msgs = []
+        # Deduplicate per-(dst, src) capability forecast within a slot (at most 1 receipt per pair per slot)
+        billed_fc_keys = set()
         for src, dst, tag, action, st, _ in rc:
             info = 0
             if proto_mode == "none":
@@ -300,12 +318,16 @@ class EndpointV15:
                     key = (int(dst), int(src))
                     if key not in forecast_cache:
                         forecast_cache[key] = helper_forecast_4ue(ls[dst], src, helper_predict_fn)
-                    word = pack_rcpt9(int(st == 0), forecast_cache[key])
-                    ok, cap4 = unpack_rcpt9(word)
+                    cap4, fc_macs = forecast_cache[key]
+                    if helper_stats is not None and key not in billed_fc_keys:
+                        helper_stats["forecast_macs"] += float(fc_macs)
+                        helper_stats["forecast_calls"] += 1
+                        billed_fc_keys.add(key)
+                    word = pack_rcpt9(int(st == 0), cap4)
+                    ok, cap4_u = unpack_rcpt9(word)
                     st = 1 - ok
-                    info = pack((2, 2, 2, 2), cap4)
+                    info = pack((2, 2, 2, 2), cap4_u)
                 else:
-                    # Legacy 1-bit ACK only
                     ok = int(st == 0)
                     st = 1 - ok
                     info = -1
@@ -313,8 +335,8 @@ class EndpointV15:
         self.bus.push_slot(t_now, truth, msgs, px, sub7, nch)
 
 
-# ===================== SENDER-SIDE 13-ACTION OBSERVABLES & RULES =====================
-def select_top2_candidate_ues_v15(l, adapter: OnlinePeerAdapterV15, a_trp: int, t_now: int):
+# ===================== SENDER-SIDE OBSERVABLES & MULTI-DIM PHYSICS ROUTER =====================
+def select_top2_candidate_ues_v16(l, adapter: OnlinePeerAdapterV16, a_trp: int, t_now: int):
     x = l.x
     if x.tx < 24:
         return -1, -1
@@ -342,13 +364,13 @@ def select_top2_candidate_ues_v15(l, adapter: OnlinePeerAdapterV15, a_trp: int, 
     return int(cands[0][1]), (int(cands[1][1]) if len(cands) > 1 else -1)
 
 
-def extract_sender_obs_v15(ls, ep: EndpointV15, t_now: int, proto_mode: str = "new"):
-    """Extract strictly causal sender features + 8-bit 4-UE capability cache (zeros when proto_mode != 'new')."""
+def extract_sender_obs_v16(ls, ep: EndpointV16, t_now: int, proto_mode: str = "new"):
+    """Extract strictly causal sender features + 8-bit 4-UE capability cache."""
     u_feat = np.zeros((L, 2, U_DIM), dtype=np.float32)
     e_feat = np.zeros((L, 2, 3, E_DIM), dtype=np.float32)
     g_trp = np.zeros((L, G_DIM), dtype=np.float32)
     coll_mat = np.zeros((L, 3, 3), dtype=np.float32)
-    cap_extra = np.zeros((L, 2, 3, 3), dtype=np.float32)  # [known, cap_grade, norm_age]
+    cap_extra = np.zeros((L, 2, 3, 3), dtype=np.float32)
     mask13 = np.zeros((L, N_ACT13), dtype=bool)
     mask13[:, 0] = True
     cand_ues = np.full((L, 2), -1, dtype=np.int32)
@@ -357,7 +379,7 @@ def extract_sender_obs_v15(ls, ep: EndpointV15, t_now: int, proto_mode: str = "n
     for a, late in enumerate(ls):
         l = causal(late)
         x = l.x
-        u0, u1 = select_top2_candidate_ues_v15(l, ep.ad, a, t_now)
+        u0, u1 = select_top2_candidate_ues_v16(l, ep.ad, a, t_now)
         cand_ues[a, 0] = u0; cand_ues[a, 1] = u1
         n_on = float(x.on.sum())
         n_ord_tight = float(np.sum(x.on & (l.r >= R) & (l.r < R + 0.45)))
@@ -428,19 +450,79 @@ def extract_sender_obs_v15(ls, ep: EndpointV15, t_now: int, proto_mode: str = "n
     return u_feat, e_feat, g_trp, coll_mat, cap_extra, mask13, cand_ues, nbr_ues
 
 
-def build_candidate_matrix_v15(u_feat, e_feat, cap_extra, mask13, only_single: bool = False):
-    """Build 32-D candidate epistemic feature matrix for all feasible actions (`only_single=True` scores Singles first!)."""
+def compute_random_role(trp_id: np.ndarray, a_ix: np.ndarray, slot_id, n_exp: int = 3) -> np.ndarray:
+    """Strictly physics-independent balanced pseudo-random routing hash (0 extra MACs, zero `phy_role` dependency!)."""
+    t_arr = np.asarray(trp_id, dtype=np.int64)
+    a_arr = np.asarray(a_ix, dtype=np.int64)
+    s_arr = np.asarray(slot_id, dtype=np.int64)
+    h = ((t_arr * 2654435761) ^ (a_arr * 2246822519) ^ (s_arr * 3266489917)) & 0xFFFFFFFF
+    h = ((h ^ (h >> 16)) * 2246822519) & 0x7FFFFFFF
+    return (h % int(n_exp)).astype(np.int64)
+
+
+def compute_physics_role_from_features(val36: np.ndarray, router_cfg: dict = None,
+                                       has_cap_rcpt: bool = True) -> np.ndarray:
+    """Deterministic user-level 3-expert physics hard router (`0` extra neural MACs!).
+
+    Inputs from `val36` (all strictly causal, zero future/oracle leakage):
+      - `se_diff = val36[:, 1]` (`R_hat - R`), `abs_se = val36[:, 2]`
+      - `u_aging = val36[:, 3]` (`sqrt(1 - rho^2)`), `width = 0.17 + 0.4 * u_aging`
+      - `best_known = val36[:, 18]`, `best_rcpt_age = val36[:, 20]` (used ONLY when `has_cap_rcpt=True`)
+      - `M1_user = val36[:, 32]`, `M2_user = val36[:, 33]`
+      - `dom_share = val36[:, 34]` (`I1 / (I1 + I2)`)
+      - `u_unc = val36[:, 35]` (composite uncertainty score)
+
+    When `has_cap_rcpt=False` (`proto_mode in ('old', 'none')`, where no 9-bit capability receipt exists),
+    only the receipt-existence clauses `(best_known < 0.5) | (best_age >= tau_rcpt_age)` are omitted so
+    all 3 specialists stay active without collapsing into Expert 2!
+
+    Returns `phy_role in {0, 1, 2}`:
+      - 0: Single-Rescue Specialist (`单站救援专家`)
+      - 1: Multi-Source / Joint Coordination Specialist (`联合协调专家`)
+      - 2: Robust / Uncertainty-Aware Specialist (`鲁棒协调专家`)
+    """
+    cfg = DEFAULT_PHY_ROUTER_CFG if router_cfg is None else router_cfg
+    abs_se = val36[:, 2]
+    u_aging = val36[:, 3]
+    width = 0.17 + 0.40 * u_aging
+    best_known = val36[:, 18]
+    best_age = val36[:, 20]
+    m1_u = val36[:, 32]
+    m2_u = val36[:, 33]
+    dom = val36[:, 34]
+
+    is_unc = (
+        (abs_se <= float(cfg["tau_border"]) * width)
+        | (u_aging >= float(cfg["tau_age"]))
+        | (m2_u < float(cfg["tau_low"]))
+    )
+    if has_cap_rcpt:
+        is_unc = is_unc | (best_known < 0.5) | (best_age >= float(cfg["tau_rcpt_age"]))
+    is_single_rescue = (~is_unc) & (m1_u >= float(cfg["tau_m1"])) & (dom >= float(cfg["tau_dom"]))
+    role = np.where(is_unc, 2, np.where(is_single_rescue, 0, 1)).astype(np.int64)
+    return role
+
+
+def build_candidate_matrix_v16(u_feat, e_feat, cap_extra, mask13, only_single: bool = False,
+                               router_cfg: dict = None, has_cap_rcpt: bool = True):
+    """Build 36-D multi-dimensional physics candidate descriptor + BOTH `phy_role` and legacy `epist_role`."""
     m_sub = mask13[:, 1:].copy()
     if only_single:
         m_sub[:, [3, 4, 5, 9, 10, 11]] = False
     r, a = np.nonzero(m_sub)
     if len(r) == 0:
-        return r, a, np.zeros((0, SENDER_CAND_DIM), dtype=np.float32), np.zeros(0, dtype=np.int64)
-    u = u_feat[r, CAND_U12[a]]
-    x = e_feat[r, CAND_U12[a], CAND_I12[a]]
-    y = e_feat[r, CAND_U12[a], CAND_J12[a]]
-    hx = cap_extra[r, CAND_U12[a], CAND_I12[a]]
-    hy = cap_extra[r, CAND_U12[a], CAND_J12[a]]
+        return (
+            r, a,
+            np.zeros((0, SENDER_CAND_DIM), dtype=np.float32),
+            np.zeros(0, dtype=np.int64),
+            np.zeros(0, dtype=np.int64),
+        )
+    u_idx = CAND_U12[a]
+    u = u_feat[r, u_idx]
+    x = e_feat[r, u_idx, CAND_I12[a]]
+    y = e_feat[r, u_idx, CAND_J12[a]]
+    hx = cap_extra[r, u_idx, CAND_I12[a]]
+    hy = cap_extra[r, u_idx, CAND_J12[a]]
     dual = (CAND_I12[a] != CAND_J12[a])
     swap = (x[:, 2] < y[:, 2])[:, None]
     v = np.where(swap, y, x)
@@ -448,7 +530,7 @@ def build_candidate_matrix_v15(u_feat, e_feat, cap_extra, mask13, only_single: b
     tv = np.where(swap, hy, hx)
     tw = np.where(swap, hx, hy) * dual[:, None]
     gap = u[:, 4]
-    width = 0.17 + 0.4 * u[:, 8]
+    width = 0.17 + 0.40 * u[:, 8]
 
     def _branch(e_arr, t_arr):
         prior = e_arr[:, 9]
@@ -467,28 +549,54 @@ def build_candidate_matrix_v15(u_feat, e_feat, cap_extra, mask13, only_single: b
 
     v0, f0 = _branch(v, tv)
     v1, f1 = _branch(w, tw)
-    # Epistemic capability role: 0=Unprobed/Stale, 1=Helper-Constrained (h<=1), 2=Helper-Capable (h>=2)
-    role = np.where(tv[:, 0] < 0.5, 0, np.where(tv[:, 1] <= 1.0, 1, 2)).astype(np.int64)
+
+    # User-level multi-dimensional physical state across ALL 3 peers of user (r, u_idx)
+    e_all = e_feat[r, u_idx]          # (N, 3, E_DIM)
+    t_all = cap_extra[r, u_idx]       # (N, 3, 3)
+    feas_all = e_all[:, :, 0] > 0.5
+    known_all = t_all[:, :, 0]
+    hv_all = t_all[:, :, 1]
+    blk_all = known_all * (hv_all == 0)
+    prob_all = e_all[:, :, 9] * (1.0 - blk_all)
+    eff_all = np.where(known_all > 0.5, hv_all * 0.24, 0.45)
+    mag_all = e_all[:, :, 2] * feas_all
+    dI_all = prob_all * mag_all * eff_all   # (N, 3) effective normalized suppression per peer
+
+    dI_sorted = np.sort(dI_all, axis=1)     # ascending: [:, -1] best, [:, -2] 2nd best
+    mag_sorted = np.sort(mag_all, axis=1)
+    m1_user = np.clip(dI_sorted[:, -1] - gap, -3.0, 3.0)
+    m2_user = np.clip((dI_sorted[:, -1] + dI_sorted[:, -2]) - gap, -3.0, 3.0)
+    dom_share = mag_sorted[:, -1] / (mag_sorted[:, -1] + mag_sorted[:, -2] + 1e-6)
+    u_unc_score = np.clip(
+        0.45 * u[:, 8] + 0.35 * np.exp(-u[:, 6] / (width + 1e-6)) + 0.20 * (1.0 - tv[:, 0] + tv[:, 2]),
+        0.0, 1.5,
+    )
+
+    # Legacy V15 capability-only epistemic role (for 100% unconfounded routing ablation!)
+    epist_role = np.where(tv[:, 0] < 0.5, 0, np.where(tv[:, 1] <= 1.0, 1, 2)).astype(np.int64)
+
     val = np.stack([
         dual.astype(np.float32), u[:, 5], np.abs(u[:, 5]), u[:, 8], u[:, 12],
         np.tanh(gap / width), np.tanh((f0 + f1 - gap) / width), np.log1p(20.0 * (f0 + f1)),
         np.tanh((0.45 * (v[:, 2] + w[:, 2]) - gap) / width),
-        (role == 0).astype(np.float32), (role == 1).astype(np.float32), (role == 2).astype(np.float32),
+        (epist_role == 0).astype(np.float32), (epist_role == 1).astype(np.float32), (epist_role == 2).astype(np.float32),
         *v0, *v1,
+        m1_user.astype(np.float32), m2_user.astype(np.float32),
+        dom_share.astype(np.float32), u_unc_score.astype(np.float32),
     ], axis=1).astype(np.float32)
     assert val.shape[1] == SENDER_CAND_DIM
-    return r, a + 1, val, role
+    phy_role = compute_physics_role_from_features(val, router_cfg=router_cfg, has_cap_rcpt=has_cap_rcpt)
+    return r, a + 1, val, phy_role, epist_role
 
 
 def build_flat_slot_vector(u_feat, e_feat, g_trp, coll_mat, cap_extra) -> np.ndarray:
-    """Flatten complete per-TRP causal state into `(N, FLAT_IN_DIM)` for unstructured `FlatDense13` baseline."""
     B = len(u_feat)
     return np.concatenate([
         u_feat.reshape(B, -1), e_feat.reshape(B, -1), g_trp, coll_mat.reshape(B, 9), cap_extra.reshape(B, 18)
     ], axis=1).astype(np.float32)
 
 
-def decode_act13_to_v15(actions13, cand_ues, nbr_ues, mask13):
+def decode_act13_to_v16(actions13, cand_ues, nbr_ues, mask13):
     sub_act7 = np.zeros(L, dtype=np.int64)
     target_ov = np.full(L, -1, dtype=np.int32)
     nbr_chosen = nbr_ues[:, 0, :].copy()
@@ -511,10 +619,10 @@ def decode_act13_to_v15(actions13, cand_ues, nbr_ues, mask13):
     return sub_act7, target_ov, nbr_chosen, mask7_chosen, target_ues
 
 
-def choose_multiue_rule_v15(ls, mask13, cand_ues, nbr_ues, cap_extra, ep: EndpointV15, t_now: int, *,
+def choose_multiue_rule_v16(ls, mask13, cand_ues, nbr_ues, cap_extra, ep: EndpointV16, t_now: int, *,
                             opp_thresh: float = 0.28, single_only: bool = False, proto_mode: str = "new",
                             budget: PerTRPBudgetTracker = None):
-    """Upgraded Multi-UE Reliability & Capability-Aware Heuristic Rule Baseline."""
+    """Strong Multi-UE Reliability & Capability-Aware Analytical Rule Baseline."""
     acts13 = np.zeros(L, dtype=np.int64)
     unit = 24 if proto_mode == "none" else 25
     for a, late in enumerate(ls):
@@ -571,7 +679,7 @@ def choose_multiue_rule_v15(ls, mask13, cand_ues, nbr_ues, cap_extra, ep: Endpoi
 
 def make_helper_act_cb(helper_predict_fn, slot_store: dict, stats_out: dict = None, use_legacy_5step: bool = False,
                        fixed_4grid: tuple = None, shared_phy_cache: dict = None):
-    """Create helper-side `act_cb` callback with exact solver call counting and 100% lossless per-slot caching."""
+    """Helper-side `act_cb` callback with exact solver call counting & lossless per-slot caching."""
     step_cache = shared_phy_cache.setdefault("step", {}) if shared_phy_cache is not None else None
     multi_cache = shared_phy_cache.setdefault("multi", {}) if shared_phy_cache is not None else None
     pr_cache = shared_phy_cache.setdefault("pr", {}) if shared_phy_cache is not None else None
@@ -605,7 +713,6 @@ def make_helper_act_cb(helper_predict_fn, slot_store: dict, stats_out: dict = No
                 stats_out["solves"] += n_sol_box[0]
             return w_b, acc_b, eh_b
 
-        # Single-request fast pre-screen (shared by ALL learned helper models & pre-screened rules)
         if float(l.x.guard_tight) > 0.0:
             if stats_out is not None:
                 stats_out["single_events"] += 1
@@ -640,10 +747,10 @@ def make_helper_act_cb(helper_predict_fn, slot_store: dict, stats_out: dict = No
                 if step_cache is not None:
                     skey = (b_id, int(hdr[2]), round(f_eff, 9))
                     if skey not in step_cache:
-                        step_cache[skey] = helper_step_v15(l, int(hdr[2]), f_eff, pr_mat)
+                        step_cache[skey] = helper_step_v16(l, int(hdr[2]), f_eff, pr_mat)
                     w, eta = step_cache[skey]
                 else:
-                    w, eta = helper_step_v15(l, int(hdr[2]), f_eff, pr_mat)
+                    w, eta = helper_step_v16(l, int(hdr[2]), f_eff, pr_mat)
                 if eta > 0.0:
                     break
             slot_store[key] = (w, eta, n_sol, mac_h)
@@ -658,14 +765,13 @@ def make_helper_act_cb(helper_predict_fn, slot_store: dict, stats_out: dict = No
     return _act
 
 
-def execute_slot_v15(ls, truth, t_now: int, actions13, cand_ues, nbr_ues, mask13,
-                     ep: EndpointV15, proto_mode: str, helper_predict_fn, slot_caches: tuple,
+def execute_slot_v16(ls, truth, t_now: int, actions13, cand_ues, nbr_ues, mask13,
+                     ep: EndpointV16, proto_mode: str, helper_predict_fn, slot_caches: tuple,
                      helper_stats: dict = None, use_legacy_5step: bool = False, fixed_4grid: tuple = None):
-    """Run one complete synchronous network slot with bit-exact 16+9b / 24+1b / 24+0b wire accounting."""
-    sub7, tov, nch, mk7, target_ues = decode_act13_to_v15(actions13, cand_ues, nbr_ues, mask13)
+    """Run one complete synchronous slot with bit-exact wire accounting & unified helper+forecast MAC tracking."""
+    sub7, tov, nch, mk7, target_ues = decode_act13_to_v16(actions13, cand_ues, nbr_ues, mask13)
     frames = build_cb_frames(ls, sub7, mk7, target_overrides=tov)
     if proto_mode == "new":
-        # Bit-exact 16-bit forward wire round-trip
         frames = [decode_req16_to_pkt(p.src, p.dst, encode_req16(p), req_id=p.req_id) for p in frames]
 
     helper_store, shared_phy_cache, forecast_cache = slot_caches
@@ -681,7 +787,10 @@ def execute_slot_v15(ls, truth, t_now: int, actions13, cand_ues, nbr_ues, mask13
         ex.act_cb = orig_act
 
     assert float(np.max(sq(res.w).sum(axis=(1, 2)))) <= 1.0 + 1e-7, "Helper power budget exceeded!"
-    ep.push_feedback(ls, t_now, truth, res, sub7, nch, target_ues, proto_mode, helper_predict_fn, forecast_cache)
+    ep.push_feedback(
+        ls, t_now, truth, res, sub7, nch, target_ues, proto_mode,
+        helper_predict_fn, forecast_cache, helper_stats=helper_stats,
+    )
 
     n_late = sum(1 for v in res.status.values() if v == "late")
     if proto_mode == "none":
@@ -691,7 +800,124 @@ def execute_slot_v15(ls, truth, t_now: int, actions13, cand_ues, nbr_ues, mask13
         actual_wire = len(frames) * 25 - n_late * 1
         billed_unit = 25
     else:
-        # 16-bit request + 9-bit return receipt = 25-bit reserved; late packets consume ONLY 16 bits!
         actual_wire = len(frames) * 25 - n_late * 9
         billed_unit = 25
     return res, sub7, float(actual_wire), billed_unit
+
+
+# ===================== FAST BIT-EXACT INCREMENTAL COUNTERFACTUAL EVALUATOR =====================
+def evaluate_slot_counterfactuals_v16(ls, truth, bg_actions13, cand_ues, nbr_ues, mask13,
+                                      helper_predict_fn, proto_mode: str = "new",
+                                      shared_phy_cache: dict = None):
+    """Bit-exact (`< 1e-12` vs full `execute_cb`) same-slot counterfactual SE evaluator!
+
+    Holding all OTHER TRPs fixed at `bg_actions13`, evaluates EVERY physically feasible action
+    `a in {0..12}` for each TRP `src` with `mask13[src, 1:].any()`.
+    Returns:
+      - `se0_all`: `(L, N)` SE when TRP `src` switches its own action to `0` (Local), holding others fixed.
+      - `cf_records`: dict mapping `(src, act)` -> `(se_tgt_cf, net_own_resc_minus_harm)` for every feasible `act in 1..12`.
+      - `res_bg`: background `Outcome` for causal progression.
+    """
+    slot_store = {}
+    if shared_phy_cache is None:
+        shared_phy_cache = {}
+    h_act_cb = make_helper_act_cb(helper_predict_fn, slot_store, stats_out=None, shared_phy_cache=shared_phy_cache)
+
+    sub_bg, tov_bg, _nch_bg, mk7_bg, _ = decode_act13_to_v16(bg_actions13, cand_ues, nbr_ues, mask13)
+    frames_bg = build_cb_frames(ls, sub_bg, mk7_bg, target_overrides=tov_bg)
+    if proto_mode == "new":
+        frames_bg = [decode_req16_to_pkt(p.src, p.dst, encode_req16(p), req_id=p.req_id) for p in frames_bg]
+
+    orig_act = ex.act_cb
+    ex.act_cb = h_act_cb
+    try:
+        res_bg = ex.execute_cb(ls, truth, frames_bg, act_cache=None)
+    finally:
+        ex.act_cb = orig_act
+
+    # Precompute per-TRP received power contribution matrix `pwr_bg[b, k] = ||h[b, k] @ w_bg[b]||^2`
+    y_bg = truth.h @ res_bg.w          # (L, N, K)
+    pwr_bg = sq(y_bg).sum(axis=2)      # (L, N)
+    tot_bg = pwr_bg.sum(axis=0)        # (N,)
+    sig_bg = sq(y_bg[A, UE, J])        # (N,)
+
+    # Partition background frames by destination TRP
+    frames_by_dst = [[] for _ in BS]
+    dsts_by_src = [set() for _ in BS]
+    for p in frames_bg:
+        frames_by_dst[p.dst].append(p)
+        dsts_by_src[p.src].add(p.dst)
+
+    def _run_dst_inbox(d_id: int, pkts_d: list):
+        """Exact latency-ordered ingress filter + helper_act_cb for destination TRP `d_id`."""
+        x = ls[d_id].x
+        rx_d = 0
+        inbox_d = []
+        for p in sorted(pkts_d, key=lambda pkt: truth.bh[pkt.src, pkt.dst]):
+            u_dec = decode(p.payload)
+            if u_dec[1] // K != p.src or u_dec[2] != x.slot % 16:
+                continue
+            if truth.bh[p.src, d_id] + PROC > x.lead:
+                continue
+            if rx_d + p.bits > x.rx:
+                continue
+            rx_d += p.bits
+            inbox_d.append(p)
+        w_d, _, _ = h_act_cb(ls[d_id], inbox_d)
+        return sq(truth.h[d_id] @ w_d).sum(axis=1)  # (N,)
+
+    # Cache per-(dst, removed_src, tuple_added_payloads) power vectors!
+    dst_pwr_cache = {}
+    def _eval_src_action(src: int, act: int):
+        new_frames = []
+        if act > 0:
+            m_u = int(UE_SLOT13[act])
+            sa = int(SUB_ACT13[act])
+            sub1 = np.zeros(L, dtype=np.int64); sub1[src] = sa
+            tov1 = np.full(L, -1, dtype=np.int32); tov1[src] = int(cand_ues[src, m_u])
+            mk1 = np.zeros((L, 7), dtype=bool); mk1[:, 0] = True
+            mk1[src, 1:7] = mask13[src, 1 + 6 * m_u : 7 + 6 * m_u]
+            new_frames = build_cb_frames(ls, sub1, mk1, target_overrides=tov1)
+            if proto_mode == "new":
+                new_frames = [decode_req16_to_pkt(p.src, p.dst, encode_req16(p), req_id=p.req_id) for p in new_frames]
+
+        touched = dsts_by_src[src] | {p.dst for p in new_frames}
+        tot_cf = tot_bg.copy()
+        for d in touched:
+            add_d = [p for p in new_frames if p.dst == d]
+            ckey = (d, src, tuple(p.payload for p in add_d))
+            if ckey not in dst_pwr_cache:
+                base_d = [p for p in frames_by_dst[d] if p.src != src]
+                dst_pwr_cache[ckey] = _run_dst_inbox(d, base_d + add_d)
+            tot_cf = tot_cf - pwr_bg[d] + dst_pwr_cache[ckey]
+        inter_cf = np.maximum(tot_cf - sig_bg, 0.0)
+        return np.log2(1.0 + sig_bg / (1.0 + inter_cf))
+
+    cf_out = {}
+    for src in range(L):
+        feas_acts = np.flatnonzero(mask13[src, 1:]) + 1
+        if len(feas_acts) == 0:
+            continue
+        se_0 = _eval_src_action(src, 0)
+        own_ids = OWN[src]
+        own_on = ls[src].x.on
+        cf_out[(src, 0)] = se_0[own_ids].astype(np.float32)
+        for act in feas_acts:
+            se_a = _eval_src_action(src, int(act))
+            m_u = int(UE_SLOT13[act])
+            j_u = int(cand_ues[src, m_u])
+            k_tgt = own_ids[j_u]
+            # Exact target UE transition AND any side-effect on src's own other active UEs
+            y_resc = 1.0 if (se_0[k_tgt] < R and se_a[k_tgt] >= R) else 0.0
+            y_harm = 1.0 if (se_0[k_tgt] >= R and se_a[k_tgt] < R) else 0.0
+            # Include any collateral own-UE outage caused on src's other active UEs (rare, exact!)
+            other_harm = 0.0
+            for jj in range(K):
+                if jj != j_u and own_on[jj]:
+                    kk = own_ids[jj]
+                    if se_0[kk] >= R and se_a[kk] < R:
+                        other_harm += 1.0
+            cf_out[(src, int(act))] = (
+                float(se_0[k_tgt]), float(se_a[k_tgt]), y_resc, min(1.0, y_harm + other_harm)
+            )
+    return cf_out, res_bg

@@ -1,0 +1,234 @@
+{
+  "router_cfg": {
+    "tau_border": 0.18,
+    "tau_age": 0.72,
+    "tau_rcpt_age": 0.85,
+    "tau_m1": -0.243,
+    "tau_dom": 0.64,
+    "tau_low": -0.65
+  },
+  "b14_c104": {
+    "Local_Opt": {
+      "out_pct": 13.265606479263678,
+      "net_resc_sum": 0,
+      "wire_bits": 0.0,
+      "ok_pct": 0.0,
+      "total_macs_slot": 0.0,
+      "n_dual_sum": 0
+    },
+    "Rule_V12_24+1b": {
+      "out_pct": 12.471793077376637,
+      "net_resc_sum": 950,
+      "wire_bits": 7.78818359375,
+      "ok_pct": 78.17249666484496,
+      "total_macs_slot": 0.0,
+      "n_dual_sum": 0
+    },
+    "Rule_MultiUE_th0.28": {
+      "out_pct": 12.425757051751937,
+      "net_resc_sum": 1006,
+      "wire_bits": 7.981022135416667,
+      "ok_pct": 80.69109373875574,
+      "total_macs_slot": 303.48281249999997,
+      "n_dual_sum": 1204
+    },
+    "V15_Bandit_RandBell": {
+      "out_pct": 12.37384532990724,
+      "net_resc_sum": 1068,
+      "wire_bits": 8.782649739583333,
+      "ok_pct": 80.10570254965182,
+      "total_macs_slot": 1072.7963541666666,
+      "n_dual_sum": 655
+    },
+    "Bandit_Phy_SameSlot": {
+      "out_pct": 12.392922579843207,
+      "net_resc_sum": 1046,
+      "wire_bits": 8.891666666666666,
+      "ok_pct": 77.40915699984971,
+      "total_macs_slot": 1040.9973958333333,
+      "n_dual_sum": 1085
+    },
+    "CF_PureBCE_PhyMoE": {
+      "out_pct": 12.400665702967762,
+      "net_resc_sum": 1036,
+      "wire_bits": 9.354166666666668,
+      "ok_pct": 78.7038096890822,
+      "total_macs_slot": 1015.4895833333334,
+      "n_dual_sum": 1196
+    },
+    "CF_GentleRk_PhyMoE": {
+      "out_pct": 12.370749394702266,
+      "net_resc_sum": 1071,
+      "wire_bits": 9.392317708333334,
+      "ok_pct": 79.19612874666687,
+      "total_macs_slot": 1024.8796874999998,
+      "n_dual_sum": 729
+    },
+    "CF_Rank15_PhyMoE": {
+      "out_pct": 12.379055822388572,
+      "net_resc_sum": 1061,
+      "wire_bits": 9.407747395833333,
+      "ok_pct": 79.10547890447117,
+      "total_macs_slot": 1013.0416666666667,
+      "n_dual_sum": 779
+    },
+    "CF_Rank15_EpistMoE": {
+      "out_pct": 12.381641106267793,
+      "net_resc_sum": 1058,
+      "wire_bits": 9.400520833333333,
+      "ok_pct": 80.17766478622502,
+      "total_macs_slot": 1011.6010416666666,
+      "n_dual_sum": 757
+    },
+    "CF_Rank15_Dense8_Pr": {
+      "out_pct": 12.391343674600586,
+      "net_resc_sum": 1046,
+      "wire_bits": 9.391959635416667,
+      "ok_pct": 78.89636923905536,
+      "total_macs_slot": 1006.1989583333334,
+      "n_dual_sum": 753
+    },
+    "CF_Rank15_Dense24_Pr": {
+      "out_pct": 12.385740858170202,
+      "net_resc_sum": 1053,
+      "wire_bits": 9.410286458333335,
+      "ok_pct": 79.97936978513764,
+      "total_macs_slot": 2309.8859375,
+      "n_dual_sum": 798
+    }
+  },
+  "reg1_matched_wire": {
+    "b6.5": {
+      "V15_Bandit_RandBell": {
+        "diff_pp": -0.064525614579936,
+        "model_out": 12.253601306784521,
+        "rule_out": 12.318126921364456,
+        "wins": 4,
+        "n_valid": 7
+      },
+      "Bandit_Phy_SameSlot": {
+        "diff_pp": -0.13155999901818735,
+        "model_out": 12.186566922346271,
+        "rule_out": 12.318126921364456,
+        "wins": 6,
+        "n_valid": 7
+      },
+      "CF_PureBCE_PhyMoE": {
+        "diff_pp": -0.1477008415942758,
+        "model_out": 12.170426079770182,
+        "rule_out": 12.318126921364456,
+        "wins": 7,
+        "n_valid": 7
+      },
+      "CF_GentleRk_PhyMoE": {
+        "diff_pp": -0.1466375560984539,
+        "model_out": 12.171489365266003,
+        "rule_out": 12.318126921364456,
+        "wins": 7,
+        "n_valid": 7
+      },
+      "CF_Rank15_PhyMoE": {
+        "diff_pp": -0.14062801417741383,
+        "model_out": 12.177498907187044,
+        "rule_out": 12.318126921364456,
+        "wins": 7,
+        "n_valid": 7
+      },
+      "CF_Rank15_Dense8_Pr": {
+        "diff_pp": -0.10422092468832123,
+        "model_out": 12.213905996676136,
+        "rule_out": 12.318126921364456,
+        "wins": 5,
+        "n_valid": 7
+      }
+    },
+    "b7.5": {
+      "V15_Bandit_RandBell": {
+        "diff_pp": -0.12233910328743836,
+        "model_out": 12.693963029076269,
+        "rule_out": 12.816302132363708,
+        "wins": 7,
+        "n_valid": 9
+      },
+      "Bandit_Phy_SameSlot": {
+        "diff_pp": -0.1633072806119438,
+        "model_out": 12.652994851751764,
+        "rule_out": 12.816302132363708,
+        "wins": 9,
+        "n_valid": 9
+      },
+      "CF_PureBCE_PhyMoE": {
+        "diff_pp": -0.16357723733804963,
+        "model_out": 12.652724895025656,
+        "rule_out": 12.816302132363708,
+        "wins": 9,
+        "n_valid": 9
+      },
+      "CF_GentleRk_PhyMoE": {
+        "diff_pp": -0.16898080952446085,
+        "model_out": 12.647321322839247,
+        "rule_out": 12.816302132363708,
+        "wins": 9,
+        "n_valid": 9
+      },
+      "CF_Rank15_PhyMoE": {
+        "diff_pp": -0.17982079212161237,
+        "model_out": 12.636481340242092,
+        "rule_out": 12.816302132363708,
+        "wins": 9,
+        "n_valid": 9
+      },
+      "CF_Rank15_Dense8_Pr": {
+        "diff_pp": -0.16009963808682118,
+        "model_out": 12.656202494276885,
+        "rule_out": 12.816302132363708,
+        "wins": 8,
+        "n_valid": 9
+      }
+    },
+    "b8.5": {
+      "V15_Bandit_RandBell": {
+        "diff_pp": -0.15377523524288814,
+        "model_out": 12.383739712398429,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      },
+      "Bandit_Phy_SameSlot": {
+        "diff_pp": -0.19863437384049418,
+        "model_out": 12.338880573800823,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      },
+      "CF_PureBCE_PhyMoE": {
+        "diff_pp": -0.20639274185332068,
+        "model_out": 12.331122205787997,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      },
+      "CF_GentleRk_PhyMoE": {
+        "diff_pp": -0.22745605014323633,
+        "model_out": 12.310058897498081,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      },
+      "CF_Rank15_PhyMoE": {
+        "diff_pp": -0.24591804842089257,
+        "model_out": 12.291596899220423,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      },
+      "CF_Rank15_Dense8_Pr": {
+        "diff_pp": -0.2264169574049332,
+        "model_out": 12.311097990236384,
+        "rule_out": 12.537514947641318,
+        "wins": 6,
+        "n_valid": 6
+      }
+    }
+  }
+}

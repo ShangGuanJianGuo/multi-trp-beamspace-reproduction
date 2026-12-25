@@ -1,0 +1,43 @@
+{
+  "version": "v16_wcl_physics_moe",
+  "seeds": [
+    1011,
+    2022,
+    3033,
+    4044
+  ],
+  "dev_pools": {
+    "helper": "100000..100031 (32 layouts)",
+    "sender_cf_and_bandit": "100032..100079 (48 layouts)",
+    "dev_screen_and_tune": "220000..220015 (16 layouts)"
+  },
+  "locked_blind_pools": {
+    "static_32": "985000..985031 (32 brand-new unseen layouts)",
+    "dynamic_16": "995000..995015 (16 brand-new unseen two-shock layouts)"
+  },
+  "router_cfg": {
+    "tau_border": 0.18,
+    "tau_age": 0.72,
+    "tau_rcpt_age": 0.85,
+    "tau_m1": -0.243,
+    "tau_dom": 0.64,
+    "tau_low": -0.65
+  },
+  "loss_cfg": {
+    "w_rank": 0.05,
+    "w_marg": 0.15,
+    "rank_temp": 0.1
+  },
+  "dual_prune_slack": 0.035,
+  "fixed_price_1p": 0.035,
+  "fixed_price_2p": [
+    0.035,
+    0.055
+  ],
+  "fl_comm_bytes_per_seed": {
+    "helper": 597888,
+    "sender": 361728,
+    "total": 959616
+  },
+  "elapsed_sec": 1334.1
+}

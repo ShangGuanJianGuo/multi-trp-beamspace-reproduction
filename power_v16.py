@@ -5,7 +5,7 @@ calibration via `x.ext_slack` for strict per-layout external bystander P90 <= 1.
 """
 from dataclasses import dataclass
 import numpy as np
-from phy_world_v15 import K, M, OWN, R, EPS, GAMMA, normcols, sq
+from phy_world_v16 import K, M, OWN, R, EPS, GAMMA, normcols, sq
 
 
 @dataclass
